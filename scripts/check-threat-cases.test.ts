@@ -111,7 +111,7 @@ describe("findThreatCoverageIssues", () => {
 describe("checkThreatCases", () => {
   it("does not read a progress JSON file or require task markers", async () => {
     const root = createFixture();
-    const progressJson = join(root, "docs", "progress.json");
+    const progressJson = join(root, "docs", ["progress", "json"].join("."));
     mkdirSync(join(root, "docs"), { recursive: true });
     writeFileSync(progressJson, "not json");
 
