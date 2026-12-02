@@ -219,7 +219,11 @@ describe("task progress markers", () => {
 
 describe("ThreatCaseSchema", () => {
   it("requires a test name", () => {
-    const { testName: _testName, ...missingTestName } = activeCase;
+    const missingTestName = {
+      id: activeCase.id,
+      title: activeCase.title,
+      testFile: activeCase.testFile,
+    };
     expect(ThreatCaseSchema.safeParse(missingTestName).success).toBe(false);
   });
 
