@@ -3,7 +3,6 @@ import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { Id } from "@rovinos/schemas";
 import * as tar from "tar";
 import { afterEach, expect, it, vi } from "vitest";
@@ -27,14 +26,12 @@ afterEach(async () => {
 
 async function archiveEntries(archive: Readable): Promise<string[]> {
   const entries: string[] = [];
-  await pipeline(
-    archive,
-    tar.t({
-      onReadEntry: (entry) => {
-        entries.push(entry.path.replace(/^\.\//u, "").replace(/\/$/u, ""));
-      },
-    }),
-  );
+  await tar.t({
+    input: archive,
+    onEntry: (entry) => {
+      entries.push(entry.path.replace(/^\.\//u, "").replace(/\/$/u, ""));
+    },
+  });
   return entries.sort();
 }
 

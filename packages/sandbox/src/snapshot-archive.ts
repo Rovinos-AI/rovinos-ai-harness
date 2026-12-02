@@ -2,7 +2,7 @@
 // cspell:ignore linkpath
 import { HarnessError, Id } from "@rovinos/schemas";
 import type { WorkspaceRef } from "@rovinos/schemas";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createWriteStream } from "node:fs";
 import { chmod, lstat, readlink, readdir, rm } from "node:fs/promises";
 import { dirname, join, posix, win32 } from "node:path";
 import { Readable } from "node:stream";
@@ -193,7 +193,7 @@ interface ArchiveExtractionState {
   readonly paths: Set<string>;
 }
 
-type ArchiveFilterEntry = Parameters<NonNullable<tar.TarOptionsWithAliases["filter"]>>[1];
+type ArchiveFilterEntry = ReadEntry;
 
 function rejectArchiveEntry(state: ArchiveExtractionState, error: HarnessError): false {
   Object.assign(state, { rejection: state.rejection ?? error });
@@ -340,7 +340,7 @@ async function validateArchiveLinkTargets(archivePath: string): Promise<void> {
   await tar.t({
     file: archivePath,
     strict: true,
-    onReadEntry: (entry) => {
+    onEntry: (entry) => {
       if (entry.type === "SymbolicLink" || entry.type === "Link") {
         if (entry.linkpath === undefined) {
           throw new UnsafeWorkspaceSnapshotError();
@@ -381,7 +381,8 @@ export async function extractWorkspaceArchive(
       createWriteStream(archivePath, { flags: "wx", mode: 0o600 }),
     );
     await validateArchiveLinkTargets(archivePath);
-    const extractor = tar.x({
+    await tar.x({
+      file: archivePath,
       cwd: destination,
       strict: true,
       preservePaths: true,
@@ -392,7 +393,6 @@ export async function extractWorkspaceArchive(
       maxDecompressionRatio: 1000,
       filter: (_path, entry) => filterArchiveEntry(entry, state, maxFileBytes, maxSnapshotBytes),
     });
-    await pipeline(createReadStream(archivePath), extractor);
     if (state.rejection !== undefined) {
       throw state.rejection;
     }
