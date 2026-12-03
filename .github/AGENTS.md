@@ -12,7 +12,7 @@ GitHub configuration: CODEOWNERS, PR and issue templates, Dependabot, and the CI
 
 ## Rules
 
-- Templates mirror CONVENTIONS section 8 and the task spec fields.
+- Templates mirror CONVENTIONS section 8 and the task issue fields.
 - CODEOWNERS covers security-sensitive paths (`packages/telemetry`, `packages/pii`, `infra/collector`, `packages/sandbox`).
 - No secrets or tokens in workflow or config files.
 - Workflows run on `pull_request`, never `pull_request_target`, with `permissions: contents: read`, and `persist-credentials: false` on checkout.

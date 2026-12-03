@@ -1,6 +1,6 @@
 # AGENTS.md: packages/cli
 
-The `harness` CLI. Epic 20 defines the framework; commands are added by the epics that own them.
+The `harness` CLI and its command framework.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 

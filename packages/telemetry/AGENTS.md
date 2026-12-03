@@ -11,10 +11,6 @@ Closed span/log registry, allowlist processors, safe-event projection, leak sent
 
 <!-- END GENERATED: agents-index -->
 
-## Also touched by
-
-- 20.5 ([epic-20](../config/epic-20-config-and-cli-core.md)).
-
 ## Boundaries
 
 - `@opentelemetry/sdk-*` and `pino` are imported only here.

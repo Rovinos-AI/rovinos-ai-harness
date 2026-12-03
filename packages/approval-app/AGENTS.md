@@ -11,13 +11,10 @@ All harness MCP App views (approval, human input, run console, run inspector, re
 
 <!-- END GENERATED: agents-index -->
 
-## Also touched by
-
-- 18.3 (runs console view), 18.8 (run inspector view), 16.12 (reports view), 25.7 (input view): specs in their own epics; views live under `src/views/` and use the kit from 5.7.
-
 ## Boundaries
 
 - Browser code: import only browser-safe exports; no Node APIs.
+- Views live under `src/views/` and use the shared UI kit.
 
 ## Rules
 

@@ -11,12 +11,9 @@ Run-scoped token vault: interfaces, encrypted SQLite implementation, key provide
 
 <!-- END GENERATED: agents-index -->
 
-## Also touched by
-
-- 8.1 ([epic-08](../telemetry/epic-08-leak-sentinel.md)) extends `VaultReader` with `version(runId)`.
-
 ## Rules
 
+- `VaultReader` exposes `version(runId)` for the leak sentinel.
 - Raw sensitive values live only here (encrypted, own DB file). Never log, snapshot, or put them in errors; use obviously fake values in tests (`alice@example.test`).
 - Consumers receive the narrowest interface: `VaultWriter`, `VaultResolver`, `VaultReader`, or `VaultAdmin`. Do not widen.
 - Lookup uses a keyed HMAC, never an unkeyed hash of the value.

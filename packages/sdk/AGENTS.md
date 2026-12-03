@@ -1,6 +1,6 @@
 # AGENTS.md: packages/sdk
 
-Public programmatic API (`@rovinos/sdk`), the run queue and workers it drives, multi-replica deployment, quotas, and performance budgets (epic 24).
+Public programmatic API (`@rovinos/sdk`), the run queue and workers it drives, multi-replica deployment, quotas, and performance budgets.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 
@@ -14,7 +14,7 @@ Public programmatic API (`@rovinos/sdk`), the run queue and workers it drives, m
 ## Boundaries
 
 - This package is the only semver-stable surface. Everything exported from `src/index.ts` is public; keep internals unexported.
-- Queue tables live in `packages/store`, the worker loop in `packages/core`, and the `harness worker` command in `packages/cli`; epic 24 tasks touch those folders under their own AGENTS.md rules.
+- Queue tables live in `packages/store`, the worker loop in `packages/core`, and the `harness worker` command in `packages/cli`; changes to those folders follow their own AGENTS.md rules.
 
 ## Rules
 

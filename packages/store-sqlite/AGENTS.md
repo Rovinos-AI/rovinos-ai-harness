@@ -1,7 +1,6 @@
 # AGENTS.md: packages/store-sqlite
 
-SQLite `EventStore` implementation and SQLite-specific migrations, worker opener, and tests. See
-`../store/epic-07-event-store.md` task 7.15 for the package split.
+SQLite `EventStore` implementation and SQLite-specific migrations, worker opener, and tests.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 

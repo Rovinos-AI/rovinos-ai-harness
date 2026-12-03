@@ -1,6 +1,6 @@
 # AGENTS.md: packages/app-telemetry
 
-Tiny browser-safe telemetry shim used inside MCP Apps. Part of epic 5 (tasks 5.1 and 5.2).
+Tiny browser-safe telemetry shim used inside MCP Apps.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 

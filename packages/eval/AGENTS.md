@@ -11,10 +11,6 @@ Eval runner, graders, trajectory assertions, simulated human, reports, compariso
 
 <!-- END GENERATED: agents-index -->
 
-## Also touched by
-
-- 22.6 ([epic-22](../../security/epic-22-security-hardening.md)).
-
 ## Rules
 
 - Reports are metadata-only: scores, counts, codes. No transcripts or content.

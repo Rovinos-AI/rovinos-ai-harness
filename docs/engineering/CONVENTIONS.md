@@ -1,12 +1,12 @@
 # Harness build conventions (read first)
 
-Every task file in this folder assumes this document. Task guidance says "see CONVENTIONS §N" instead of repeating it. If a task contradicts this file, the task wins for that task only; flag the conflict in the PR.
+Every task issue assumes this document. Task guidance says "see CONVENTIONS §N" instead of repeating it. If a task contradicts this file, the task wins for that task only; flag the conflict in the PR.
 
 ## 0. How to read a task
 
-Each task has: Parent, Task Name, Task Description, Expected Inputs, Expected Output, Tests to write, Acceptance Criteria, Dependencies (libraries, tools, services), Items it depends on (other task IDs), and Implementation guidance.
+The GitHub issue is the task spec. Its body describes the task, expected inputs and outputs, tests, acceptance criteria, dependencies, and implementation guidance.
 
-- **Task ID** = `<epic>.<n>`, where `<epic>` equals the GitHub issue number of the parent epic (for example `7.3` belongs to issue #7 "Event store"). A follow-up that changes the outcome of an already completed task uses `<epic>.<n>.<m>` (for example `1.1.1` follows `1.1`), sits right after its parent in the spec, and is a normal task in every other respect.
+- **Task ID** = `<parent>.<n>` (for example `7.3`). A follow-up that changes the outcome of an already completed task uses `<parent>.<n>.<m>` (for example `1.1.1` follows `1.1`) and is a normal task in every other respect.
 - **Size S** = one PR, about one developer-day, one observable "done when". If a task overruns, stop, split it, and note the split in the PR. Do not silently grow scope.
 - "(verify)" next to an external API, package name, or image tag means: confirm against the installed version's types or docs before coding, adapt if different, and record the decision in the PR description.
 - **Every task's acceptance criteria are in addition to the definition of done in §8**, which every task must meet, including zero lint errors and warnings.
@@ -51,7 +51,7 @@ examples/         example configs, evals, apps
 test/             cross-package integration, canary, replay tests
 ```
 
-Dependency direction: the canonical allowlist is `docs/engineering/layers.json`. The ESLint import rule from task 1.2 reads it, and the table below is generated from it (`node scripts/gen-agents-index.mjs`). Summary: `schemas` and `crypto` are leaves; `telemetry` imports `schemas` only; mid-layer packages import `schemas` and `telemetry`, plus `crypto` (`store`, `vault`, `sandbox`, per task 12.2) or `vault` (`pii`, per epic 13); `core` imports all of those; `host`, `control-plane`, `replay`, `eval`, `cli` import `core` and below. No cycles. To change a boundary, edit `layers.json` in the same PR as the code that needs it.
+Dependency direction: the canonical allowlist is `docs/engineering/layers.json`. The ESLint import rule from task 1.2 reads it, and the table below is generated from it (`node scripts/gen-agents-index.mjs`). Summary: `schemas` and `crypto` are leaves; `telemetry` imports `schemas` only; mid-layer packages import `schemas` and `telemetry`, plus `crypto` (`store`, `vault`, `sandbox`, per task 12.2) or `vault` (`pii`); `core` imports all of those; `host`, `control-plane`, `replay`, `eval`, `cli` import `core` and below. No cycles. To change a boundary, edit `layers.json` in the same PR as the code that needs it.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 | Package | May import (`@rovinos/*`) |
@@ -119,7 +119,7 @@ Dependency direction: the canonical allowlist is `docs/engineering/layers.json`.
 - **Checkpoint**: event-log offset plus snapshot (compacted context, plan, workspace reference, `traceparent`).
 - **Trusted server**: MCP server configured `trust: internal`; only these receive trace context.
 - **Policy decision**: `allow | ask | deny`. `ask` suspends the run.
-- **Human input**: a question for a human from an MCP server (elicitation through MCP Multi Round-Trip Requests, form or URL mode) or from the agent (`agent.ask_user`). Inputs suspend the run with reason `awaiting_input` and the tool call is retried with the answers (epic 25).
+- **Human input**: a question for a human from an MCP server (elicitation through MCP Multi Round-Trip Requests, form or URL mode) or from the agent (`agent.ask_user`). Inputs suspend the run with reason `awaiting_input` and the tool call is retried with the answers.
 
 ## 5. Telemetry rules (apply to every task that emits spans, logs, or metrics)
 
@@ -147,7 +147,7 @@ Rules: unit tests do no network or disk outside a temp dir and use fake clock/id
 
 ## 8. Definition of done (every task)
 
-- [ ] Acceptance criteria all met; tests listed in the task exist and pass in CI.
+- [ ] Issue acceptance criteria all met; tests listed in the issue exist and pass in CI.
 - [ ] `yarn lint` passes with **zero errors and zero warnings**; no lint rule relaxed; any new suppression uses the `-- <reason>` format and is listed in the PR description.
 - [ ] `yarn typecheck` passes; SPDX headers present; commits signed off.
 - [ ] Record the completed task with an empty marker file at `docs/progress/<task-id>`; separate files keep parallel task PRs conflict-free.
@@ -163,7 +163,7 @@ Rules: unit tests do no network or disk outside a temp dir and use fake clock/id
 
 ## 10. External protocol and SDK baseline
 
-One place pins the external protocols the harness implements. Tasks reference this section instead of repeating versions; bumping a baseline is a deliberate PR that updates this section, the affected specs, and the compatibility tests.
+One place pins the external protocols the harness implements. Tasks reference this section instead of repeating versions; bumping a baseline is a deliberate PR that updates this section and the compatibility tests.
 
 | Area | Baseline |
 | --- | --- |
@@ -174,4 +174,4 @@ One place pins the external protocols the harness implements. Tasks reference th
 | Deprecated MCP features | Not implemented by the harness: Sampling, Roots, Logging (use OpenTelemetry), HTTP+SSE transport. The harness never declares the `sampling` or `roots` client capabilities. |
 | Zod | 4.x, version 4.2 or later (§2). |
 
-Names marked "(verify)" in specs are checked against the pinned package versions when implementing; record the result in the PR.
+Names marked "(verify)" in issues are checked against the pinned package versions when implementing; record the result in the PR.

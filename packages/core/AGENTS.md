@@ -29,4 +29,4 @@ Run loop, state machine, recorder, checkpoints, resume, approvals, budgets, canc
 - On resume, a dangling `tool_intent` without `tool_result` must not re-execute a non-idempotent tool without a decision. `rerun` reuses the same `callId` and appends only `tool_result`, never a second intent.
 - A checkpoint's snapshot and its event are atomic: on conflict neither is written. `atSeq` is the seq of the checkpoint event itself.
 - Each (re)start is a new `segmentId` with a new root span linked to the previous one. Don't reuse the old span context.
-- Human inputs (epic 25) follow the approval pattern: record `input_requested` before any channel sees it, suspend with `awaiting_input` for durable inputs, and never expose a model-visible way to answer.
+- Human inputs follow the approval pattern: record `input_requested` before any channel sees it, suspend with `awaiting_input` for durable inputs, and never expose a model-visible way to answer.
