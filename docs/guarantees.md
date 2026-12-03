@@ -165,7 +165,7 @@ unavailable, cannot be replayed from its trace id.
   precision and recall vary by entity and detector. CI publishes
   [per-run reports](../scripts/pii-report.ts) as artifacts in the `unit` and
   `integration` jobs; see the [report tests](../scripts/pii-report.test.ts) and
-  [Epic 13.11](../packages/pii/epic-13-pii-tokenizer.md#1311-synthetic-detection-corpus-with-precision-and-recall-report).
+  PII detection measurements are available in the synthetic corpus test suite.
   These measurements are not a guarantee that every sensitive value is found.
 - **Leak sentinel:** matching covers normalized plaintext and supported
   variants: NFKC normalization; removal of zero-width and bidi controls;
@@ -213,10 +213,8 @@ unavailable, cannot be replayed from its trace id.
   state under one recovery policy. Test restores and preserve required keys for
   the full backup retention period.
 - Monitor sentinel trips, rejected app telemetry, detector health, provider
-  failures, and missing telemetry. Epic 11.5 specifies the planned alert
-  runbooks; the runbook files are not yet present in this repository. Until
-  they are available, use the [sandbox residual-risk guidance](security/sandbox-threat-model.md#residual-risks)
-  and the [Epic 11.5 runbook specification](../infra/epic-11-backends.md#115-alerts-and-runbooks).
+  failures, and missing telemetry. Until operational alert runbooks are
+  available, use the [sandbox residual-risk guidance](security/sandbox-threat-model.md#residual-risks).
 
 ## Non-claims
 

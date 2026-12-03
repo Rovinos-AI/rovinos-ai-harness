@@ -101,5 +101,5 @@ legacy results must both be passed intact to the next model step.
 
 ## Follow-up
 
-**Completed by task 6.20:** Encrypt allowed binary artifacts with vault keys while retaining
+Encrypt allowed binary artifacts with vault keys while retaining
 run-scoped reference authorization and plaintext digest metadata.

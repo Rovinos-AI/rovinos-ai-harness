@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Role configuration is owned by core task 23.1.
+// Role configuration.
 import { z } from "zod";
 import { Code } from "../primitives.js";
 

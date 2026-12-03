@@ -210,7 +210,7 @@ export async function captureWithoutSentinel(canary: string): Promise<string> {
   const definition = defineSpan(
     "harness.canary.negative_control",
     { "harness.canary.value": attr.enum([canary]) },
-    { taskId: "8.5", packageName: "@rovinos/telemetry" },
+    "@rovinos/telemetry",
   );
   const span = sdk.tracerProvider
     .getTracer("@rovinos/canary-negative-control")

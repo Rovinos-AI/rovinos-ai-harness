@@ -35,11 +35,8 @@ interface ErrorCodeShape {
 /** Shape of any stored definition, including the automatically added error code. */
 export type SpanDefinitionShape = SpanShape | ErrorCodeShape;
 
-/** Task and package responsible for a registered span definition. */
-export interface SpanOwnerTask {
-  readonly taskId: string;
-  readonly packageName: `@rovinos/${string}`;
-}
+/** Package responsible for a registered span definition. */
+export type SpanOwnerPackage = `@rovinos/${string}`;
 
 /** A registered span definition and its validated attribute contract. */
 export interface SpanDefinition<
@@ -49,7 +46,7 @@ export interface SpanDefinition<
   readonly name: Code;
   readonly shape: Shape;
   readonly schema: Schema;
-  readonly ownerTask: SpanOwnerTask;
+  readonly ownerPackage: SpanOwnerPackage;
   /**
    * Validates attributes before creating a span.
    *
@@ -85,17 +82,8 @@ function isSpanShape(value: unknown): value is SpanShape {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isSpanOwnerTask(value: unknown): value is SpanOwnerTask {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "taskId" in value &&
-    typeof value.taskId === "string" &&
-    /^\d+(?:\.\d+)+$/u.test(value.taskId) &&
-    "packageName" in value &&
-    typeof value.packageName === "string" &&
-    /^@rovinos\/[a-z0-9-]+$/u.test(value.packageName)
-  );
+function isSpanOwnerPackage(value: unknown): value is SpanOwnerPackage {
+  return typeof value === "string" && /^@rovinos\/[a-z0-9-]+$/u.test(value);
 }
 
 function snapshotSpanShape<Shape extends SpanShape>(shape: Shape): Shape | undefined {
@@ -175,16 +163,16 @@ export function safeRecordError(span: Span, error: unknown): void {
  *
  * @param name - Harness span name matching `harness.<lowercase_name>`.
  * @param shape - Attribute schemas created only with `attr` helpers; the model-call span may also use the approved GenAI names.
- * @param ownerTask - Task and package that owns this span definition.
+ * @param ownerPackage - Package that owns the span definition.
  * @returns The registered span definition.
  * @throws SpanRegistryError when the name is invalid, duplicated, or has an unsafe attribute.
  */
 export function defineSpan<const Shape extends SpanShape>(
   name: string,
   shape: Shape,
-  ownerTask: SpanOwnerTask,
+  ownerPackage: SpanOwnerPackage,
 ): SpanDefinition<Shape & ErrorCodeShape, z.ZodObject<Shape & ErrorCodeShape>> {
-  return registerSpan(name, shape, ownerTask, false);
+  return registerSpan(name, shape, ownerPackage, false);
 }
 
 /**
@@ -192,25 +180,25 @@ export function defineSpan<const Shape extends SpanShape>(
  *
  * @param name - Semantic-convention span name.
  * @param shape - Attribute schemas created only with the `attr` helpers.
- * @param ownerTask - Task and package that owns this span definition.
+ * @param ownerPackage - Package that owns the span definition.
  * @returns The registered span definition.
  * @throws SpanRegistryError when the name is not allowlisted or the shape is unsafe.
  */
 export function defineSemconvSpan<const Shape extends SpanShape>(
   name: (typeof SEMCONV_SPAN_NAMES)[number],
   shape: Shape,
-  ownerTask: SpanOwnerTask,
+  ownerPackage: SpanOwnerPackage,
 ): SpanDefinition<Shape & ErrorCodeShape, z.ZodObject<Shape & ErrorCodeShape>> {
   if (!semconvSpanNames.has(name)) {
     throw new SpanRegistryError("span_name_invalid");
   }
-  return registerSpan(name, shape, ownerTask, true);
+  return registerSpan(name, shape, ownerPackage, true);
 }
 
 function registerSpan<const Shape extends SpanShape>(
   name: string,
   shape: Shape,
-  ownerTask: SpanOwnerTask,
+  ownerPackage: SpanOwnerPackage,
   semanticConvention: boolean,
 ): SpanDefinition<Shape & ErrorCodeShape, z.ZodObject<Shape & ErrorCodeShape>> {
   if (
@@ -220,8 +208,8 @@ function registerSpan<const Shape extends SpanShape>(
   ) {
     throw new SpanRegistryError("span_name_invalid");
   }
-  if (!isSpanOwnerTask(ownerTask)) {
-    throw new SpanRegistryError("span_owner_task_invalid");
+  if (!isSpanOwnerPackage(ownerPackage)) {
+    throw new SpanRegistryError("span_owner_package_invalid");
   }
   if (definitions.has(name)) {
     throw new SpanRegistryError("span_duplicate");
@@ -254,13 +242,12 @@ function registerSpan<const Shape extends SpanShape>(
   const parsedName = Code.parse(name);
   const fullShape = addErrorCodeAttribute(shapeSnapshot);
   Object.freeze(fullShape);
-  const frozenOwnerTask = Object.freeze({ ...ownerTask });
   const schema = z.object(fullShape).strict();
   const definition: SpanDefinition<Shape & ErrorCodeShape, typeof schema> = {
     name: parsedName,
     shape: fullShape,
     schema,
-    ownerTask: frozenOwnerTask,
+    ownerPackage,
     start(attrs, opts) {
       const parsedAttrs = parseAttributes(schema, attrs);
 
@@ -390,7 +377,7 @@ export function __registerUnsafeSpanForTests(name: string, shape: SpanShape): ()
     name: parsedName,
     shape,
     schema: z.object(shape).strict(),
-    ownerTask: { taskId: "4.6", packageName: "@rovinos/telemetry" },
+    ownerPackage: "@rovinos/telemetry",
     start() {
       throw new SpanRegistryError("span_attr_unconstrained");
     },

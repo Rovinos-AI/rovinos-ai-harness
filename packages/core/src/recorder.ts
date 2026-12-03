@@ -111,7 +111,7 @@ export class RunRecorder {
    * @param startSeq - Next event sequence expected by the store.
    * @param clock - Clock used for event timestamps.
    */
-  // eslint-disable-next-line max-params -- task 2.2 specifies this constructor signature
+  // eslint-disable-next-line max-params -- recorder initialization keeps each context field explicit
   constructor(
     private readonly store: EventStore,
     private readonly runId: Id,

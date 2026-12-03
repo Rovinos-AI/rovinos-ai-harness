@@ -1,8 +1,8 @@
 # Governed outbound MCP resources and prompts (6.18)
 
 This document records the design and implementation status for outbound MCP
-resource and prompt content. Resource discovery and reads are implemented in
-task 6.21; prompt listing and retrieval are implemented in task 6.22 under the
+resource and prompt content. Resource discovery, reads, prompt listing, and
+retrieval are implemented under the
 approved public contract below. Resource blocks embedded in `tools/call`
 results continue through the existing tool-result handling path. The inventory
 was checked against the pinned MCP TypeScript SDK v2.4.0 declarations and
@@ -184,18 +184,18 @@ logs, and captured diagnostics.
 
 ## Bounded implementation follow-ups
 
-1. **Outbound resource discovery and reads (implemented in task 6.21).** The
+1. **Outbound resource discovery and reads.** The
    maintainer-approved per-server URI grant shape gates bounded list/read,
    subscription invalidation, cancellation, PII-boundary integration, and
    provenance. Both supported protocol revisions are covered. The client does
    not declare a `resources` capability or fetch URLs from resource content.
-2. **Outbound prompt retrieval (implemented in task 6.22).** The operator-
+2. **Outbound prompt retrieval.** The operator-
    selected workflow uses explicit per-server prompt grants, bounded list/get,
    argument validation, PII-boundary integration, provenance, and
    prompt-injection, changed-prompt, and oversized-result tests. Completion
    remains unsupported because the workflow has no bounded completion
    requirement.
-3. **Transport response limits (implemented in task 6.23).** Streamed HTTP,
+3. **Transport response limits.** Streamed HTTP,
    decompression, and stdio framing limits complement the decoded-data checks.
    This is separate from the resource/prompt content-access grant.
 

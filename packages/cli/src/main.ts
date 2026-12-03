@@ -29,7 +29,7 @@ import { piiCommand } from "./commands/pii.js";
 import { evalCommand } from "./commands/eval.js";
 import { inputsCommand } from "./commands/inputs.js";
 
-/** Static command registry; later epics add their owned commands here. */
+/** Static registry of available CLI commands. */
 export const COMMANDS: CommandModule[] = [
   serveCommand,
   runCommand,

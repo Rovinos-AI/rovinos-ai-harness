@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// MCP server configuration is owned by task 6.1.
+// MCP server configuration.
 import { z } from "zod";
 import { Code } from "../primitives.js";
 import { McpPromptGrantsSchema } from "../mcp-prompts.js";
@@ -185,7 +185,7 @@ const ServerConfigObjectSchema = z
     toolPrefix: Code.optional(),
     idempotentTools: ToolNamesSchema.optional(),
     useAnnotations: z.boolean().default(false),
-    // Elicitation options are owned by task 25.1.
+    // Optional elicitation settings.
     elicitation: ServerElicitationConfigSchema,
     timeouts: ServerTimeoutsSchema,
     maxResultBytes: z.number().int().positive().default(1_048_576),

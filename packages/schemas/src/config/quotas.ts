@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Quota configuration is owned by task 24.7.
+// Quota configuration.
 import { z } from "zod";
 import { Code } from "../primitives.js";
 

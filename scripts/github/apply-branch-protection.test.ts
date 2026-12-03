@@ -89,8 +89,8 @@ describe("apply-branch-protection.sh", () => {
   });
 });
 
-describe("task issue form", () => {
-  it("contains every task-spec field", () => {
+describe("issue form", () => {
+  it("contains every required issue field", () => {
     const formFile = `${repositoryRoot}/.github/ISSUE_TEMPLATE/task.yml`;
     const formText = readFileSync(formFile, "utf8");
     const formSchema = z

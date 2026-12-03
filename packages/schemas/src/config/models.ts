@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Models retry configuration is owned by task 14.12.
-// Models provider and routing configuration is owned by tasks 14.13 and 14.19.
-// OpenAI-compatible provider quirks are owned by task 14.6.
-// Models pricing configuration is owned by task 14.14.
+// Model retry, provider, routing, and pricing configuration.
 import { z } from "zod";
 import { CapabilitiesSchema } from "../capabilities.js";
 import { ModelRefSchema } from "../messages.js";
@@ -217,7 +214,7 @@ export const ModelProviderConfigSchema = z
     }
   });
 
-/** Gateway retry and per-attempt timeout policy, owned by model task 14.12. */
+/** Gateway retry and per-attempt timeout policy. */
 export const ModelRetryConfigSchema = z
   .object({
     maxAttempts: z.coerce.number().int().positive().default(3),
@@ -254,7 +251,7 @@ export const ModelPricingRateSchema = z
 
 const modelPricingKey = z.string().regex(/^[a-z0-9_.-]{1,64}\/[a-z0-9_.-]{1,64}$/u);
 
-/** Structured-output repair policy, owned by model task 14.10. */
+/** Structured-output repair policy. */
 export const ModelEnforcementConfigSchema = z
   .object({
     maxRepairs: z.coerce.number().int().nonnegative().default(2),

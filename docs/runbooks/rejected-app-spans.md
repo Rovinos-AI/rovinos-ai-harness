@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and, if useful, `harness replay <run-id>` to revi
 
 ## Containment
 
-Revoke affected application tokens if misuse is suspected, stop the integration when it is generating sustained invalid data, and rotate credentials using the task 12.5 procedure if exposure is suspected.
+Revoke affected application tokens if misuse is suspected, stop the integration when it is generating sustained invalid data, and rotate credentials using the key-rotation procedure if exposure is suspected.
 
 ## Escalation
 
