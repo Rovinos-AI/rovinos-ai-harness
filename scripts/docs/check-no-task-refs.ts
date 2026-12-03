@@ -66,16 +66,12 @@ export function findTaskReferenceIssues(sources: readonly ScannedSource[]): Task
 
 function isHistoricalFile(path: string): boolean {
   return (
-    basename(path).toLowerCase() === "changelog.md" ||
-    path.split(/[\\/]/u).includes(".changeset")
+    basename(path).toLowerCase() === "changelog.md" || path.split(/[\\/]/u).includes(".changeset")
   );
 }
 
 function isScannableFile(path: string): boolean {
-  return (
-    extname(path).toLowerCase() === ".md" ||
-    sourceExtensions.has(extname(path).toLowerCase())
-  );
+  return extname(path).toLowerCase() === ".md" || sourceExtensions.has(extname(path).toLowerCase());
 }
 
 function collectSources(rootDirectory: string): ScannedSource[] {
