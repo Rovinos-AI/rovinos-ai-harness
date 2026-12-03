@@ -36,16 +36,19 @@ const bannedPatterns = [
   new RegExp(["docs", "/progress.json"].join(""), "iu"),
 ];
 
+/** A Markdown or source file supplied to the reference checker. */
 export interface ScannedSource {
   readonly path: string;
   readonly contents: string;
 }
 
+/** A prohibited planning reference, identified by path and one-based line number. */
 export interface TaskReferenceIssue {
   readonly path: string;
   readonly line: number;
 }
 
+/** Finds prohibited planning references while excluding changelog and changeset history. */
 export function findTaskReferenceIssues(sources: readonly ScannedSource[]): TaskReferenceIssue[] {
   const issues: TaskReferenceIssue[] = [];
   for (const source of sources) {
