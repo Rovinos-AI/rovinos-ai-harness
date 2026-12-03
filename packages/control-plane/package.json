@@ -32,8 +32,8 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
-    "@types/node": "26.6.6",
-    "fast-check": "4.10.3",
+    "@types/node": "26.6.11",
+    "fast-check": "4.11.0",
     "vitest": "4.1.12"
   }
 }

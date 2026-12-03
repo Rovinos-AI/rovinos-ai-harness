@@ -25,8 +25,8 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.11.0",
-    "@aws-sdk/client-bedrock-runtime": "3.1173.0",
+    "@anthropic-ai/sdk": "1.14.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1180.0",
     "@azure/identity": "4.14.1",
     "@azure/keyvault-secrets": "4.12.0",
     "@google/genai": "3.6.1",
@@ -41,11 +41,11 @@
     "@opentelemetry/semantic-conventions": "1.45.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "openai": "7.62.0",
+    "openai": "7.65.0",
     "parse5": "8.1.1",
     "pino": "^10.4.0",
     "tar": "8.0.2",
-    "undici": "8.13.0",
+    "undici": "8.14.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
