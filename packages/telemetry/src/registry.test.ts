@@ -171,9 +171,9 @@ describe("span registry", () => {
   });
 
   it("registers only allowlisted semantic-convention span names and attributes", () => {
-    expect(() => defineSpan("harness.test.invalid_owner", {}, "not-a-package")).toThrow(
-      "span_owner_package_invalid",
-    );
+    expect(() => {
+      Reflect.apply(defineSpan, undefined, ["harness.test.invalid_owner", {}, "not-a-package"]);
+    }).toThrow("span_owner_package_invalid");
     expect(() => {
       Reflect.apply(defineSemconvSpan, undefined, ["mcp.server.call", {}, testOwnerPackage]);
     }).toThrow("span_name_invalid");
