@@ -8,7 +8,7 @@ Deployment and observability assets: compose, collector, dashboards, Kusto, aler
 
 ## Also touched by
 
-- 19.8 ([epic-19](../packages/sandbox/epic-19-sandbox-and-container-execution.md)) compose profiles. Collector tasks 10.x are owned by `infra/collector/`.
+- Collector tasks are owned by `infra/collector/`.
 
 ## Boundaries
 
@@ -19,7 +19,7 @@ Deployment and observability assets: compose, collector, dashboards, Kusto, aler
 - No secrets in any file; use `${env:NAME}`, Docker secrets, or Key Vault references.
 - Pin image versions (digest where possible).
 - Generated files are never hand-edited; regenerate with the documented script and commit the result.
-- Every external-facing name marked "(verify)" in the specs must be checked against the pinned version.
+- Every external-facing name marked "(verify)" in the issue must be checked against the pinned version.
 
 ### `k8s/`: Example Kubernetes manifests (not a supported deployment)
 

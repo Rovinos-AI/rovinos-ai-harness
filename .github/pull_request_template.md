@@ -3,6 +3,8 @@
 ## Task
 
 - Task ID:
+- Task issue:
+- Title: `[<task id>] <task name>` (one task per PR)
 
 ## Changes
 
@@ -10,7 +12,7 @@
 
 ## Verification
 
-- [ ] Acceptance criteria are met and the task's tests pass in GitHub Actions.
+- [ ] Issue acceptance criteria are met and the issue's tests pass in GitHub Actions.
 - [ ] `yarn lint` passes with zero errors and warnings; any new suppression has a written reason.
 - [ ] `yarn typecheck` passes.
 - [ ] Commits are signed off.

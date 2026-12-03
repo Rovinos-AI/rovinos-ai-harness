@@ -2,8 +2,7 @@
 
 Thanks for helping improve Rovinos AI Harness. Before proposing a change, read
 the [engineering conventions](docs/engineering/CONVENTIONS.md) and the
-applicable task specification in [`docs/engineering/tasks/`](docs/engineering/tasks/README.md)
-or beside the code it describes.
+GitHub issue for the task. The issue body is the spec.
 
 ## Prerequisites and setup
 
@@ -19,9 +18,8 @@ Docker with Compose v2 is required for the integration tests.
 
 ## Workflow
 
-Work on one task ID per pull request. Find task IDs in
-[`docs/engineering/tasks/README.md`](docs/engineering/tasks/README.md), then read
-the task spec and the nearest `AGENTS.md` before editing. Use the title format
+Work on one task ID per pull request. Read the task's GitHub issue and the
+nearest `AGENTS.md` before editing. Use the title format
 `[<task id>] <task name>`. Add the task's progress marker as described in the
 repository instructions.
 

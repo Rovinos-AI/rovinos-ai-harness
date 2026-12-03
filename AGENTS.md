@@ -10,9 +10,9 @@ The Yarn workspace and `@rovinos/schemas` package are scaffolded; later tasks ad
 
 ## How to work here
 
-1. Pick one task id (for example `7.3`). Index: `docs/engineering/tasks/README.md`. Specs sit next to the code (`packages/<name>/epic-*.md`); `epic-01` lives in `docs/engineering/tasks/`, `epic-21` in `docs/`. Each folder's `AGENTS.md` lists its local rules and boundaries.
-2. Read `docs/engineering/CONVENTIONS.md`, the nearest folder `AGENTS.md`, and the task spec. The spec lists inputs, outputs, tests, and acceptance criteria. Meet all of them and do not add scope.
-3. One task per PR. Title: `[7.3] <task name>`. Commits signed off (`git commit -s`).
+1. Pick one task id (for example `7.3`) and its GitHub issue. Each folder's `AGENTS.md` lists its local rules and boundaries.
+2. Read `docs/engineering/CONVENTIONS.md`, the nearest folder `AGENTS.md`, and the issue body. The issue is the spec: it lists inputs, outputs, tests, and acceptance criteria. Meet all of them and do not add scope.
+3. One task per PR. Title: `[<task id>] <task name>`. Commits signed off (`git commit -s`).
 4. Write the tests the task lists, in the CI job it names: `static`, `unit`, `integration`, `gates`.
 5. In the PR description list: task id, what changed, how it was tested, any "(verify)" decisions, follow-ups.
 6. Add an empty marker file at `docs/progress/<task-id>`.
@@ -48,12 +48,12 @@ The Yarn workspace and `@rovinos/schemas` package are scaffolded; later tasks ad
 
 ## Done means
 
-CONVENTIONS section 8: one task per PR, signed-off commits, `yarn lint` and `yarn typecheck` clean (zero errors and zero warnings), the tests the spec lists in the stage it names, SPDX headers, docs updated, a marker at `docs/progress/<task-id>`, and `yarn check:agents` passing.
+CONVENTIONS section 8: one task per PR, signed-off commits, `yarn lint` and `yarn typecheck` clean (zero errors and zero warnings), the tests the issue lists in the job it names, SPDX headers, docs updated, a marker at `docs/progress/<task-id>`, and `yarn check:agents` passing.
 
 ## Stop and ask when
 
-- The task spec is ambiguous or contradicts CONVENTIONS or an `AGENTS.md`.
-- A "(verify)" item turns out different from the spec (record the decision in the PR description).
+- The issue is ambiguous or contradicts CONVENTIONS or an `AGENTS.md`.
+- A "(verify)" item turns out different from the issue (record the decision in the PR description).
 - The change would weaken any rule under "Rules that always apply" or a folder's rules.
 - The change touches a public interface, a schema listed in CONVENTIONS section 4, a boundary in `layers.json`, or a security-relevant default.
 - A task is growing beyond one PR (split it and say so).

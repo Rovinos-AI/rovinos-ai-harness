@@ -1,7 +1,6 @@
 # AGENTS.md: packages/store-postgres
 
-Postgres `EventStore` implementation and Postgres-specific migrations and tests. See
-`../store/epic-07-event-store.md` task 7.15 for the package split.
+Postgres `EventStore` implementation and Postgres-specific migrations and tests.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 

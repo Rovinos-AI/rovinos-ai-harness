@@ -17,7 +17,7 @@ MCP client and tool bridge: connections, registry, trace propagation, result map
 - Trace context goes only to `trust: internal` servers with `propagateTrace: true`, only in `params._meta`, never baggage.
 - Stdio servers do not inherit the parent environment.
 - Validate tool arguments against the tool's input schema before any network I/O.
-- Elicitation (epic 25) is off per server unless configured. Declare only configured modes, bind every request to one in-flight tool call, decline secret-seeking forms, never fetch or open elicitation URLs, and hand requests to `ElicitationPort`; the human-input broker lives in `core`.
+- Elicitation is off per server unless configured. Declare only configured modes, bind every request to one in-flight tool call, decline secret-seeking forms, never fetch or open elicitation URLs, and hand requests to `ElicitationPort`; the human-input broker lives in `core`.
 
 ## Testing
 

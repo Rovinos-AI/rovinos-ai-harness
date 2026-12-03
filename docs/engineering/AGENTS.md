@@ -1,6 +1,6 @@
 # AGENTS.md: docs/engineering
 
-Engineering planning docs: conventions, task specs, and the task index.
+Engineering planning docs and conventions.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 
@@ -12,6 +12,5 @@ Engineering planning docs: conventions, task specs, and the task index.
 
 ## Rules
 
-- `CONVENTIONS.md` is the shared reference for every task spec.
-- Task specs live next to the code they describe; `tasks/README.md` is the index. Do not duplicate spec files here.
+- `CONVENTIONS.md` is the shared reference for every task issue.
 - When a PR completes a task, add an empty marker file at `docs/progress/<task-id>`.
