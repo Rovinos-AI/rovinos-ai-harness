@@ -2,7 +2,6 @@
 
 ## Task
 
-- Task ID:
 - Task issue:
 - Title: `[<task id>] <task name>` (one task per PR)
 

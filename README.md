@@ -58,14 +58,13 @@ npm install @rovinos/sdk @rovinos/cli @rovinos/store-sqlite @rovinos/store-postg
 22. [Code quality: linting and contracts](#code-quality-linting-and-contracts)
 23. [CI/CD](#cicd)
 24. [Guarantees, best-effort measures, and known gaps](#guarantees-best-effort-measures-and-known-gaps)
-25. [Build plan](#build-plan)
-26. [Repository layout and contributing](#repository-layout-and-contributing)
+25. [Repository layout and contributing](#repository-layout-and-contributing)
 
 ---
 
 ## What makes it different
 
-Parts marked *(in progress)* are specified, with tasks open, but are not on `main` yet.
+Parts marked *(in progress)* are planned but are not on `main` yet.
 
 | Property | How the harness achieves it |
 | --- | --- |
@@ -77,7 +76,7 @@ Parts marked *(in progress)* are specified, with tasks open, but are not on `mai
 | **Default-deny execution** | Agent commands run in a separate, non-root, read-only, capability-dropped sandbox container with no network. Egress goes only through an allowlisting proxy. The harness never touches `docker.sock`. |
 | **Human input through MCP elicitation** | MCP servers ask for input with Multi Round-Trip Requests (form or URL mode), and the agent can ask its own questions. Both suspend the run durably until a human answers, then the call continues. Requests are validated, bounded, and recorded. Only humans answer: no model-visible path exists. |
 | **Runs as a service** | A semver-stable SDK, a durable run queue with interchangeable workers, live content-free run updates, quotas across runs, and a validated multi-replica topology on Postgres. Schema versioning and upcasters keep old logs loadable across upgrades. |
-| **Strict by default** | Every data contract is one Zod schema with inferred types, and untrusted JSON and YAML enter only through typed parsers. Type-aware ESLint, Prettier, and linters for Markdown, YAML, shell, Dockerfiles, and spelling run with zero errors and zero warnings as part of every task's definition of done. |
+| **Strict by default** | Every data contract is one Zod schema with inferred types, and untrusted JSON and YAML enter only through typed parsers. Type-aware ESLint, Prettier, and linters for Markdown, YAML, shell, Dockerfiles, and spelling run with zero errors and zero warnings for every contribution. |
 | **Reproducible and measurable** | Recorded runs replay offline from their trace id, with content-free behavioral diffs that gate CI. An eval runner provides graders, trajectory and privacy assertions, simulated humans, pass@k, and A/B statistics *(in progress)*. |
 
 ---
@@ -620,7 +619,7 @@ flowchart TB
 - **Snapshots** are checksummed tar archives, optionally encrypted, restored through a safe extraction filter with an atomic swap. They are taken at each checkpoint so a crashed run resumes with its workspace.
 - **Images** are multi-stage, non-root, digest-pinned, read-only, and contain no setuid binaries, no package manager, and no docker CLI.
 - **Compose profiles** (`dev`, `test`, `prod-like`) are checked by a security linter that rejects `privileged`, `docker.sock`, host networking, and literal secrets, and requires dropped caps and read-only rootfs.
-- **A threat catalog** (`T-01` container escape through `T-19` runner Host abuse) maps each threat to a mitigation task and test. CI fails if an active threat has no test citing it.
+- **A threat catalog** (`T-01` container escape through `T-19` runner Host abuse) maps each threat to a mitigation and test. CI fails if an active threat has no test citing it.
 
 ---
 
@@ -834,7 +833,7 @@ Global flags: `--config`, `--json` (exactly one JSON document on stdout), `--log
 
 ## Code quality: linting and contracts
 
-- **Zero errors, zero warnings.** `yarn lint` runs type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus import, Node, promise, regexp (ReDoS), unicorn, Vitest, and JSDoc rules), Prettier, markdownlint, ESLint YAML rules, ShellCheck, hadolint, and cspell. Every rule is an error or off, so there are no warnings to ignore. Passing it is part of every task's definition of done.
+- **Zero errors, zero warnings.** `yarn lint` runs type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus import, Node, promise, regexp (ReDoS), unicorn, Vitest, and JSDoc rules), Prettier, markdownlint, ESLint YAML rules, ShellCheck, hadolint, and cspell. Every rule is an error or off, so there are no warnings to ignore. Passing it is required in CI.
 - **Hard bans.** `any`, non-null assertions, type assertions, floating promises, `console.*`, `eval`, TypeScript `enum`, default exports, raw `JSON.parse`, `innerHTML` in browser code, cross-package relative imports, and imports that break the layering in `layers.json`. Size and complexity limits keep functions small.
 - **Suppressions are explicit.** An inline disable needs a written reason, unused disables are errors, and security-critical rules cannot be disabled inline at all.
 - **Schema-first contracts.** Config, events, tool inputs and outputs, MCP payloads, HTTP and webhook bodies, CLI `--json` output, files on disk, and repository policy files each have one Zod schema, and types are `z.infer` of it. External JSON Schema (MCP servers' tool schemas) is validated through one bounded wrapper.
@@ -880,10 +879,10 @@ pipelines/       Azure Key Vault nightly pipeline configuration
 scripts/         CI checks and generators
 test/            cross-package, canary, replay, and security tests
 examples/        runnable examples (synthetic data only)
-docs/            documentation; docs/engineering holds CONVENTIONS, task index, layers.json
+docs/            documentation; docs/engineering holds CONVENTIONS and layers.json
 tools/           custom ESLint plugin
 ```
 
-Work happens one task per PR, and every task leaves `yarn lint` and `yarn typecheck` with zero errors and warnings. The title is `[<task id>] <task name>`, commits are signed off (`git commit -s`), and the PR lists the tests the spec requires. Before you start, read [`AGENTS.md`](AGENTS.md), the nearest folder `AGENTS.md`, CONVENTIONS, and the task spec. This applies to coding agents too, which load [`CLAUDE.md`](CLAUDE.md) and `AGENTS.md`. `node scripts/gen-agents-index.mjs --check` keeps the agent index, task ids, and import boundaries in sync.
+Work on one issue per pull request. Before editing, read [`AGENTS.md`](AGENTS.md), the nearest folder `AGENTS.md`, [`CONTRIBUTING.md`](CONTRIBUTING.md), and the engineering conventions. Sign commits off with `git commit -s`; CI runs the required checks. `yarn check:agents` verifies generated agent guidance and import boundaries.
 
 Licensed under the [Apache License 2.0](LICENSE).

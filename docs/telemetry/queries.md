@@ -40,5 +40,4 @@ determinism and drift. `test/kusto-queries.int.test.ts` applies the schema,
 ingests those rows, runs all eight queries in the Kusto emulator, and compares
 the results with `test/fixtures/kusto/query-results.json`.
 
-The current task maps the retired Azure pipeline's `integration` stage to the
-GitHub Actions `integration` job, as specified in the task notes.
+GitHub Actions runs this check in the `integration` job.

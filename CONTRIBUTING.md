@@ -37,7 +37,7 @@ git commit -s -m "Describe the change"
 ```
 
 For an existing unsigned commit, add the sign-off with
-`git commit --amend -s`. Azure Pipelines checks commit sign-offs before merge.
+`git commit --amend -s`. GitHub Actions checks commit sign-offs before merge.
 
 ## Local checks
 

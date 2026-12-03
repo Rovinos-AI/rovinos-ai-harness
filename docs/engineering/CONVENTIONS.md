@@ -120,7 +120,7 @@ Dependency direction: the canonical allowlist is `docs/engineering/layers.json`.
 - **Policy decision**: `allow | ask | deny`. `ask` suspends the run.
 - **Human input**: a question for a human from an MCP server (elicitation through MCP Multi Round-Trip Requests, form or URL mode) or from the agent (`agent.ask_user`). Inputs suspend the run with reason `awaiting_input` and the tool call is retried with the answers.
 
-## 5. Telemetry rules (apply to every task that emits spans, logs, or metrics)
+## 5. Telemetry rules (apply to every change that emits spans, logs, or metrics)
 
 - Spans/log records are created only through registered definitions (`defineSpan`). Raw `tracer.startSpan` is banned by lint.
 - Attribute names: `harness.*` for ours, `mcp.*` and `gen_ai.*` only where semantic conventions apply. Values: Id, Code, enum, integer, boolean. No free strings, no arrays of strings.

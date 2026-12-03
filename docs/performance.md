@@ -43,10 +43,9 @@ ordinary pull-request run skips the long soak. The nightly workflow opts in expl
 
 ## CI mapping and baseline behavior
 
-**(verify)** The task specification refers to an Azure stage, but the repository now uses GitHub
-Actions. The soak test maps to the `integration` test project/job; the scheduled benchmark and soak
-workflow is separate from required pull-request checks. `ubuntu-24.04` is the fixed runner label.
-CPU details are recorded because hosted hardware can vary behind that label.
+The soak test maps to the GitHub Actions `integration` test project/job; the scheduled benchmark and
+soak workflow is separate from required pull-request checks. `ubuntu-24.04` is the fixed runner
+label. CPU details are recorded because hosted hardware can vary behind that label.
 
 The first scheduled result can bootstrap relative comparisons with
 `--allow-missing-baseline`; absolute budgets still apply. Later runs download the prior
