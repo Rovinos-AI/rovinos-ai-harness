@@ -189,7 +189,7 @@ class DetokenizationVisitor {
  * @param resolver - Auditing resolver; all token resolutions use the `tool_input` boundary.
  * @returns A deep copy with allowlisted tokens resolved and the number of resolved occurrences.
  */
-// eslint-disable-next-line max-params -- preserve the specified task 13.5 public API
+// eslint-disable-next-line max-params -- preserve the public API signature
 export async function detokenizeArgs(
   runId: Id,
   toolId: Code,

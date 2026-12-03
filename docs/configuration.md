@@ -112,7 +112,7 @@ pointers in the stored approval arguments and are audited at the `ui` boundary.
 
 Set `HARNESS_CASSETTE_AUTO=0` to disable cassette auto mode. Record and auto modes require caller-provided storage-boundary sanitization and a final PII detector check before a response can be written.
 
-Store, model, server, policy, PII, telemetry, and sandbox fragments are strict schemas owned by their respective packages. `telemetry.sentinel.minValueLength` defaults to `6` and controls the minimum length of vault values included in leak-sentinel scans; shorter values are counted and skipped. The sentinel is enabled by default; `telemetry.sentinel.enabled: false` is accepted only outside production. Metrics are harness-owned by default with a 100-series cap per instrument. Configure `telemetry.metrics.enabled: false` to disable them, or set `telemetry.metrics.ownership: host` when the embedding application owns the global meter provider. OTLP export uses the standard `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable; details are in [metrics bootstrap](telemetry/collector.md#runtime-metrics-bootstrap). Configuration should contain secret references rather than secret values; secret resolution is covered by task 20.3.
+Store, model, server, policy, PII, telemetry, and sandbox fragments are strict schemas owned by their respective packages. `telemetry.sentinel.minValueLength` defaults to `6` and controls the minimum length of vault values included in leak-sentinel scans; shorter values are counted and skipped. The sentinel is enabled by default; `telemetry.sentinel.enabled: false` is accepted only outside production. Metrics are harness-owned by default with a 100-series cap per instrument. Configure `telemetry.metrics.enabled: false` to disable them, or set `telemetry.metrics.ownership: host` when the embedding application owns the global meter provider. OTLP export uses the standard `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable; details are in [metrics bootstrap](telemetry/collector.md#runtime-metrics-bootstrap). Configuration should contain secret references rather than secret values; secret resolution is described in the [secrets guide](secrets.md).
 
 The Presidio analyzer is optional and is enabled by configuring `pii.presidio`. Its base URL,
 language, and score threshold control the sidecar request; the default language is `en` and the
@@ -190,7 +190,7 @@ SANDBOX_RUNNER_TOKEN="$(cat /secure/sandbox-runner-token)" \
 
 The control-plane config must use `file:/run/secrets/control_plane_token` for its token secret.
 
-`limits.outputBytes` also limits the maximum size of any file written by a command through its file-size resource limit; this coupling remains until task 19.5 adds per-run workspace quotas. The runner's per-run workspace isolation is also deferred to task 19.5.
+`limits.outputBytes` also limits the maximum size of any file written by a command through its file-size resource limit; this coupling remains until per-run workspace quotas are implemented. The runner's per-run workspace isolation is not yet available.
 
 `core.createRuntime` constructs one backend from `sandbox`: a `RemoteSandboxBackend` when `runner` is configured, resolving its token through the supplied `secretResolver`, or the development-only `InProcessBackend` otherwise. The CLI supplies its config secret resolver automatically. Local execution does not enforce network, filesystem, CPU, memory, or process-count isolation and refuses production startup unless `sandbox.allowUnsafeInProcess` is explicitly enabled.
 
@@ -353,7 +353,7 @@ Action summaries use policy verbs; convert them with
 
 ## PII tool boundary composition
 
-Task 13.7 adds `PiiToolPort` with structural tool ports (no reverse dependency on core).
+`PiiToolPort` uses structural tool ports (no reverse dependency on core).
 Pass an already composed tool override to `createRuntime`:
 `Offloading( Pii( Policy( Tools ) ) )`. The runtime does not automatically install
 PII protection. Future policy decorators decide on tokenized arguments during

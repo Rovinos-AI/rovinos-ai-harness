@@ -108,7 +108,7 @@ function buildAgentBlock({ root, dir, layers }) {
   return [file, replaceBlock(readFileSync(join(root, file), "utf8"), lines.join("\n"), file)];
 }
 
-/** Generate updates for the repository's task and package-boundary indexes.
+/** Generate updates for the repository's package-boundary index.
  * @param root - Repository root.
  * @returns Files and their regenerated contents.
  */

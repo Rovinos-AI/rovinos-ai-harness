@@ -79,7 +79,7 @@ export type ExecLimits = z.infer<typeof ExecLimitsSchema>;
  * A shell-free command request scoped to a workspace.
  *
  * `limits.outputBytes` also sets the file-size resource limit on files written by the
- * command until per-run workspace quotas are implemented in task 19.5.
+ * command until per-run workspace quotas are implemented.
  */
 export const ExecSpecSchema = z
   .object({

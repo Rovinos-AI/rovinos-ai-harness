@@ -189,7 +189,7 @@ boolean values. Use `-` to read the input JSON from standard input. Human output
 `providerBlobs` have defaults. For example, `[{"content":"Hello"}]` scripts a single final answer.
 The default data directory is the current working directory; set `HARNESS_DATA_DIR` to change it.
 The SQLite event log is stored as `harness.db` inside that directory. Provider-backed model and tool
-ports are supplied by their owning epics; use `--fake-model` to run without a configured model.
+ports are supplied by their owning packages; use `--fake-model` to run without a configured model.
 
 Exit code `0` means completed, `5` means suspended for approval or input, `6` means a budget was
 exceeded, and `1` means the run failed.

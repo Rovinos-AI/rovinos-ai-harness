@@ -4,5 +4,5 @@ processors:
   resource/policy_version:
     attributes:
       - key: harness.policy.version
-        value: "p-11d4a7e553f4"
+        value: "p-77c34b976a31"
         action: upsert

@@ -26,7 +26,7 @@ export const AppCallSchema = z
   })
   .strict();
 
-/** An MCP Apps tool call forwarded to the host's task 3.3 handler. */
+/** An MCP Apps tool call forwarded to the host handler. */
 export type AppCall = z.infer<typeof AppCallSchema>;
 
 /** Injected boundary for reading resources from their originating MCP server. */

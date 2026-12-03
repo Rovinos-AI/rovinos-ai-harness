@@ -466,7 +466,7 @@ beforeAll(async () => {
       "harness.run.id": attr.id(),
       "harness.e2e.canary": attr.enum([canary]),
     },
-    { taskId: "8.4", packageName: "@rovinos/telemetry" },
+    "@rovinos/telemetry",
   );
   const spanExporter: TelemetrySdkOptions["spanExporter"] = {
     export: (finished, callback) => {

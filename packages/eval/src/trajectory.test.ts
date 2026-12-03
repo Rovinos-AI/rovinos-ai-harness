@@ -215,7 +215,7 @@ describe("evaluateTrajectory", () => {
     expect(JSON.stringify(result)).not.toContain("Canary-Tag+42@Example.test");
   });
 
-  it("detects each generated Task 8.6 variant in stored model requests", () => {
+  it("detects each generated variant in stored model requests", () => {
     const canary = "synthetic-variant-canary@example.test";
     const assertion = TrajectoryAssertionSchema.parse({
       type: "no_raw_pii_at_model_input",

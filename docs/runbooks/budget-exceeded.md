@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and `harness replay <run-id>` to review safe stat
 
 ## Containment
 
-Stop or rate-limit the affected service, apply the approved budget configuration, revoke tokens if unauthorized usage is suspected, and rotate credentials using task 12.5 when exposure is suspected.
+Stop or rate-limit the affected service, apply the approved budget configuration, revoke tokens if unauthorized usage is suspected, and rotate credentials using the key-rotation procedure when exposure is suspected.
 
 ## Escalation
 

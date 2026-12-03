@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Global elicitation configuration is owned by task 25.1.
+// Global elicitation configuration.
 import { z } from "zod";
 
 /** Global channels and URL requirements for human input requests. */

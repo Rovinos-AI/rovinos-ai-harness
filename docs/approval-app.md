@@ -105,9 +105,9 @@ a decision.
 ## Security notes
 
 Approval authentication, loopback binding, TLS requirements, scopes, confirmation assumptions, and
-known gaps are described in [Control-plane security](control-plane-security.md) (task 18.5).
+known gaps are described in [Control-plane security](control-plane-security.md).
 Review the evidence, assumptions, and known gaps in [Guarantees and limits](guarantees.md)
-(task 21.8) before relying on this flow in a deployment.
+before relying on this flow in a deployment.
 
 ## Regenerate the screenshots
 

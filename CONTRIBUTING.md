@@ -2,7 +2,7 @@
 
 Thanks for helping improve Rovinos AI Harness. Before proposing a change, read
 the [engineering conventions](docs/engineering/CONVENTIONS.md) and the
-GitHub issue for the task. The issue body is the spec.
+relevant GitHub issue. The issue body defines the scope and acceptance criteria.
 
 ## Prerequisites and setup
 
@@ -18,9 +18,9 @@ Docker with Compose v2 is required for the integration tests.
 
 ## Workflow
 
-Work on one task ID per pull request. Read the task's GitHub issue and the
-nearest `AGENTS.md` before editing. Use the title format
-`[<task id>] <task name>`. Add the task's progress marker as described in the
+Work on one issue per pull request. Read the GitHub issue and nearest
+`AGENTS.md` before editing. Use the issue title for the pull request title.
+Add an empty progress marker under `docs/progress/` as described in the
 repository instructions.
 
 Keep changes focused, include tests for behavior changes, and update relevant
@@ -58,13 +58,12 @@ COMPOSE_PROJECT_NAME=harness-local yarn test:integration
 COMPOSE_PROJECT_NAME=harness-local docker compose --env-file infra/collector/VERSION -f infra/compose/docker-compose.test.yml down -v --remove-orphans
 ```
 
-The `Rovinos AI Harness CI` Azure Pipeline gates merges: static checks run
-before unit tests, then integration tests, then canary and replay gates. A
-release stage runs only for tags.
+GitHub Actions CI gates merges: the `static`, `unit`, `integration`, and
+`gates` jobs run the required checks. Release workflows run only for tags.
 
 ## Proposing changes to guarantees
 
 Changes to privacy, security, sandbox, or telemetry guarantees need evidence
-and an explicit review. Update the guarantees and limits documentation in task
-21.8 and add or update the relevant canary scenarios. Do not describe a
+and an explicit review. Update the guarantees and limits documentation and
+add or update the relevant canary scenarios. Do not describe a
 best-effort measure as a guarantee.

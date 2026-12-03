@@ -246,7 +246,7 @@ async function retryApprovalResolution(options: {
  * @param metadata - Resolver identity and optional machine-readable reason.
  * @returns The durable approval resolution event.
  */
-// eslint-disable-next-line max-params -- task 2.9 specifies store, run, approval, decision, and edits; §3.3 requires an injected clock
+// eslint-disable-next-line max-params -- store, run, approval, decision, and edits stay explicit; an injected clock is required
 export async function resolveApproval(
   store: EventStore,
   runId: Id,

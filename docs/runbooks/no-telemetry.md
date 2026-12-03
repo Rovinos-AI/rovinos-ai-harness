@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and `harness replay <run-id>` for available safe 
 
 ## Containment
 
-Pause affected services if their safety policy requires telemetry. Revoke tokens if unauthorized changes are suspected, stop an unhealthy pipeline before recovery, and rotate credentials through task 12.5 if exposure is suspected.
+Pause affected services if their safety policy requires telemetry. Revoke tokens if unauthorized changes are suspected, stop an unhealthy pipeline before recovery, and rotate credentials through the key-rotation procedure if exposure is suspected.
 
 ## Escalation
 

@@ -6,16 +6,16 @@ Instruction precedence: explicit user instructions, then the nearest `AGENTS.md`
 
 ## Current state
 
-The Yarn workspace and `@rovinos/schemas` package are scaffolded; later tasks add the remaining packages and tooling. `docs/progress/` tracks completed tasks with one marker file per task id.
+The Yarn workspace and `@rovinos/schemas` package are scaffolded; later work adds the remaining packages and tooling.
 
 ## How to work here
 
-1. Pick one task id (for example `7.3`) and its GitHub issue. Each folder's `AGENTS.md` lists its local rules and boundaries.
-2. Read `docs/engineering/CONVENTIONS.md`, the nearest folder `AGENTS.md`, and the issue body. The issue is the spec: it lists inputs, outputs, tests, and acceptance criteria. Meet all of them and do not add scope.
-3. One task per PR. Title: `[<task id>] <task name>`. Commits signed off (`git commit -s`).
-4. Write the tests the task lists, in the CI job it names: `static`, `unit`, `integration`, `gates`.
-5. In the PR description list: task id, what changed, how it was tested, any "(verify)" decisions, follow-ups.
-6. Add an empty marker file at `docs/progress/<task-id>`.
+1. Work from one GitHub issue. Each folder's `AGENTS.md` lists its local rules and boundaries.
+2. Read `docs/engineering/CONVENTIONS.md`, the nearest folder `AGENTS.md`, and the issue body. The issue defines scope, expected behavior, tests, and acceptance criteria. Meet all of them and do not add scope.
+3. Keep one issue per PR. Use the issue title for the PR title. Sign commits off with `git commit -s`.
+4. Write the tests the issue lists and run them in the matching CI job: `static`, `unit`, `integration`, or `gates`.
+5. In the PR description list what changed, how it was tested, any "(verify)" decisions, and follow-ups.
+6. Add an empty progress marker under `docs/progress/`.
 7. Before every push, merge current `origin/main`, then run the **full** repo-wide checks, not only the scoped ones: `yarn build`, `yarn lint`, `yarn typecheck`, and `yarn test:unit --coverage`. Push only when all four pass with zero errors and warnings, and report each command's result in the PR description. If your environment cannot run one (for example the Docker integration suites), say so explicitly; never call a failure "unrelated" without checking that `main` passes the same command.
 
 ## Repo map
@@ -40,7 +40,7 @@ The Yarn workspace and `@rovinos/schemas` package are scaffolded; later tasks ad
 - Privacy: raw sensitive values exist only in the vault and in-flight memory at the tool boundary. Events, context, snapshots, files, and telemetry carry tokens. Tests use synthetic data only.
 - Approvals: the model never decides authority. Policy runs in code on tokenized args; approvals are human decisions recorded in the log.
 - Sandbox: never mount `docker.sock`; argv only, no shell strings; default deny.
-- Lint: `yarn lint` must pass with zero errors and zero warnings. Never relax a rule to make code pass; inline suppressions need `-- <reason>` and some rules cannot be suppressed at all (task 1.2).
+- Lint: `yarn lint` must pass with zero errors and zero warnings. Never relax a rule to make code pass; inline suppressions need `-- <reason>` and some rules cannot be suppressed.
 - Contracts: every data contract is one Zod schema with `z.infer` types; parse untrusted JSON and YAML only with `parseJson`/`parseYaml` (CONVENTIONS 3.10).
 - MCP: target protocol 2026-07-28 with the TypeScript SDK v2 and MCP Apps (`io.modelcontextprotocol/ui`) for every human-facing UI (CONVENTIONS section 10). Never use the v1 SDK or deprecated MCP features.
 - Never commit secrets, real keys, or real personal data. Never edit generated files (including the `BEGIN GENERATED` blocks in `AGENTS.md`) by hand; regenerate and commit.
@@ -48,7 +48,7 @@ The Yarn workspace and `@rovinos/schemas` package are scaffolded; later tasks ad
 
 ## Done means
 
-CONVENTIONS section 8: one task per PR, signed-off commits, `yarn lint` and `yarn typecheck` clean (zero errors and zero warnings), the tests the issue lists in the job it names, SPDX headers, docs updated, a marker at `docs/progress/<task-id>`, and `yarn check:agents` passing.
+CONVENTIONS section 8: one issue per PR, signed-off commits, `yarn lint` and `yarn typecheck` clean (zero errors and zero warnings), the tests the issue lists in the job it names, SPDX headers, docs updated, a progress marker, and `yarn check:agents` passing.
 
 ## Stop and ask when
 

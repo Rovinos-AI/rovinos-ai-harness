@@ -44,7 +44,7 @@ release. The SDK, extensions, retrieval extension, CLI, SQLite adapter, Postgres
 adapter budgets are 30 MB, 1 MB, 1 MB, 40 MB, 10 MB, 10 MB, and 10 MB respectively.
 
 The `@rovinos` npm organization must exist before the first publication. Versioning and trusted
-publishing mechanics are owned by task 21.6.
+publishing mechanics are owned by release engineering.
 
 ## Alternatives considered
 

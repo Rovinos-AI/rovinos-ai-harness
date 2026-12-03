@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Task 5.3 renders only; decision and reveal handlers belong to task 5.4.
+// The view renders controls only; decision and reveal handling belongs to the host.
 import {
   ApprovalAppInputSchema,
   ApprovalPayloadSchema,

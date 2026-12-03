@@ -46,7 +46,7 @@ const identityShape = {
 export const UI_RENDER_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
   "harness.ui.render",
   identityShape,
-  { taskId: "3.6", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 /** Registered host span definition for app decision events. */
@@ -56,14 +56,14 @@ export const UI_DECISION_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     ...identityShape,
     "harness.ui.decision": attr.enum(["approve", "deny", "edit"]),
   },
-  { taskId: "3.6", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 /** Registered host span definition for app error events. */
 export const UI_ERROR_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
   "harness.ui.error",
   identityShape,
-  { taskId: "3.6", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 /** Registered host span definition for app interaction events. */
@@ -74,7 +74,7 @@ export const UI_INTERACTION_SPAN: SpanDefinition<SpanDefinitionShape> = defineSp
     "harness.ui.interaction.kind": attr.enum(["click", "focus", "edit"]),
     "harness.ui.interaction.count": attr.nonnegativeInt(),
   },
-  { taskId: "3.6", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 /** Registered host span definition for human input actions. */
@@ -84,7 +84,7 @@ export const UI_INPUT_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     ...identityShape,
     "harness.ui.input.action": attr.enum(["accept", "decline", "cancel", "open_link", "done"]),
   },
-  { taskId: "25.7", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 function startStampedSpan(

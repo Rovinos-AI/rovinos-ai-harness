@@ -15,7 +15,7 @@ EventStore interface, in-memory store, conformance suites, snapshots, outbox, mi
 
 - The store assigns `seq`; callers pass `expectedSeq`. A mismatch throws `SeqConflictError` and writes nothing. Never add a retry loop around it.
 - Appends are all-or-nothing. Content is encoded through the `ContentCodec`; meta and content are stored separately.
-- Schema changes go through migrations only (task 7.12). No inline `CREATE TABLE` after that.
+- Schema changes go through migrations only. No inline `CREATE TABLE`.
 - Every new adapter must pass `runEventStoreConformance` and `runConcurrencyConformance`.
 - Parameterized SQL only; never interpolate values.
 

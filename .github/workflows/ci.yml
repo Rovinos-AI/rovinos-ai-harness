@@ -62,6 +62,8 @@ jobs:
         run: yarn check:pii-corpus
       - name: Check documentation claims
         run: yarn lint:claims
+      - name: Check for removed planning references
+        run: yarn check:no-task-refs
       - name: Check package READMEs and Markdown
         run: |
           yarn gen:readmes --check

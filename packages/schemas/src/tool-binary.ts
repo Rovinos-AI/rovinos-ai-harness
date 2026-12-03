@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Task 13.7: only numeric bytes, never text or metadata, qualify for a binary bypass.
+// Only numeric bytes, never text or metadata, qualify for a binary bypass.
 import { z } from "zod";
 
 /** Binary tool payload represented as JSON-compatible unsigned bytes. */

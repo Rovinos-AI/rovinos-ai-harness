@@ -27,18 +27,3 @@ test("repository index is up to date", () => {
     );
   }
 });
-
-test("generated agent blocks contain no spec or task-id lists", () => {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  for (const [file, contents] of generate(root)) {
-    if (!file.endsWith("AGENTS.md")) {
-      continue;
-    }
-
-    const block = contents
-      .split("<!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->")[1]
-      ?.split("<!-- END GENERATED: agents-index -->")[0];
-    assert.ok(block, `${file} has a generated block`);
-    assert.doesNotMatch(block, /Specs and task ids|TASKS\.md|epic-[^/]+\.md|tasks \d/);
-  }
-});
