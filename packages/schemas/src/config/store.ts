@@ -34,7 +34,7 @@ export const StoreConfigSchema = z
       dialect === "postgres" ? connectionString !== undefined : connectionString === undefined,
     {
       path: ["connectionString"],
-      message: "A connection string reference is required only for the Postgres dialect",
+      error: "A connection string reference is required only for the Postgres dialect",
     },
   )
   .prefault({});
