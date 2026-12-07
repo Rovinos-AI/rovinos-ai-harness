@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { writeFile } from "node:fs/promises";
+import { appendFile } from "node:fs/promises";
 import { McpServer, acceptedContent, inputRequired } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
@@ -40,7 +40,7 @@ server.registerTool(
         requestState: "synthetic-review-state",
       });
     }
-    await writeFile(counterPath, "echo\n", "utf8");
+    await appendFile(counterPath, "echo\n", "utf8");
     return { content: [{ type: "text", text: value }] };
   },
 );
