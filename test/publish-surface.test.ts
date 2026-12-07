@@ -156,6 +156,7 @@ describe("published package smoke test", () => {
   it("rejects private workspace imports in public documentation examples", async () => {
     const privatePackages = await privateWorkspacePackages();
     const docs = await Promise.all([
+      readFile(join(repositoryRoot, "README.md"), "utf8"),
       readFile(join(repositoryRoot, "docs", "sdk.md"), "utf8"),
       readFile(join(repositoryRoot, "docs", "quickstart.md"), "utf8"),
       readFile(join(repositoryRoot, "packages", "mcp", "README.md"), "utf8"),
@@ -233,7 +234,7 @@ describe("published package smoke test", () => {
     await writeFile(
       smokeFile,
       [
-        'import { createHarness, inspectMcpServer, registerMcpServer, selectMcpTools } from "@rovinos/sdk";',
+        'import { createHarness, inspectMcpServer, PrincipalSchema, registerMcpServer, selectMcpTools } from "@rovinos/sdk";',
         'import { SqliteEventStore } from "@rovinos/store-sqlite";',
         'import "@rovinos/cli/programmatic";',
         'import "@rovinos/store-postgres";',
@@ -252,6 +253,7 @@ describe("published package smoke test", () => {
         '  transport: { kind: "stdio", command: process.execPath, args: [',
         `    ${JSON.stringify(mcpFixture)}, counterPath`,
         "  ] },",
+        '  elicitation: { enabled: true, modes: ["form"] },',
         "});",
         'if (registered.servers[0]?.toolAllowlist?.length !== 0) throw new Error("mcp_tools_exposed_by_default");',
         "const inspection = await inspectMcpServer(registered.servers[0], {",
@@ -280,25 +282,42 @@ describe("published package smoke test", () => {
         "    };",
         "  },",
         "};",
+        `const store = new SqliteEventStore(${JSON.stringify(join(projectDirectory, "events.sqlite"))});`,
         "const harness = await createHarness({",
-        "  config: selected.config,",
+        '  config: { ...selected.config, servers: selected.config.servers.map((server) => server.id === "fixture" ? { ...server, idempotentTools: ["echo"] } : server) },',
         "  overrides: {",
-        `    store: new SqliteEventStore(${JSON.stringify(join(projectDirectory, "events.sqlite"))}),`,
+        "    store,",
         "    model,",
-        '    policy: { version: "test", decide() { policyCalls += 1; return { decision: "allow", ruleId: "test_allow", reason: "explicit_allow", editable: [] }; } },',
+        '    policy: { version: "test", decide(call) { policyCalls += 1; return call.toolId === selectedTool.toolId ? { decision: "ask", ruleId: "review_echo", reason: "human_review", editable: [] } : { decision: "deny", ruleId: "deny_other", reason: "not_reviewed", editable: [] }; } },',
         "    transientVault: true,",
         `    dataDir: ${JSON.stringify(join(projectDirectory, "runtime-data"))},`,
         "  },",
         "});",
         "try {",
         '  const started = await harness.startRun({ goal: "synthetic smoke test" });',
-        '  let status = "pending";',
-        '  for (let attempt = 0; attempt < 1200 && status !== "completed"; attempt += 1) {',
-        "    status = (await harness.getRun(started.runId)).status;",
-        '    if (status !== "completed") await new Promise((resolve) => setTimeout(resolve, 10));',
+        "  let view = await harness.getRun(started.runId);",
+        '  for (let attempt = 0; attempt < 1200 && view.status !== "suspended"; attempt += 1) {',
+        "    await new Promise((resolve) => setTimeout(resolve, 10));",
+        "    view = await harness.getRun(started.runId);",
         "  }",
-        '  const recentTypes = (await harness.getRun(started.runId)).recentEvents.map((event) => event.type).join(",");',
-        '  if (status !== "completed" || modelCalls !== 2 || policyCalls !== 1) throw new Error(`sdk_mcp_smoke_failed:${status}:${modelCalls}:${policyCalls}:${recentTypes}`);',
+        "  const approvalId = view.pendingApprovals[0];",
+        '  if (view.status !== "suspended" || approvalId === undefined) throw new Error("sdk_mcp_approval_missing");',
+        '  await harness.resolveApproval(approvalId, "approve", { principal: PrincipalSchema.parse("cli.operator") });',
+        "  await harness.resumeRun(started.runId);",
+        "  view = await harness.getRun(started.runId);",
+        '  if (view.status !== "suspended") throw new Error("sdk_mcp_input_not_suspended");',
+        "  let requestId;",
+        "  for await (const event of store.read(started.runId)) {",
+        '    if (event.type === "input_requested") requestId = event.requestId;',
+        "  }",
+        '  if (requestId === undefined) throw new Error("sdk_mcp_input_missing");',
+        '  await harness.answerInput(requestId, { action: "accept", content: { choice: "synthetic choice" }, principal: PrincipalSchema.parse("cli.operator") });',
+        "  await harness.resumeRun(started.runId);",
+        "  view = await harness.getRun(started.runId);",
+        '  if (view.status !== "completed" || modelCalls !== 2 || policyCalls !== 1) throw new Error(`sdk_mcp_smoke_failed:${view.status}:${modelCalls}:${policyCalls}`);',
+        '  if (!view.recentEvents.some((event) => event.kind === "tool_call" && event.outcome === "ok")) throw new Error(`sdk_mcp_tool_failed:${JSON.stringify(view.recentEvents)}`);',
+        '  if (JSON.stringify(view.recentEvents).includes("synthetic value")) throw new Error("sdk_safe_events_contain_content");',
+        '  if (JSON.stringify(view.recentEvents).includes("synthetic choice")) throw new Error("sdk_safe_events_contain_input");',
         "} finally {",
         "  await harness.close();",
         "}",
@@ -315,12 +334,14 @@ describe("published package smoke test", () => {
 
     const sdkDocs = await readFile(join(repositoryRoot, "docs", "sdk.md"), "utf8");
     const mcpReadme = await readFile(join(repositoryRoot, "packages", "mcp", "README.md"), "utf8");
+    const rootReadme = await readFile(join(repositoryRoot, "README.md"), "utf8");
     const examples = [
       ...typescriptExamplesInSection(sdkDocs, "Approvals and human input"),
       ...typescriptExamplesInSection(sdkDocs, "MCP server onboarding"),
       ...typescriptExamplesInSection(mcpReadme, "Public API"),
+      ...typescriptExamplesInSection(rootReadme, "Using the SDK and CLI"),
     ];
-    expect(examples).toHaveLength(4);
+    expect(examples).toHaveLength(5);
     const compiledDirectory = join(projectDirectory, "compiled");
     await mkdir(compiledDirectory);
     const exampleFiles = await Promise.all(

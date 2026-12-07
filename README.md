@@ -1,10 +1,15 @@
 # Rovinos AI Harness
 
-**The agent harness you can run in regulated environments: no PII in telemetry, and every recorded run replayable from its OTel trace.** ([Guarantees and limits](docs/guarantees.md))
+[![CI](https://github.com/Rovinos-AI/rovinos-ai-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Rovinos-AI/rovinos-ai-harness/actions/workflows/ci.yml)
 
-Rovinos AI Harness is an open source, TypeScript, container-native agent harness. It runs LLM agents as durable, resumable state machines over an append-only event log. Tool calls are decided by code-evaluated policy and human approvals, never by the model. Sensitive values are tokenized at every trust boundary, and telemetry carries metadata only. License: [Apache-2.0](LICENSE).
+Rovinos AI Harness is an open source, TypeScript, container-native runtime for LLM agents. Runs
+are durable state machines over an append-only event log. Policy and human approvals, rather than
+the model, decide tool authority. PII boundaries tokenize detected sensitive values, while the
+configured telemetry pipeline exports metadata. See [guarantees and limits](docs/guarantees.md)
+for the assumptions and known gaps.
 
-> **Status: v0.1.0.** This release includes durable, resumable event-sourced runs; PII tokenization at every trust boundary; metadata-only telemetry; policy-gated human approvals; container-based sandbox execution; MCP Apps and durable human input; multi-replica execution; and replay from a trace id. APIs may still change before 1.0. Packages are published as `@rovinos/*` on npm. See [guarantees and limits](docs/guarantees.md), [release changelogs](https://github.com/Rovinos-AI/rovinos-ai-harness/releases), and [release instructions for maintainers](docs/releasing.md).
+> **Status:** APIs may change before 1.0. See the [release changelogs](https://github.com/Rovinos-AI/rovinos-ai-harness/releases)
+> and [release instructions](docs/releasing.md).
 
 ## Try it in five minutes
 
@@ -31,6 +36,50 @@ store adapters if you use them:
 ```bash
 npm install @rovinos/sdk @rovinos/cli @rovinos/store-sqlite @rovinos/store-postgres
 ```
+
+Optional published packages include `@rovinos/rate-limit-redis`, `@rovinos/extensions`, and
+`@rovinos/extension-retrieval`. Release images are `ghcr.io/rovinos-ai/harness` and
+`ghcr.io/rovinos-ai/harness-sandbox`; see [releasing](docs/releasing.md).
+
+## Using the SDK and CLI
+
+With an already configured store, model and policy, start a run with the public SDK:
+
+```ts
+import { createHarness } from "@rovinos/sdk";
+
+const harness = await createHarness({ configPath: "harness.config.yaml" });
+try {
+  const { runId } = await harness.startRun({ goal: "Summarize the synthetic project status." });
+  const run = await harness.getRun(runId);
+  // The run view contains safe metadata, not message content.
+} finally {
+  await harness.close();
+}
+```
+
+`startRun` returns after recording the initial events, not necessarily after completion. For a
+local CLI run with a scripted model and synthetic input, use the Compose command helper and
+setup in the [quickstart guide](docs/quickstart.md), then run:
+
+```bash
+harness run --input examples/quickstart/task.json --fake-model examples/quickstart/fake-model.script.json
+```
+
+The [SDK guide](docs/sdk.md) covers watching runs,
+resolving approvals and human input, and closing resources.
+
+For MCP onboarding, register a server with `registerMcpServer`, inspect its catalog with
+`inspectMcpServer`, and select only reviewed tools with `selectMcpTools`. Selection exposes
+tools to the model but does not authorize them: configure an explicit policy independently.
+The model invokes tools through the runtime; an `ask` decision suspends for a human. Resolve
+approvals or input with the SDK or a human-facing client, resume if needed, inspect safe events
+and configured telemetry, then close. The [MCP onboarding guide](docs/sdk.md#mcp-server-onboarding)
+shows the public helpers and a narrowly scoped policy.
+
+The SDK owns extension contracts. [Authoring helpers](packages/extensions/README.md) are
+optional, as is the [reference retrieval implementation](examples/retrieval/README.md); ordinary
+MCP onboarding requires neither. Extensions are trusted in-process code, not sandboxed plugins.
 
 ## Contents
 
@@ -64,20 +113,21 @@ npm install @rovinos/sdk @rovinos/cli @rovinos/store-sqlite @rovinos/store-postg
 
 ## What makes it different
 
-Parts marked *(in progress)* are planned but are not on `main` yet.
+The [architecture guide](docs/architecture.md) diagrams the components, event log, telemetry,
+approval flow and subagent tree. The following sections describe the runtime in more detail.
 
 | Property | How the harness achieves it |
 | --- | --- |
-| **Event-sourced resumability** | Every model call, tool intent, tool result, approval, and checkpoint is an immutable event. State is a pure fold over the log. Any process can resume any run. A crash-injection suite kills the run at every append boundary and proves that non-idempotent tools execute exactly once. |
+| **Event-sourced resumability** | Model calls, tool intents, results, approvals, and checkpoints are recorded as events. State is folded from the log; compatible workers can resume a run using its durable state. |
 | **The model never decides authority** | A deterministic policy engine evaluates every tool call on tokenized arguments: `allow`, `ask`, or `deny`, where the most restrictive decision wins. `ask` suspends the run durably until a human decides. |
-| **PII tokenization at every boundary** | Detected values become run-scoped tokens (`EMAIL_1` style placeholders) before they reach a model, a tool, the store, or a UI. Raw values exist only in an encrypted, separate vault and in memory at allowlisted tool arguments. |
+| **PII tokenization at boundaries** | Detected values become run-scoped tokens before crossing configured boundaries. Vault and tool access depend on the deployment and policy; detection has limits. |
 | **Metadata-only telemetry** | Spans and logs come only from a closed registry of typed attributes (ids, codes, enums, numbers, booleans). Three independent layers enforce it: an in-process allowlist, an exact-match leak sentinel, and an allowlisting OpenTelemetry Collector. |
-| **MCP-native human-in-the-loop** | Built on MCP 2026-07-28 and the TypeScript SDK v2. Every human-facing UI is an MCP App: approvals and the run console today. The input, run-inspector, and report views remain *(in progress)*; completed views run in any MCP Apps host. The control plane is itself an MCP server, so any MCP client can act as a console. Elicitation and CLI fallbacks cover clients without UI support. |
-| **Default-deny execution** | Agent commands run in a separate, non-root, read-only, capability-dropped sandbox container with no network. Egress goes only through an allowlisting proxy. The harness never touches `docker.sock`. |
+| **MCP-native human-in-the-loop** | The approval UI is an MCP App. The control plane is an MCP server; elicitation and CLI fallbacks support human decisions without the app. |
+| **Default-deny execution** | The container sandbox runs non-root with a read-only filesystem and dropped capabilities; networking is off by default. Optional egress uses an allowlisting proxy. The development in-process backend is not an isolation boundary. |
 | **Human input through MCP elicitation** | MCP servers ask for input with Multi Round-Trip Requests (form or URL mode), and the agent can ask its own questions. Both suspend the run durably until a human answers, then the call continues. Requests are validated, bounded, and recorded. Only humans answer: no model-visible path exists. |
 | **Runs as a service** | A semver-stable SDK, a durable run queue with interchangeable workers, live content-free run updates, quotas across runs, and a validated multi-replica topology on Postgres. Schema versioning and upcasters keep old logs loadable across upgrades. |
 | **Strict by default** | Every data contract is one Zod schema with inferred types, and untrusted JSON and YAML enter only through typed parsers. Type-aware ESLint, Prettier, and linters for Markdown, YAML, shell, Dockerfiles, and spelling run with zero errors and zero warnings for every contribution. |
-| **Reproducible and measurable** | Recorded runs replay offline from their trace id, with content-free behavioral diffs that gate CI. An eval runner provides graders, trajectory and privacy assertions, simulated humans, pass@k, and A/B statistics *(in progress)*. |
+| **Reproducible and measurable** | Recorded runs can be replayed offline with content-free behavioral diffs. The eval runner provides graders, trajectory and privacy assertions, and simulated humans. |
 
 ---
 
@@ -222,34 +272,45 @@ flowchart BT
 
 | Package | Responsibility |
 | --- | --- |
-| `schemas` | Event envelope and payload schemas, meta/content field classification, primitives (`Id`, `Code`, `Traceparent`), config fragments, messages, browser-safe app schemas |
-| `crypto` | AES-256-GCM, HKDF, HMAC wrappers over `node:crypto` |
-| `telemetry` | `defineSpan` registry, allowlist span/log processors, `SafeEvent` projection, leak sentinel, metrics allowlist, cardinality guard, sanctioned logger |
-| `store` | `EventStore` interface; in-memory, SQLite, and Postgres adapters; conformance suites; snapshots; outbox; retention; migrations; schema versioning; live subscriptions; run queue |
-| `vault` | Token vault (in-memory, encrypted SQLite, Postgres with per-scope data keys), key providers (local, Azure Key Vault), rotation, purge, audit, pseudonyms |
-| `pii` | Detectors (regex + Presidio), policy evaluator, tokenizer/detokenizer, boundary decorators |
-| `models` | Provider-neutral gateway: adapters, structured-output ladder, repair, retries, routing, cost, cassettes |
-| `context` | Context strategies, token counting, offloading, plan tools |
-| `policy` | Policy schema, evaluator, approval payloads, sweeper, lint |
-| `mcp` | MCP client pool, tool registry, trace propagation, result mapping, OAuth, elicitation handling |
-| `sandbox` | Execution backends, runner service and pool, egress proxy, workspace, snapshots, file tools, `web.fetch` |
-| `core` | Run loop, recorder, checkpoints, resume, approvals, human-input broker, budgets, quotas, cancel, shutdown, continuations, workers, subagents, roles |
-| `host` / `app-telemetry` / `approval-app` | MCP Apps host (AppBridge), browser telemetry shim, and every harness MCP App view with the shared UI kit |
-| `control-plane` | Run control as an MCP server, with auth and scopes |
-| `replay` / `eval` | Offline replay and diffs; eval runner, graders, statistics |
-| `config` / `cli` | Config loading and secrets; the `harness` command |
-| `sdk` | The only semver-stable public API: start, continue, watch, approve, and answer runs; drives the queue and workers |
+| [app-telemetry](packages/app-telemetry/README.md) | Browser-safe telemetry for MCP Apps. |
+| [approval-app](packages/approval-app/README.md) | Human approval MCP App. |
+| [cli](packages/cli/README.md) | Command-line interface. |
+| [config](packages/config/README.md) | Configuration and secret references. |
+| [context](packages/context/README.md) | Context strategies and offloading. |
+| [control-plane](packages/control-plane/README.md) | MCP run-control server. |
+| [core](packages/core/README.md) | Run loop, recovery and orchestration. |
+| [crypto](packages/crypto/README.md) | Cryptographic helpers. |
+| [eval](packages/eval/README.md) | Evaluations and graders. |
+| [extension-retrieval](packages/extension-retrieval/README.md) | Optional reference retrieval extension. |
+| [extensions](packages/extensions/README.md) | Optional extension authoring helpers. |
+| [host](packages/host/README.md) | MCP Apps host. |
+| [mcp](packages/mcp/README.md) | MCP clients and tool bridge. |
+| [models](packages/models/README.md) | Model gateway and provider adapters. |
+| [pii](packages/pii/README.md) | Detection and tokenization boundaries. |
+| [policy](packages/policy/README.md) | Tool authorization and approvals. |
+| [rate-limit-redis](packages/rate-limit-redis/README.md) | Optional shared Redis/Valkey rate limits. |
+| [replay](packages/replay/README.md) | Offline replay and comparisons. |
+| [sandbox](packages/sandbox/README.md) | Sandboxed execution and workspace tools. |
+| [schemas](packages/schemas/README.md) | Shared contracts and event schemas. |
+| [sdk](packages/sdk/README.md) | Public embedding API. |
+| [store](packages/store/README.md) | Event store contracts and implementations. |
+| [store-postgres](packages/store-postgres/README.md) | Published Postgres adapter. |
+| [store-sqlite](packages/store-sqlite/README.md) | Published SQLite adapter. |
+| [telemetry](packages/telemetry/README.md) | Safe projections and telemetry controls. |
+| [vault](packages/vault/README.md) | Token vaults and key providers. |
+| [eslint-plugin-harness](tools/eslint-plugin-harness/README.md) | Repository lint rules. |
 
 ---
 
 ## The run: event log and state machine
 
-A **run** is one execution of an agent task, identified by a ULID. Its history is an append-only log of events with contiguous `seq` numbers starting at 0. The store assigns `seq`. Callers pass `expectedSeq`, and a mismatch fails with `seq_conflict` and writes nothing. This optimistic concurrency is also the lease: a worker owns a run only while its appends succeed.
+A **run** is one execution of an agent task, identified by a ULID. Its history is an append-only log of events with contiguous `seq` numbers starting at 0. The store assigns `seq`. Callers pass `expectedSeq`, and a mismatch fails with `seq_conflict` and writes nothing. Sequence conflicts prevent stale writers from appending.
 
 ```mermaid
 stateDiagram-v2
   [*] --> pending
   pending --> running: start
+  pending --> cancelled: cancel
   running --> suspended: request_approval / shutdown
   suspended --> running: resume
   running --> completed: complete
@@ -443,7 +504,7 @@ flowchart LR
 ```
 
 - **Tokens** use the `TYPE_N` form inside angle brackets (for example email number 1). They are numbered per run (per scope, for subagent trees) and per entity type. The same value always maps to the same token within a scope.
-- **The vault** is a separate encrypted store (SQLite, or Postgres for multi-instance deployments, never sharing the event store's database). Values are encrypted with a per-scope data key wrapped by the master key and bound by AAD to `(run, token)`; lookups use keyed HMACs (never unkeyed hashes). Purging a scope deletes its data key first, so leftover ciphertext, including in backups, can no longer be decrypted. It exposes four least-privilege interfaces: `VaultWriter`, `VaultResolver`, `VaultReader`, `VaultAdmin`.
+- **The vault** stores raw values separately from the event log. Persistent encrypted adapters use per-scope keys; the in-memory backend is not encrypted. See the [vault README](packages/vault/README.md) and [guarantees](docs/guarantees.md) for key handling, assumptions and limits.
 - **Policy safety rails.** `allow` is invalid at `storage`. Secrets and cards can be `allow`ed only to an explicit tool destination. Raw values reach a local model only with an explicit opt-in.
 - **Structured outputs** with format constraints (such as `email`) validate tokenized values by resolving them in memory only.
 - **Every detokenization** (tool argument or human reveal) is recorded as a metadata-only `pii_action` audit event.
@@ -518,7 +579,7 @@ The views share one UI kit with the host's theme, display modes (inline, fullscr
 
 ### MCP Apps host and the telemetry door
 
-As a host, the harness renders third-party apps with the SDK's `AppBridge`, advertising the extension only to servers configured for apps. Apps are untrusted code. The host renders them in `sandbox="allow-scripts"` iframes (never `allow-same-origin`) with a deny-all CSP and no network. App telemetry has exactly one way in:
+As a host, the harness renders third-party apps with the SDK's `AppBridge`, advertising the extension only to servers configured for apps. Apps are untrusted code. The host uses `sandbox="allow-scripts"` iframes without same-origin access and a deny-by-default CSP; explicitly allowed origins and permissions are filtered. App telemetry enters through a validated path:
 
 ```mermaid
 flowchart LR

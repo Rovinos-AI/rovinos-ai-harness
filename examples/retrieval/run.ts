@@ -147,8 +147,8 @@ export async function runRetrievalJourney(
   try {
     const policy = {
       version: CodeSchema.parse("fixture.policy"),
-      decide: () => ({
-        decision: options.decision ?? "allow",
+      decide: (call: { readonly toolId: string }) => ({
+        decision: call.toolId === "retrieval.search" ? (options.decision ?? "allow") : "deny",
         ruleId: CodeSchema.parse("fixture.retrieval"),
         reason: CodeSchema.parse("operator_review"),
         editable: [],
