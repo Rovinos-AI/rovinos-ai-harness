@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Key configuration is owned by task 12.3.
+// Key configuration.
 import { z } from "zod";
 import { SecretRefSchema } from "../secret-ref.js";
 import { Code } from "../primitives.js";

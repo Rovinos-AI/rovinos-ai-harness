@@ -27,7 +27,7 @@ import { verifyReplayedInputs } from "./ports/replay-inputs.js";
 const REPLAY_SPAN = defineSpan(
   "harness.replay",
   { "harness.replay.original_run_id": attr.id() },
-  { taskId: "9.3", packageName: "@rovinos/replay" },
+  "@rovinos/replay",
 );
 
 const ReplayDivergenceSchema = z

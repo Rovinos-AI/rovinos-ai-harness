@@ -111,7 +111,7 @@ export {
   withSpan,
   type SpanDefinition,
   type SpanDefinitionShape,
-  type SpanOwnerTask,
+  type SpanOwnerPackage,
   type SpanShape,
 } from "./registry.js";
 export {

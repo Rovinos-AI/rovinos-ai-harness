@@ -22,7 +22,7 @@ export const UI_SESSION_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     "harness.app.id": attr.code(),
     "harness.ui.session_id": attr.id(),
   },
-  { taskId: "3.2", packageName: "@rovinos/host" },
+  "@rovinos/host",
 );
 
 /** Trace context required to create a UI session beneath its originating tool call. */

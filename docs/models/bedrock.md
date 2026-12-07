@@ -3,9 +3,8 @@
 Bedrock is available through the runtime provider factory. Configure a region and map harness model
 codes to Bedrock model or inference profile IDs:
 
-> **No streaming path:** task 14.19 implements the synchronous Converse API only. `ConverseStream`
-> support is outside issue #160's scope and belongs with the separate streaming interface in task
-> 14.16 (PR #463).
+> **No streaming path:** this adapter implements the synchronous Converse API only. `ConverseStream`
+> support is outside issue #160's scope and belongs with a separate streaming interface.
 
 `BedrockAdapter` uses the AWS SDK for JavaScript v3 Converse API.
 

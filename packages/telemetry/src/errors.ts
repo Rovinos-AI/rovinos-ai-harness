@@ -33,11 +33,11 @@ export class SpanRegistryError extends HarnessError {
   readonly code:
     | "span_name_invalid"
     | "span_attr_name_invalid"
+    | "span_owner_package_invalid"
     | "span_attr_unconstrained"
     | "span_duplicate"
     | "span_attr_invalid"
     | "span_attr_reserved"
-    | "span_owner_task_invalid"
     | "span_registry_reset_forbidden"
     | "span_unsafe_test_registration_forbidden";
   readonly issues: readonly SpanRegistryIssue[];

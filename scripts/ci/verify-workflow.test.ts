@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Structure and security checks for the GitHub Actions CI workflow (task 1.21). The workflow runs
+// Structure and security checks for the GitHub Actions CI workflow. The workflow runs
 // untrusted PR code, so its token, triggers, and action pins are guarded here, not by review alone.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";

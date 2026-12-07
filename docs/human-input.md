@@ -1,6 +1,6 @@
 # Human input
 
-Task 25.1 defines the contracts and configuration used by later elicitation and
+This document describes the contracts and configuration used by elicitation and
 human-input features. It supports MCP form requests, URL-consent requests, and
 agent questions through one normalized request shape.
 

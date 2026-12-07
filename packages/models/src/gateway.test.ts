@@ -586,7 +586,7 @@ describe("ModelGateway", () => {
         "harness.model.cache_write_tokens": attr.optional(attr.nonnegativeInt()),
         "harness.model.cost_micros": attr.optional(attr.nonnegativeInt()),
       },
-      { taskId: "4.7", packageName: "@rovinos/models" },
+      "@rovinos/models",
     );
     let calls = 0;
     const complete = vi.fn((_request: ModelRequest, _context: ProviderContext) => {

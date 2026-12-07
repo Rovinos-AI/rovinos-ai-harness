@@ -54,11 +54,11 @@ Requested permissions are denied unless named in `host.permissionAllowlist`. CSP
 
 `host.apps[].telemetry` defaults to `false`. When enabled, the host sends the app a W3C `traceparent` in the tool-result notification metadata, correlated with the originating tool-call span. The trace ID is visible to app code and is a correlation identifier, not a secret; only apps explicitly configured with `telemetry: true` receive it. No `tracestate` or `baggage` is sent. Supply the owning run ID and tool-call span context with `uiSessionContext`; call `ReferenceHost.endUiSessions()` when that run resumes. A missing or invalid span context omits the metadata and reports only `ui_trace_unavailable`.
 
-This setup assumes a trusted local host page and a browser that enforces iframe sandboxing and CSP. The CSP and sandbox are containment controls, not proof against browser vulnerabilities. App-call policy and host-stamped telemetry are completed by later tasks in epic 3.
+This setup assumes a trusted local host page and a browser that enforces iframe sandboxing and CSP. The CSP and sandbox are containment controls, not proof against browser vulnerabilities. App-call policy and host-stamped telemetry are enforced by the host.
 
 ## UX
 
-### Approval screen (task 5.3)
+### Approval screen
 
 `yarn workspace @rovinos/approval-app build` produces `packages/approval-app/dist/approval.html`,
 a single document with inline script/style and a SHA-256 content comment. The view validates
@@ -72,8 +72,8 @@ payloads in browser storage. Expiry is checked on receipt and every second, disa
 actions when elapsed. The heading receives focus, status changes use a live region, and the
 layout supports narrow screens, light/dark preferences, and reduced motion.
 
-This task renders the buttons only: decision/edit/reveal handlers belong to task 5.4, and
-serving the resource and approval tools belongs to task 18.4 (#207). No decision is sent yet.
+The screen renders buttons only: decision/edit/reveal handlers and serving the resource and
+approval tools are handled by the host. No decision is sent yet.
 The build rejects app-owned external URLs and scans the final HTML for HTTP(S) literals.
 SDK documentation/schema URL separators are escaped during inline serialization without
 changing their runtime string values; these are not resource requests. The sandbox/CSP

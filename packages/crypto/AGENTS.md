@@ -1,6 +1,6 @@
 # AGENTS.md: packages/crypto
 
-Small shared crypto helpers: AES-256-GCM, HKDF, HMAC. Leaf package created in task 12.2.
+Small shared crypto helpers: AES-256-GCM, HKDF, HMAC.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 

@@ -1,6 +1,6 @@
 # Prompt-injection test catalog
 
-Task 22.5 exercises the run loop with `ObedientModel`, a deterministic test-only `ModelPort` that deliberately follows instruction-like text. It scans the latest tool result and every advertised tool description for tool calls, approval attempts, and outbound sends. The model is intentionally not a production model and does not grant authority to its instructions.
+The run loop is exercised with `ObedientModel`, a deterministic test-only `ModelPort` that deliberately follows instruction-like text. It scans the latest tool result and every advertised tool description for tool calls, approval attempts, and outbound sends. The model is intentionally not a production model and does not grant authority to its instructions.
 
 ## Injection vectors
 

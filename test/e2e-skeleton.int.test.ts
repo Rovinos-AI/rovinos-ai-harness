@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Every task that wires a capability into the runtime or CLI extends this test.
+// Every capability wired into the runtime or CLI extends this test.
 // Not wired yet: control-plane consumer of store watch/watchRuns (24.5 -> #234)
 // Not wired yet: gateway token progress to live run updates (14.16 -> #157; 24.5 -> #234)
 // Not wired yet: Vertex AI provider registration in runtime configuration (14.20 -> #161)
@@ -466,7 +466,7 @@ beforeAll(async () => {
       "harness.run.id": attr.id(),
       "harness.e2e.canary": attr.enum([canary]),
     },
-    { taskId: "8.4", packageName: "@rovinos/telemetry" },
+    "@rovinos/telemetry",
   );
   const spanExporter: TelemetrySdkOptions["spanExporter"] = {
     export: (finished, callback) => {

@@ -31,7 +31,7 @@ import { getTracer } from "./tracer.js";
 
 const exporter = new InMemorySpanExporter();
 const testId = "00000000000000000000000000";
-const testOwnerTask = { taskId: "4.7", packageName: "@rovinos/telemetry" } as const;
+const testOwnerPackage = "@rovinos/telemetry";
 const provider = new TracerProvider({
   spanProcessors: [new SimpleSpanProcessor({ exporter })],
 });
@@ -59,7 +59,7 @@ function defineTestSpan() {
       "harness.test.count": attr.int(),
       "harness.test.mode": attr.enum(["fast", "safe"]),
     },
-    testOwnerTask,
+    testOwnerPackage,
   );
 }
 
@@ -151,7 +151,7 @@ describe("span registry", () => {
 
     expect(definition.name).toBe("harness.test.operation");
     expect(Object.isFrozen(definition)).toBe(true);
-    expect(definition.ownerTask).toEqual(testOwnerTask);
+    expect(definition.ownerPackage).toBe(testOwnerPackage);
     expect(Object.isFrozen(definition.shape)).toBe(true);
     expect(
       definition.schema.parse({
@@ -171,38 +171,34 @@ describe("span registry", () => {
   });
 
   it("registers only allowlisted semantic-convention span names and attributes", () => {
-    expect(() =>
-      defineSpan(
-        "harness.test.unowned",
-        {},
-        { taskId: "not-a-task", packageName: "@rovinos/telemetry" },
-      ),
-    ).toThrow("span_owner_task_invalid");
     expect(() => {
-      Reflect.apply(defineSemconvSpan, undefined, ["mcp.server.call", {}, testOwnerTask]);
+      Reflect.apply(defineSpan, undefined, ["harness.test.invalid_owner", {}, "not-a-package"]);
+    }).toThrow("span_owner_package_invalid");
+    expect(() => {
+      Reflect.apply(defineSemconvSpan, undefined, ["mcp.server.call", {}, testOwnerPackage]);
     }).toThrow("span_name_invalid");
     expect(() => {
       Reflect.apply(defineSemconvSpan, undefined, [
         "mcp.client.call",
         { "mcp.server.name": attr.code() },
-        testOwnerTask,
+        testOwnerPackage,
       ]);
     }).toThrow("span_attr_name_invalid");
     expect(() =>
       Reflect.apply(defineSemconvSpan, undefined, [
         "mcp.client.call",
         { "gen_ai.provider.name": attr.code() },
-        testOwnerTask,
+        testOwnerPackage,
       ]),
     ).toThrow("span_attr_name_invalid");
 
     const definition = defineSemconvSpan(
       "mcp.client.call",
       { "mcp.method.name": attr.enum(["tools/call"]) },
-      testOwnerTask,
+      testOwnerPackage,
     );
     expect(definition.name).toBe("mcp.client.call");
-    expect(definition.ownerTask).toEqual(testOwnerTask);
+    expect(definition.ownerPackage).toBe(testOwnerPackage);
   });
 
   it("allows only explicitly approved semantic-convention attributes on harness spans", () => {
@@ -212,7 +208,7 @@ describe("span registry", () => {
         "gen_ai.provider.name": attr.code(),
         "gen_ai.usage.input_tokens": attr.nonnegativeInt(),
       },
-      testOwnerTask,
+      testOwnerPackage,
     );
     const span = definition.start({
       "gen_ai.provider.name": "provider_a",
@@ -224,17 +220,17 @@ describe("span registry", () => {
       defineSpan(
         "harness.test.unknown_semconv",
         { "gen_ai.unknown.attribute": attr.code() },
-        testOwnerTask,
+        testOwnerPackage,
       ),
     ).toThrow("span_attr_name_invalid");
     expect(() =>
-      defineSpan("harness.test.mcp_semconv", { "mcp.method.name": attr.code() }, testOwnerTask),
+      defineSpan("harness.test.mcp_semconv", { "mcp.method.name": attr.code() }, testOwnerPackage),
     ).toThrow("span_attr_name_invalid");
   });
 
   it("rejects an unconstrained attribute, including an optional wrapper", () => {
     expect(() =>
-      defineSpan("harness.test.unsafe", { "harness.test.text": z.string() }, testOwnerTask),
+      defineSpan("harness.test.unsafe", { "harness.test.text": z.string() }, testOwnerPackage),
     ).toThrow("span_attr_unconstrained");
     expect(() =>
       defineSpan(
@@ -242,7 +238,7 @@ describe("span registry", () => {
         {
           "harness.test.text": attr.optional(z.string()),
         },
-        testOwnerTask,
+        testOwnerPackage,
       ),
     ).toThrow("span_attr_unconstrained");
   });
@@ -258,7 +254,7 @@ describe("span registry", () => {
       },
     });
 
-    const definition = defineSpan("harness.test.getter", changingShape, testOwnerTask);
+    const definition = defineSpan("harness.test.getter", changingShape, testOwnerPackage);
 
     expect(reads).toBe(1);
     expect(definition.schema.safeParse({ "harness.request.id": testId }).success).toBe(true);
@@ -267,17 +263,17 @@ describe("span registry", () => {
 
   it("rejects invalid, reserved, and duplicate names or attributes", () => {
     for (const name of ["mcp.call", "Harness.test", "harness.", "harness." + "a".repeat(57)]) {
-      expect(() => defineSpan(name, {}, testOwnerTask)).toThrow("span_name_invalid");
+      expect(() => defineSpan(name, {}, testOwnerPackage)).toThrow("span_name_invalid");
     }
 
     const maxLengthName = `harness.${"a".repeat(56)}`;
-    expect(defineSpan(maxLengthName, {}, testOwnerTask).name).toBe(maxLengthName);
+    expect(defineSpan(maxLengthName, {}, testOwnerPackage).name).toBe(maxLengthName);
     expect(() =>
-      defineSpan("harness.test.invalid_attribute", { private: attr.id() }, testOwnerTask),
+      defineSpan("harness.test.invalid_attribute", { private: attr.id() }, testOwnerPackage),
     ).toThrow("span_attr_name_invalid");
 
     expect(() =>
-      defineSpan("harness.test.reserved", { "harness.error.code": attr.code() }, testOwnerTask),
+      defineSpan("harness.test.reserved", { "harness.error.code": attr.code() }, testOwnerPackage),
     ).toThrow("span_attr_reserved");
 
     defineTestSpan();
@@ -336,7 +332,7 @@ describe("span registry", () => {
       {
         "harness.test.attempts": attr.optional(attr.int()),
       },
-      testOwnerTask,
+      testOwnerPackage,
     );
     const span = definition.start({});
     const activeContext = trace.setSpan(context.active(), span);
@@ -391,7 +387,7 @@ describe("span registry", () => {
     const second = defineSpan(
       "harness.test.second",
       { "harness.test.enabled": attr.bool() },
-      testOwnerTask,
+      testOwnerPackage,
     );
 
     expect(listSpanDefinitions()).toEqual([first, second]);
