@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and `harness replay <run-id>` to review tokenized
 
 ## Containment
 
-Stop the affected service if the detector cannot recover under its configured policy. Revoke tokens if misuse is suspected and rotate credentials through the task 12.5 procedure when required.
+Stop the affected service if the detector cannot recover under its configured policy. Revoke tokens if misuse is suspected and rotate credentials through the key-rotation procedure when required.
 
 ## Escalation
 

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Sink policies are owned by task 11.1; sentinel settings are owned by tasks 8.1 and 8.3.
-// Correlation is opt-in under task 12.8.
+// Sink policies, sentinel settings, and opt-in correlation.
 import { z } from "zod";
 import { Code } from "../primitives.js";
 
@@ -19,7 +18,7 @@ const TelemetryCorrelationConfigSchema = z
   .strict()
   .prefault({});
 
-// Metrics provider ownership and bounded-series settings are owned by task 11.7.
+// Metrics provider ownership and bounded-series settings.
 const TelemetryMetricsConfigSchema = z
   .object({
     enabled: z.boolean().default(true),

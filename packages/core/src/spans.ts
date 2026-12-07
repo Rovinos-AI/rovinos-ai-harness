@@ -30,7 +30,7 @@ export const RUN_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     "harness.eval.task": attr.optional(attr.code()),
     "harness.eval.trial": attr.optional(attr.nonnegativeInt()),
   },
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Creates metadata attributes for a run's root span. */
@@ -92,7 +92,7 @@ export const MODEL_CALL_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     "harness.tool.definition_count": attr.nonnegativeInt(),
     "harness.tool.definition_bytes": attr.nonnegativeInt(),
   },
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span for one tool call. */
@@ -104,14 +104,14 @@ export const TOOL_CALL_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     "harness.policy.rule_id": attr.optional(attr.code()),
     "harness.subagent.completion_record_failed": attr.optional(attr.bool()),
   },
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span while waiting for an approval. */
 export const APPROVAL_WAIT_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
   "harness.approval_wait",
   commonAttributes,
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span for resolving one human input request. */
@@ -125,7 +125,7 @@ export const INPUT_WAIT_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     "harness.input.action": attr.enum(["accept", "decline", "cancel"]),
     "harness.wait_ms": attr.nonnegativeInt(),
   },
-  { taskId: "25.3", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span for recording content submitted by an untrusted app. */
@@ -135,7 +135,7 @@ export const APP_CONTENT_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     ...commonAttributes,
     "harness.app.id": attr.code(),
   },
-  { taskId: "3.8", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span for writing a checkpoint. */
@@ -145,12 +145,12 @@ export const CHECKPOINT_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
     ...commonAttributes,
     "harness.checkpoint.reason": attr.optional(attr.code()),
   },
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );
 
 /** Span for compacting run context. */
 export const COMPACTION_SPAN: SpanDefinition<SpanDefinitionShape> = defineSpan(
   "harness.compaction",
   commonAttributes,
-  { taskId: "4.1", packageName: "@rovinos/core" },
+  "@rovinos/core",
 );

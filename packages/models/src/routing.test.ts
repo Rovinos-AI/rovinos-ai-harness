@@ -310,7 +310,7 @@ describe("RoutingModelGateway", () => {
         "harness.model.cache_write_tokens": attr.optional(attr.nonnegativeInt()),
         "harness.model.cost_micros": attr.optional(attr.nonnegativeInt()),
       },
-      { taskId: "14.14", packageName: "@rovinos/models" },
+      "@rovinos/models",
     );
     const invalidResult: ProviderResult = {
       parts: [{ type: "text", text: '{"answer":"invalid"}' }],

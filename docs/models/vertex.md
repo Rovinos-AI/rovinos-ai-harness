@@ -39,12 +39,12 @@ the provider error taxonomy without retaining provider error messages.
 ## Verification basis
 
 The `@google/genai` 2.30.0 SDK supports Vertex mode (`vertexai: true`), native
-`responseJsonSchema`, thought signatures, and `httpOptions.retryOptions.attempts`
-(verified for task 14.20). SDK retries are configured to one attempt.
+`responseJsonSchema`, thought signatures, and `httpOptions.retryOptions.attempts`.
+SDK retries are configured to one attempt.
 
 ## Known gaps
 
 - Runtime and CLI provider registration are not wired; construct `VertexAdapter`
-  directly until the runtime registration task is implemented.
+  directly until runtime registration is implemented.
 - Live behavior has not been exercised without Vertex credentials; run
   `yarn test:live:vertex` in a credentialed environment to opt in.

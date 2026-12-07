@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Deployment configuration is owned by task 24.6.
+// Deployment configuration.
 import { z } from "zod";
 
 /** Deployment topology used to select single- or multi-instance safeguards. */

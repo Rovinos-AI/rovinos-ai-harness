@@ -90,6 +90,6 @@ rm -rf .tmp/evals-real-model-recording
 
 ## Decisions and verification
 
-The task specification named the Azure nightly replay stage, which was retired; the example replay
-now runs in the GitHub Actions `gates` job through `yarn test:replay`. The cassette directory follows
-the current CLI implementation, `<suite directory>/cassettes/<taskId>/<variantId>.json`.
+The example replay runs in the GitHub Actions `gates` job through `yarn test:replay`. The cassette
+directory follows the current CLI implementation,
+`<suite directory>/cassettes/<taskId>/<variantId>.json`.

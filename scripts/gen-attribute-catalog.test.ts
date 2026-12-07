@@ -10,7 +10,6 @@ import {
   runAttributeCatalogCommand,
 } from "./gen-attribute-catalog.ts";
 
-const ownerTask = { taskId: "4.7", packageName: "@rovinos/telemetry" } as const;
 const fixtureSpan = defineSpan(
   "harness.catalog_fixture",
   {
@@ -20,7 +19,7 @@ const fixtureSpan = defineSpan(
     "harness.fixture.enabled": attr.bool(),
     "harness.fixture.pseudonym": attr.optional(attr.pseudonym()),
   },
-  ownerTask,
+  "@rovinos/telemetry",
 );
 const fixtureLog = defineLogRecord("harness.catalog_fixture_log", {
   "harness.fixture.code": attr.code(),
@@ -63,8 +62,6 @@ describe("attribute catalog generator", () => {
       | \`harness.fixture.id\` | Id | Required | \`@rovinos/telemetry\` |
       | \`harness.fixture.mode\` | enum: \`safe\`, \`fast\` | Required | \`@rovinos/telemetry\` |
       | \`harness.fixture.pseudonym\` | Pseudonym | Optional | \`@rovinos/telemetry\` |
-
-      Owner task: \`4.7\`.
 
       ## Log records
 

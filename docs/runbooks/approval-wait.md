@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and `harness replay <run-id>` to review the appro
 
 ## Containment
 
-If the approval service is unavailable, pause work that requires human approval. Revoke compromised tokens, stop affected services when needed, and rotate credentials through task 12.5 if exposure is suspected.
+If the approval service is unavailable, pause work that requires human approval. Revoke compromised tokens, stop affected services when needed, and rotate credentials using the key-rotation procedure if exposure is suspected.
 
 ## Escalation
 

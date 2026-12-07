@@ -31,7 +31,7 @@ const modelCall = defineSpan(
     "harness.model.cache_read_tokens": attr.optional(attr.nonnegativeInt()),
     "harness.model.cache_write_tokens": attr.optional(attr.nonnegativeInt()),
   },
-  { taskId: "11.8", packageName: "@rovinos/models" },
+  "@rovinos/models",
 );
 
 beforeAll(() => {

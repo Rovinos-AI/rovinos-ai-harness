@@ -58,14 +58,13 @@ npm install @rovinos/sdk @rovinos/cli @rovinos/store-sqlite @rovinos/store-postg
 22. [Code quality: linting and contracts](#code-quality-linting-and-contracts)
 23. [CI/CD](#cicd)
 24. [Guarantees, best-effort measures, and known gaps](#guarantees-best-effort-measures-and-known-gaps)
-25. [Build plan](#build-plan)
-26. [Repository layout and contributing](#repository-layout-and-contributing)
+25. [Repository layout and contributing](#repository-layout-and-contributing)
 
 ---
 
 ## What makes it different
 
-Parts marked *(in progress)* are specified, with tasks open, but are not on `main` yet.
+Parts marked *(in progress)* are planned but are not on `main` yet.
 
 | Property | How the harness achieves it |
 | --- | --- |
@@ -77,7 +76,7 @@ Parts marked *(in progress)* are specified, with tasks open, but are not on `mai
 | **Default-deny execution** | Agent commands run in a separate, non-root, read-only, capability-dropped sandbox container with no network. Egress goes only through an allowlisting proxy. The harness never touches `docker.sock`. |
 | **Human input through MCP elicitation** | MCP servers ask for input with Multi Round-Trip Requests (form or URL mode), and the agent can ask its own questions. Both suspend the run durably until a human answers, then the call continues. Requests are validated, bounded, and recorded. Only humans answer: no model-visible path exists. |
 | **Runs as a service** | A semver-stable SDK, a durable run queue with interchangeable workers, live content-free run updates, quotas across runs, and a validated multi-replica topology on Postgres. Schema versioning and upcasters keep old logs loadable across upgrades. |
-| **Strict by default** | Every data contract is one Zod schema with inferred types, and untrusted JSON and YAML enter only through typed parsers. Type-aware ESLint, Prettier, and linters for Markdown, YAML, shell, Dockerfiles, and spelling run with zero errors and zero warnings as part of every task's definition of done. |
+| **Strict by default** | Every data contract is one Zod schema with inferred types, and untrusted JSON and YAML enter only through typed parsers. Type-aware ESLint, Prettier, and linters for Markdown, YAML, shell, Dockerfiles, and spelling run with zero errors and zero warnings for every contribution. |
 | **Reproducible and measurable** | Recorded runs replay offline from their trace id, with content-free behavioral diffs that gate CI. An eval runner provides graders, trajectory and privacy assertions, simulated humans, pass@k, and A/B statistics *(in progress)*. |
 
 ---
@@ -162,7 +161,7 @@ flowchart LR
 
 ## Package architecture
 
-All code lives in a Yarn workspace of ESM TypeScript packages under the `@rovinos/` scope. The import direction is fixed. The canonical allowlist is [`docs/engineering/layers.json`](docs/engineering/layers.json), and a lint rule (task 1.2) enforces it. There are no cycles.
+All code lives in a Yarn workspace of ESM TypeScript packages under the `@rovinos/` scope. The import direction is fixed. The canonical allowlist is [`docs/engineering/layers.json`](docs/engineering/layers.json), and a lint rule enforces it. There are no cycles.
 
 ```mermaid
 flowchart BT
@@ -221,25 +220,25 @@ flowchart BT
   sdk --> config
 ```
 
-| Package | Responsibility | Epics |
-| --- | --- | --- |
-| `schemas` | Event envelope and payload schemas, meta/content field classification, primitives (`Id`, `Code`, `Traceparent`), config fragments, messages, browser-safe app schemas | 7, 14, 20 |
-| `crypto` | AES-256-GCM, HKDF, HMAC wrappers over `node:crypto` | 12 |
-| `telemetry` | `defineSpan` registry, allowlist span/log processors, `SafeEvent` projection, leak sentinel, metrics allowlist, cardinality guard, sanctioned logger | 4, 8, 11, 20 |
-| `store` | `EventStore` interface; in-memory, SQLite, and Postgres adapters; conformance suites; snapshots; outbox; retention; migrations; schema versioning; live subscriptions; run queue | 7, 24 |
-| `vault` | Token vault (in-memory, encrypted SQLite, Postgres with per-scope data keys), key providers (local, Azure Key Vault), rotation, purge, audit, pseudonyms | 12 |
-| `pii` | Detectors (regex + Presidio), policy evaluator, tokenizer/detokenizer, boundary decorators | 13 |
-| `models` | Provider-neutral gateway: adapters, structured-output ladder, repair, retries, routing, cost, cassettes | 14 |
-| `context` | Context strategies, token counting, offloading, plan tools | 15 |
-| `policy` | Policy schema, evaluator, approval payloads, sweeper, lint | 17 |
-| `mcp` | MCP client pool, tool registry, trace propagation, result mapping, OAuth, elicitation handling | 6, 25 |
-| `sandbox` | Execution backends, runner service and pool, egress proxy, workspace, snapshots, file tools, `web.fetch` | 19, 24 |
-| `core` | Run loop, recorder, checkpoints, resume, approvals, human-input broker, budgets, quotas, cancel, shutdown, continuations, workers, subagents, roles | 2, 23, 24, 25 |
-| `host` / `app-telemetry` / `approval-app` | MCP Apps host (AppBridge), browser telemetry shim, and every harness MCP App view with the shared UI kit | 3, 5, 16, 18, 25 |
-| `control-plane` | Run control as an MCP server, with auth and scopes | 18 |
-| `replay` / `eval` | Offline replay and diffs; eval runner, graders, statistics | 9, 16 |
-| `config` / `cli` | Config loading and secrets; the `harness` command | 20 |
-| `sdk` | The only semver-stable public API: start, continue, watch, approve, and answer runs; drives the queue and workers | 24 |
+| Package | Responsibility |
+| --- | --- |
+| `schemas` | Event envelope and payload schemas, meta/content field classification, primitives (`Id`, `Code`, `Traceparent`), config fragments, messages, browser-safe app schemas |
+| `crypto` | AES-256-GCM, HKDF, HMAC wrappers over `node:crypto` |
+| `telemetry` | `defineSpan` registry, allowlist span/log processors, `SafeEvent` projection, leak sentinel, metrics allowlist, cardinality guard, sanctioned logger |
+| `store` | `EventStore` interface; in-memory, SQLite, and Postgres adapters; conformance suites; snapshots; outbox; retention; migrations; schema versioning; live subscriptions; run queue |
+| `vault` | Token vault (in-memory, encrypted SQLite, Postgres with per-scope data keys), key providers (local, Azure Key Vault), rotation, purge, audit, pseudonyms |
+| `pii` | Detectors (regex + Presidio), policy evaluator, tokenizer/detokenizer, boundary decorators |
+| `models` | Provider-neutral gateway: adapters, structured-output ladder, repair, retries, routing, cost, cassettes |
+| `context` | Context strategies, token counting, offloading, plan tools |
+| `policy` | Policy schema, evaluator, approval payloads, sweeper, lint |
+| `mcp` | MCP client pool, tool registry, trace propagation, result mapping, OAuth, elicitation handling |
+| `sandbox` | Execution backends, runner service and pool, egress proxy, workspace, snapshots, file tools, `web.fetch` |
+| `core` | Run loop, recorder, checkpoints, resume, approvals, human-input broker, budgets, quotas, cancel, shutdown, continuations, workers, subagents, roles |
+| `host` / `app-telemetry` / `approval-app` | MCP Apps host (AppBridge), browser telemetry shim, and every harness MCP App view with the shared UI kit |
+| `control-plane` | Run control as an MCP server, with auth and scopes |
+| `replay` / `eval` | Offline replay and diffs; eval runner, graders, statistics |
+| `config` / `cli` | Config loading and secrets; the `harness` command |
+| `sdk` | The only semver-stable public API: start, continue, watch, approve, and answer runs; drives the queue and workers |
 
 ---
 
@@ -620,7 +619,7 @@ flowchart TB
 - **Snapshots** are checksummed tar archives, optionally encrypted, restored through a safe extraction filter with an atomic swap. They are taken at each checkpoint so a crashed run resumes with its workspace.
 - **Images** are multi-stage, non-root, digest-pinned, read-only, and contain no setuid binaries, no package manager, and no docker CLI.
 - **Compose profiles** (`dev`, `test`, `prod-like`) are checked by a security linter that rejects `privileged`, `docker.sock`, host networking, and literal secrets, and requires dropped caps and read-only rootfs.
-- **A threat catalog** (`T-01` container escape through `T-19` runner Host abuse) maps each threat to a mitigation task and test. CI fails if an active threat has no test citing it.
+- **A threat catalog** (`T-01` container escape through `T-19` runner Host abuse) maps each threat to a mitigation and test. CI fails if an active threat has no test citing it.
 
 ---
 
@@ -834,7 +833,7 @@ Global flags: `--config`, `--json` (exactly one JSON document on stdout), `--log
 
 ## Code quality: linting and contracts
 
-- **Zero errors, zero warnings.** `yarn lint` runs type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus import, Node, promise, regexp (ReDoS), unicorn, Vitest, and JSDoc rules), Prettier, markdownlint, ESLint YAML rules, ShellCheck, hadolint, and cspell. Every rule is an error or off, so there are no warnings to ignore. Passing it is part of every task's definition of done.
+- **Zero errors, zero warnings.** `yarn lint` runs type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus import, Node, promise, regexp (ReDoS), unicorn, Vitest, and JSDoc rules), Prettier, markdownlint, ESLint YAML rules, ShellCheck, hadolint, and cspell. Every rule is an error or off, so there are no warnings to ignore. Passing it is required in CI.
 - **Hard bans.** `any`, non-null assertions, type assertions, floating promises, `console.*`, `eval`, TypeScript `enum`, default exports, raw `JSON.parse`, `innerHTML` in browser code, cross-package relative imports, and imports that break the layering in `layers.json`. Size and complexity limits keep functions small.
 - **Suppressions are explicit.** An inline disable needs a written reason, unused disables are errors, and security-critical rules cannot be disabled inline at all.
 - **Schema-first contracts.** Config, events, tool inputs and outputs, MCP payloads, HTTP and webhook bodies, CLI `--json` output, files on disk, and repository policy files each have one Zod schema, and types are `z.infer` of it. External JSON Schema (MCP servers' tool schemas) is validated through one bounded wrapper.
@@ -868,93 +867,22 @@ responsibilities and non-claims.
 
 ---
 
-## Build plan
-
-There are 25 epics and 223 tasks. Each task is sized for one PR (about a developer-day) with explicit inputs, outputs, tests, and acceptance criteria. Task ids are `<epic>.<n>`. The chart places every epic on the task-level dependency graph from each task's "Items it depends on": a bar runs from the earliest to the latest dependency depth among the epic's tasks. Depth is the length of the longest dependency chain to that task (the critical path is 27 steps), not calendar time. Long bars show epics whose later tasks wait on other epics.
-
-```mermaid
-gantt
-  title Epic spans on the task dependency graph (depth = longest prerequisite chain)
-  dateFormat X
-  axisFormat %s
-  section Foundations
-  1 Foundation :e1, 0, 5
-  20 Config and CLI core :e20, 2, 5
-  7 Event store :e7, 1, 21
-  4 Span allowlist :e4, 2, 13
-  section Core runtime
-  14 Model gateway :e14, 0, 15
-  2 Run loop :e2, 2, 20
-  12 Token vault :e12, 2, 13
-  13 PII tokenizer :e13, 2, 17
-  15 Context strategy :e15, 6, 18
-  17 Policy and approvals :e17, 3, 18
-  19 Sandbox :e19, 3, 16
-  section Integration and observability
-  6 MCP servers :e6, 4, 16
-  10 OTel Collector :e10, 4, 16
-  8 Leak sentinel :e8, 11, 16
-  3 Host bridge :e3, 6, 17
-  11 Backends :e11, 15, 20
-  section Humans, service, and quality
-  5 MCP App :e5, 10, 19
-  18 Control plane :e18, 14, 23
-  24 Run service and scaling :e24, 11, 22
-  25 Elicitation and human input :e25, 18, 24
-  23 Subagents and roles :e23, 17, 23
-  9 Replay :e9, 14, 20
-  16 Eval runner :e16, 18, 26
-  section Release and hardening
-  21 Docs, examples, release :e21, 3, 27
-  22 Security hardening :e22, 4, 27
-```
-
-| # | Epic | Tasks | Spec |
-| --- | --- | --- | --- |
-| 1 | Foundation (monorepo, CI) | 13 | [epic-01](docs/engineering/tasks/epic-01-foundation.md) |
-| 2 | Run loop (resumable state machine) | 14 | [epic-02](packages/core/epic-02-run-loop.md) |
-| 3 | Host bridge (validating app telemetry) | 8 | [epic-03](packages/host/epic-03-host-bridge.md) |
-| 4 | Span allowlist | 7 | [epic-04](packages/telemetry/epic-04-span-allowlist.md) |
-| 5 | MCP App (approval app, telemetry shim) | 7 | [epic-05](packages/approval-app/epic-05-mcp-app.md) |
-| 6 | MCP servers (client, tool bridge) | 8 | [epic-06](packages/mcp/epic-06-mcp-servers.md) |
-| 7 | Event store | 14 | [epic-07](packages/store/epic-07-event-store.md) |
-| 8 | Leak sentinel | 6 | [epic-08](packages/telemetry/epic-08-leak-sentinel.md) |
-| 9 | Replay | 6 | [epic-09](packages/replay/epic-09-replay.md) |
-| 10 | OTel Collector (isolated gateway) | 6 | [epic-10](infra/collector/epic-10-otel-collector.md) |
-| 11 | Backends (sinks, dashboards, alerts) | 6 | [epic-11](infra/epic-11-backends.md) |
-| 12 | Token vault | 9 | [epic-12](packages/vault/epic-12-token-vault.md) |
-| 13 | PII tokenizer | 11 | [epic-13](packages/pii/epic-13-pii-tokenizer.md) |
-| 14 | Model gateway | 20 | [epic-14](packages/models/epic-14-model-gateway.md) |
-| 15 | Context strategy | 8 | [epic-15](packages/context/epic-15-context-strategy.md) |
-| 16 | Eval runner | 12 | [epic-16](packages/eval/epic-16-eval-runner.md) |
-| 17 | Policy engine and approvals | 9 | [epic-17](packages/policy/epic-17-policy-engine-and-approvals.md) |
-| 18 | Control-plane MCP server | 8 | [epic-18](packages/control-plane/epic-18-control-plane-mcp-server.md) |
-| 19 | Sandbox and container execution | 10 | [epic-19](packages/sandbox/epic-19-sandbox-and-container-execution.md) |
-| 20 | Config and CLI core | 5 | [epic-20](packages/config/epic-20-config-and-cli-core.md) |
-| 21 | Docs, examples, release | 8 | [epic-21](docs/epic-21-docs-examples-release.md) |
-| 22 | Security hardening | 6 | [epic-22](security/epic-22-security-hardening.md) |
-| 23 | Subagents and model roles | 6 | [epic-23](packages/core/epic-23-subagents-and-model-roles.md) |
-| 24 | Run service, SDK, and horizontal scaling | 8 | [epic-24](packages/sdk/epic-24-run-service-and-scaling.md) |
-| 25 | Elicitation and human input | 8 | [epic-25](packages/mcp/epic-25-elicitation-and-human-input.md) |
-
-The full index is [`docs/engineering/tasks/README.md`](docs/engineering/tasks/README.md), and the shared rules are in [`docs/engineering/CONVENTIONS.md`](docs/engineering/CONVENTIONS.md). Completed task ids are tracked as marker files in [`docs/progress/`](docs/progress/).
-
 ---
 
 ## Repository layout and contributing
 
 ```text
-packages/        @rovinos/* libraries and apps (specs live next to the code: epic-*.md)
+packages/        @rovinos/* libraries and apps
 infra/           compose, collector, Kusto, dashboards, alerts, k8s examples
 security/        scanner rules and policies
 pipelines/       Azure Key Vault nightly pipeline configuration
 scripts/         CI checks and generators
 test/            cross-package, canary, replay, and security tests
 examples/        runnable examples (synthetic data only)
-docs/            documentation; docs/engineering holds CONVENTIONS, task index, layers.json
+docs/            documentation; docs/engineering holds CONVENTIONS and layers.json
 tools/           custom ESLint plugin
 ```
 
-Work happens one task per PR, and every task leaves `yarn lint` and `yarn typecheck` with zero errors and warnings. The title is `[<task id>] <task name>`, commits are signed off (`git commit -s`), and the PR lists the tests the spec requires. Before you start, read [`AGENTS.md`](AGENTS.md), the nearest folder `AGENTS.md`, CONVENTIONS, and the task spec. This applies to coding agents too, which load [`CLAUDE.md`](CLAUDE.md) and `AGENTS.md`. `node scripts/gen-agents-index.mjs --check` keeps the agent index, task ids, and import boundaries in sync.
+Work on one issue per pull request. Before editing, read [`AGENTS.md`](AGENTS.md), the nearest folder `AGENTS.md`, [`CONTRIBUTING.md`](CONTRIBUTING.md), and the engineering conventions. Sign commits off with `git commit -s`; CI runs the required checks. `yarn check:agents` verifies generated agent guidance and import boundaries.
 
 Licensed under the [Apache License 2.0](LICENSE).

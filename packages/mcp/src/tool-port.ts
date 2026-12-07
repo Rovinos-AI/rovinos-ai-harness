@@ -37,7 +37,7 @@ const MCP_CALL_SPAN = telemetry.defineSemconvSpan(
     "harness.tool.id": telemetry.attr.code(),
     "harness.outcome": telemetry.attr.enum(["ok", "error"]),
   },
-  { taskId: "6.5", packageName: "@rovinos/mcp" },
+  "@rovinos/mcp",
 );
 /** An MCP tool invocation structurally compatible with the core tool port. */
 export interface McpToolCall {

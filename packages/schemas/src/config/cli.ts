@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// CLI principal configuration is owned by task 17.9.
+// CLI principal configuration.
 import { Principal } from "../principal.js";
 import { z } from "zod";
 

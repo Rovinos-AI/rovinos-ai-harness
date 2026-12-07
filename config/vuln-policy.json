@@ -125,6 +125,24 @@
       "reason": "tar 7.5.23 reached only through node-gyp 13.1.0 (native-addon build tool for better-sqlite3/fsevents), which requires tar ^7 and breaks on tar 8; our direct tar dependencies are on 8.0.2. Removal tracked by #856 (upstream nodejs/node-gyp#3396).",
       "expires": "2026-12-31",
       "owner": "rovinoscr"
+    },
+    {
+      "id": "GHSA-9239-v992-p74f",
+      "reason": "tar 7.5.23 reached only through node-gyp 13.1.0 (native-addon build tool for better-sqlite3/fsevents), which requires tar ^7 and breaks on tar 8; our direct tar dependencies are on 8.0.2. Removal tracked by #856 (upstream nodejs/node-gyp#3396).",
+      "expires": "2026-12-31",
+      "owner": "rovinoscr"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "reason": "tar 7.5.23 reached only through node-gyp 13.1.0 (native-addon build tool for better-sqlite3/fsevents), which requires tar ^7 and breaks on tar 8; our direct tar dependencies are on 8.0.2. Removal tracked by #856 (upstream nodejs/node-gyp#3396).",
+      "expires": "2026-12-31",
+      "owner": "rovinoscr"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "reason": "tar 7.5.23 reached only through node-gyp 13.1.0 (native-addon build tool for better-sqlite3/fsevents), which requires tar ^7 and breaks on tar 8; our direct tar dependencies are on 8.0.2. Removal tracked by #856 (upstream nodejs/node-gyp#3396).",
+      "expires": "2026-12-31",
+      "owner": "rovinoscr"
     }
   ]
 }
