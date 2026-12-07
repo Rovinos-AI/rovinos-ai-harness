@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Vault purge configuration is owned by task 12.6.
+// Vault purge configuration.
 import { z } from "zod";
 import { SecretRefSchema } from "../secret-ref.js";
 

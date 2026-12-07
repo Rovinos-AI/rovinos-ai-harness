@@ -56,8 +56,6 @@ function makeEmptyGate(): SentinelGate {
   );
 }
 
-const testOwnerTask = { taskId: "4.7", packageName: "@rovinos/telemetry" } as const;
-
 function defineTestSpan() {
   return defineSpan(
     "harness.test.operation",
@@ -68,7 +66,7 @@ function defineTestSpan() {
       "harness.run.id": attr.optional(attr.id()),
       "harness.user.pseudonym": attr.optional(attr.pseudonym()),
     },
-    testOwnerTask,
+    "@rovinos/telemetry",
   );
 }
 
@@ -612,7 +610,7 @@ describe("AllowlistSpanProcessor", () => {
         "harness.test.a_": attr.enum(["first"]),
         "harness.test.aa": attr.enum(["second"]),
       },
-      testOwnerTask,
+      "@rovinos/telemetry",
     );
     const next = createNextProcessor();
     const gate = new SentinelGate(

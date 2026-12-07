@@ -19,7 +19,7 @@ Model gateway: provider adapters, structured-output enforcement ladder, repair l
 
 - Adapters translate wire formats only: no retries, no repair, no schema enforcement.
 - Requests must stay JSON-serializable (cassettes and replay depend on it).
-- Provider-specific blobs (reasoning blocks, ids) must round-trip byte-for-byte; see task 14.11.
+- Provider-specific blobs (reasoning blocks, ids) must round-trip byte-for-byte.
 - No hardcoded prices or capabilities as truth; config overrides defaults.
 - SDK-internal retries are disabled (`maxRetries: 0`).
 

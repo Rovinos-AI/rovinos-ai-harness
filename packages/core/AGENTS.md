@@ -17,7 +17,7 @@ Run loop, state machine, recorder, checkpoints, resume, approvals, budgets, canc
 - Durability rule: a tool never executes before its `tool_intent` is durably appended.
 - All events are created through `RunRecorder`. A `seq_conflict` means stop and inspect the log tail; never retry blindly.
 - State transitions and folds are pure functions. Inject `Clock` and `IdGenerator`.
-- Keep the crash-injection suite (task 2.11) green; extend it when adding steps that append events.
+- Keep the crash-injection suite green; extend it when adding steps that append events.
 
 ## Testing
 

@@ -19,7 +19,7 @@ Zod schemas and inferred types shared by every package: events, field classifica
 
 - Every event field must be classified `meta` or `content` in `classification.ts`; the default for a new field is `content`. The exhaustiveness test must stay green.
 - Adding an event type means: schema, classification, SafeEvent mapping decision (`packages/telemetry/src/safe-event.ts`), goldens.
-- Config fragments live here but are *owned* by the package that consumes them; keep the owning task id in a header comment.
+- Config fragments live here but are *owned* by the package that consumes them; document ownership where each fragment is defined.
 - Strict objects (`.strict()`) everywhere; no `z.any()`; use `Id`, `Code`, `Sha256Hex` primitives instead of bare strings.
 
 ## Testing

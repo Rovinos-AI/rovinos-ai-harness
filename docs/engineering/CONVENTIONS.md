@@ -1,15 +1,14 @@
-# Harness build conventions (read first)
+# Harness engineering conventions (read first)
 
-Every task issue assumes this document. Task guidance says "see CONVENTIONS §N" instead of repeating it. If a task contradicts this file, the task wins for that task only; flag the conflict in the PR.
+Every issue assumes this document. If an issue contradicts this file, follow the issue for that change and flag the conflict in the PR.
 
-## 0. How to read a task
+## 0. How to read an issue
 
-The GitHub issue is the task spec. Its body describes the task, expected inputs and outputs, tests, acceptance criteria, dependencies, and implementation guidance.
+The GitHub issue defines scope, expected behavior, tests, acceptance criteria, dependencies, and implementation guidance.
 
-- **Task ID** = `<parent>.<n>` (for example `7.3`). A follow-up that changes the outcome of an already completed task uses `<parent>.<n>.<m>` (for example `1.1.1` follows `1.1`) and is a normal task in every other respect.
-- **Size S** = one PR, about one developer-day, one observable "done when". If a task overruns, stop, split it, and note the split in the PR. Do not silently grow scope.
+- **Size S** = one PR, about one developer-day, one observable "done when". If an issue overruns, stop, split it, and note the split in the PR. Do not silently grow scope.
 - "(verify)" next to an external API, package name, or image tag means: confirm against the installed version's types or docs before coding, adapt if different, and record the decision in the PR description.
-- **Every task's acceptance criteria are in addition to the definition of done in §8**, which every task must meet, including zero lint errors and warnings.
+- **Every issue's acceptance criteria are in addition to the definition of done in §8**, which every change must meet, including zero lint errors and warnings.
 - Never invent a requirement. If guidance is ambiguous, choose the simplest behavior that satisfies the acceptance criteria and document the choice in the code header comment.
 
 ## 1. Repository layout
@@ -51,7 +50,7 @@ examples/         example configs, evals, apps
 test/             cross-package integration, canary, replay tests
 ```
 
-Dependency direction: the canonical allowlist is `docs/engineering/layers.json`. The ESLint import rule from task 1.2 reads it, and the table below is generated from it (`node scripts/gen-agents-index.mjs`). Summary: `schemas` and `crypto` are leaves; `telemetry` imports `schemas` only; mid-layer packages import `schemas` and `telemetry`, plus `crypto` (`store`, `vault`, `sandbox`, per task 12.2) or `vault` (`pii`); `core` imports all of those; `host`, `control-plane`, `replay`, `eval`, `cli` import `core` and below. No cycles. To change a boundary, edit `layers.json` in the same PR as the code that needs it.
+Dependency direction: the canonical allowlist is `docs/engineering/layers.json`. The ESLint import rule reads it, and the table below is generated from it (`node scripts/gen-agents-index.mjs`). Summary: `schemas` and `crypto` are leaves; `telemetry` imports `schemas` only; mid-layer packages import `schemas` and `telemetry`, plus `crypto` (`store`, `vault`, `sandbox`) or `vault` (`pii`); `core` imports all of those; `host`, `control-plane`, `replay`, `eval`, `cli` import `core` and below. No cycles. To change a boundary, edit `layers.json` in the same PR as the code that needs it.
 
 <!-- BEGIN GENERATED: agents-index (node scripts/gen-agents-index.mjs) -->
 | Package | May import (`@rovinos/*`) |
@@ -87,7 +86,7 @@ Dependency direction: the canonical allowlist is `docs/engineering/layers.json`.
 ## 2. Tooling
 
 - Node 26 and Corepack are pinned through mise; Yarn 4 is selected by Corepack from the root `packageManager` field. Yarn uses the `node-modules` linker. Run `mise install` and `yarn install --immutable`. TypeScript 5.x strict (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `verbatimModuleSyntax`), ESM only (`"type": "module"`, `.js` extensions in relative imports).
-- Vitest (workspace with four projects, see §6). Linting: strict type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus the plugins in task 1.2), Prettier, markdownlint, ShellCheck, hadolint, and cspell (task 1.11). Every rule is an error or off; `yarn lint` runs all of them with zero warnings allowed.
+- Vitest (workspace with four projects, see §6). Linting: strict type-aware ESLint (`typescript-eslint` strict and stylistic type-checked presets plus repository plugins), Prettier, markdownlint, ShellCheck, hadolint, and cspell. Every rule is an error or off; `yarn lint` runs all of them with zero warnings allowed.
 - Zod for every runtime boundary (config, events, tool args/results, model outputs, telemetry). **Zod 4, version 4.2 or later**: the MCP TypeScript SDK v2 requires it and accepts Standard Schema objects. One Zod major across the repo.
 - IDs: ULID (`ulid` package). Time: epoch milliseconds integers.
 - Build: `tsc -b`. No bundler for libraries. The browser shim (`app-telemetry`) is bundled with `esbuild`.
@@ -96,21 +95,21 @@ Dependency direction: the canonical allowlist is `docs/engineering/layers.json`.
 
 1. No `any`, no non-null assertions, no `as` casts except in narrowly commented adapters.
 2. Every exported function that crosses a package boundary validates input with Zod or accepts an already-validated type from `@rovinos/schemas`.
-3. Inject nondeterminism: `Clock { now(): number }`, `IdGenerator { next(): string }`, `Random`. Production uses system implementations; tests use fakes from `packages/schemas/src/testing.ts` (created in task 1.1 as stubs, extended later).
+3. Inject nondeterminism: `Clock { now(): number }`, `IdGenerator { next(): string }`, `Random`. Production uses system implementations; tests use fakes from `packages/schemas/src/testing.ts`.
 4. Errors are classes extending `HarnessError` with a closed `code` (`^[a-z0-9_.-]{1,64}$`). Telemetry and logs carry only `code`, never `message`.
-5. No `console.*`. Use the sanctioned logger from `@rovinos/telemetry` (task 20.5). Until it exists, use a local no-op logger interface and do not print.
+5. No `console.*`. Use the sanctioned logger from `@rovinos/telemetry`. Until it exists, use a local no-op logger interface and do not print.
 6. Pure functions for decision logic (state transitions, policy evaluation, diffing). Side effects only at the edges (stores, network, fs).
 7. Every file starts with `// SPDX-License-Identifier: Apache-2.0` (after a shebang if present).
 8. Public interfaces have TSDoc. Non-obvious behavior has a header comment explaining why.
-9. Keep PRs small: one task, one PR, title `[<task id>] <task name>`, commits signed off (`git commit -s`).
-10. **Schema-first contracts.** Every data contract the harness owns has exactly one Zod schema, and its TypeScript type is `z.infer` of that schema (never a hand-written duplicate). This covers config fragments, events and snapshots, tool inputs and outputs (built-in tools export their JSON Schema from the Zod schema for `ToolSpec`), model messages, MCP tool and resource payloads the harness serves, app and approval payloads, HTTP bodies (runner, proxy, webhooks), CLI `--json` output, files the harness writes or reads (cassettes, golden signatures, reports, offload stubs, legacy logs), and repository policy files read by scripts (license, vulnerability, DCO, threshold, budget, and threat-case files). Untrusted text enters only through `parseJson(schema, text)` or `parseYaml(schema, text)` (task 1.12), which enforce a UTF-8 byte limit and return inferred types; failures use `ContractError` with paths and codes only. Raw `JSON.parse` is a lint error outside the parser helper and tests. The only exception is JSON Schema the harness does not own (MCP servers' tool schemas), validated through `compileJsonSchema` (task 1.12), which bounds schema size and local `$ref` depth and rejects remote references. Internal ports (`EventStore`, `ModelPort`, ...) are TypeScript interfaces; the data crossing them is schema-typed.
+9. Keep PRs small: one issue, one PR, title based on the issue title, commits signed off (`git commit -s`).
+10. **Schema-first contracts.** Every data contract the harness owns has exactly one Zod schema, and its TypeScript type is `z.infer` of that schema (never a hand-written duplicate). This covers config fragments, events and snapshots, tool inputs and outputs (built-in tools export their JSON Schema from the Zod schema for `ToolSpec`), model messages, MCP tool and resource payloads the harness serves, app and approval payloads, HTTP bodies (runner, proxy, webhooks), CLI `--json` output, files the harness writes or reads (cassettes, golden signatures, reports, offload stubs, legacy logs), and repository policy files read by scripts (license, vulnerability, DCO, threshold, budget, and threat-case files). Untrusted text enters only through `parseJson(schema, text)` or `parseYaml(schema, text)`, which enforce a UTF-8 byte limit and return inferred types; failures use `ContractError` with paths and codes only. Raw `JSON.parse` is a lint error outside the parser helper and tests. The only exception is JSON Schema the harness does not own (MCP servers' tool schemas), validated through `compileJsonSchema`, which bounds schema size and local `$ref` depth and rejects remote references. Internal ports (`EventStore`, `ModelPort`, ...) are TypeScript interfaces; the data crossing them is schema-typed.
 
 ## 4. Domain model (shared vocabulary)
 
 - **Run**: one execution of an agent task. Identified by `runId` (ULID). Has a monotonically increasing `seq` of events starting at 0.
-- **Event**: immutable envelope `{ runId, seq, ts, type, v, traceId, spanId, segmentId, ... }` where `v` is the schema version of that event type. Event types (canonical set, extended only by adding to `@rovinos/schemas`): `run_created`, `run_input` (added by task 15.1), `run_status_changed`, `model_request`, `model_response`, `tool_intent`, `tool_result`, `approval_requested`, `approval_resolved`, `checkpoint_written`, `context_compacted`, `pii_action`, `budget_exceeded`, `subagent_spawned`, `subagent_completed`, `input_requested`, `input_resolved` (added by task 25.1).
-- **Schema evolution** (task 7.13): until the first tagged release (task 21.6), event schemas may change in place with golden updates. From the first release on, any payload change to an existing event type bumps its `v` and adds a pure upcaster for every intervening version; upcasting occurs only when reading and never rewrites stored rows. Fields are never removed from meta, and a new required field needs an upcaster that supplies a default. New event types are additive and start at version 1. Readers never perform data migrations; any future rewrite of stored rows is a separate, explicit tool. `event-schema.lock.json`, the static check, and legacy-log tests enforce this rule.
-- **Principal**: who acted, as a Code with a kind prefix (`token.<id>`, `cli.<name>`, `eval.simulated`, `system.sweeper`), recorded as `requestedBy` and `approverId` (task 17.9).
+- **Event**: immutable envelope `{ runId, seq, ts, type, v, traceId, spanId, segmentId, ... }` where `v` is the schema version of that event type. Event types (canonical set, extended only by adding to `@rovinos/schemas`): `run_created`, `run_input`, `run_status_changed`, `model_request`, `model_response`, `tool_intent`, `tool_result`, `approval_requested`, `approval_resolved`, `checkpoint_written`, `context_compacted`, `pii_action`, `budget_exceeded`, `subagent_spawned`, `subagent_completed`, `input_requested`, `input_resolved`.
+- **Schema evolution**: event schemas may change in place with golden updates until the first tagged release. After release, any payload change to an existing event type bumps its `v` and adds a pure upcaster for every intervening version; upcasting occurs only when reading and never rewrites stored rows. Fields are never removed from meta, and a new required field needs an upcaster that supplies a default. New event types are additive and start at version 1. Readers never perform data migrations; any future rewrite of stored rows is a separate, explicit tool. `event-schema.lock.json`, the static check, and legacy-log tests enforce this rule.
+- **Principal**: who acted, as a Code with a kind prefix (`token.<id>`, `cli.<name>`, `eval.simulated`, `system.sweeper`), recorded as `requestedBy` and `approverId`.
 - **Field classification**: every event field is `meta` (safe for telemetry: IDs, enums, counts, timings, codes) or `content` (anything user- or model-derived). New fields default to `content`.
 - **SafeEvent**: closed, `.strict()` projection of an event containing only `meta`-classified fields from an explicit allowlist. Built by `toSafeEvent()` in `@rovinos/telemetry`.
 - **Code**: string matching `^[a-z0-9_.-]{1,64}$`. **Id**: 26-char ULID.
@@ -121,16 +120,16 @@ Dependency direction: the canonical allowlist is `docs/engineering/layers.json`.
 - **Policy decision**: `allow | ask | deny`. `ask` suspends the run.
 - **Human input**: a question for a human from an MCP server (elicitation through MCP Multi Round-Trip Requests, form or URL mode) or from the agent (`agent.ask_user`). Inputs suspend the run with reason `awaiting_input` and the tool call is retried with the answers.
 
-## 5. Telemetry rules (apply to every task that emits spans, logs, or metrics)
+## 5. Telemetry rules (apply to every change that emits spans, logs, or metrics)
 
-- Spans/log records are created only through registered definitions (`defineSpan`, task 4.1). Raw `tracer.startSpan` is banned by lint (task 4.5).
-- Attribute names: `harness.*` for ours, `mcp.*` and `gen_ai.*` only where semantic conventions apply (pinned in task 4.7). Values: Id, Code, enum, integer, boolean. No free strings, no arrays of strings.
+- Spans/log records are created only through registered definitions (`defineSpan`). Raw `tracer.startSpan` is banned by lint.
+- Attribute names: `harness.*` for ours, `mcp.*` and `gen_ai.*` only where semantic conventions apply. Values: Id, Code, enum, integer, boolean. No free strings, no arrays of strings.
 - Never export prompts, completions, tool arguments or results, exception messages, stack traces, URLs with query strings, or file paths.
 - Metric attributes must be bounded (closed enums). Never put IDs on metrics.
 
 ## 6. Testing rules
 
-Vitest workspace projects (defined in task 1.1):
+Vitest workspace projects:
 
 | Project | File pattern | Runs in |
 | --- | --- | --- |
@@ -139,25 +138,24 @@ Vitest workspace projects (defined in task 1.1):
 | canary | `*.canary.test.ts` | `yarn test:canary` (job `gates`) |
 | replay | `*.replay.test.ts` | `yarn test:replay` (job `gates`) |
 
-Rules: unit tests do no network or disk outside a temp dir and use fake clock/ids. Tests are co-located (`foo.ts` + `foo.test.ts`) except cross-package tests in `test/`. Use table-driven tests for pure logic. Golden files live in `__golden__/` next to the test and are updated only via `UPDATE_GOLDEN=1`. Coverage floor 85% lines for new packages (enforced in task 1.4 once packages exist). Every bug fix adds a regression test.
+Rules: unit tests do no network or disk outside a temp dir and use fake clock/ids. Tests are co-located (`foo.ts` + `foo.test.ts`) except cross-package tests in `test/`. Use table-driven tests for pure logic. Golden files live in `__golden__/` next to the test and are updated only via `UPDATE_GOLDEN=1`. Coverage floor 85% lines for new packages. Every bug fix adds a regression test.
 
 ## 7. GitHub Actions CI job map
 
 `static` (lint, typecheck, SPDX, DCO, license scan) -> `unit` -> `integration` -> `gates` (canary, replay). GitHub Actions is the only PR CI; `gates` is the required branch-protection check. Test results are uploaded as JUnit artifacts and coverage as Cobertura. Emulator-based tests need no secrets; live-cloud tests are tagged `LIVE` and run only on the nightly schedule.
 
-## 8. Definition of done (every task)
+## 8. Definition of done (every change)
 
-- [ ] Issue acceptance criteria all met; tests listed in the issue exist and pass in CI.
+- [ ] Issue acceptance criteria all met; required tests exist and pass in CI.
 - [ ] `yarn lint` passes with **zero errors and zero warnings**; no lint rule relaxed; any new suppression uses the `-- <reason>` format and is listed in the PR description.
 - [ ] `yarn typecheck` passes; SPDX headers present; commits signed off.
-- [ ] Record the completed task with an empty marker file at `docs/progress/<task-id>`; separate files keep parallel task PRs conflict-free.
 - [ ] New data contracts follow §3.10 (one Zod schema, inferred types, typed parsing).
 - [ ] Public API documented (TSDoc); `docs/` updated if user-visible.
-- [ ] No `console.*`, no `any`, no new dependency without a license from the allowlist (task 1.7).
+- [ ] No `console.*`, no `any`, no new dependency without a license from the allowlist.
 - [ ] Telemetry added by the task follows §5.
-- [ ] PR description lists: task ID, what changed, how tested, any "(verify)" decisions, any follow-ups discovered.
+- [ ] PR description lists what changed, how it was tested, any "(verify)" decisions, and follow-ups discovered.
 
-## 9. Glossary of file names reused across tasks
+## 9. Key file names
 
 `packages/schemas/src/events.ts` (event Zod schemas), `packages/schemas/src/classification.ts` (field classification map), `packages/telemetry/src/registry.ts` (`defineSpan`), `packages/telemetry/src/safe-event.ts` (`toSafeEvent`), `packages/store/src/types.ts` (`EventStore`), `packages/core/src/state-machine.ts`, `packages/models/src/types.ts`, `packages/vault/src/types.ts`, `packages/policy/src/schema.ts`, `config/license-policy.json`, `infra/compose/docker-compose.yml`, `infra/collector/base.yaml`.
 

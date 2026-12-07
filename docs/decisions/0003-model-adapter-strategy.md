@@ -7,13 +7,13 @@
 ## Context
 
 The model gateway needs provider-neutral requests while keeping provider-specific response data
-available for replay and for the next provider request. Task 14.1 compared the Vercel AI SDK with
+available for replay and for the next provider request. The adapter design compared the Vercel AI SDK with
 thin adapters over the official Anthropic and OpenAI clients. The same text, forced-tool, and
 JSON-stored multi-turn scenarios were run against both approaches using injected fixture responses;
 the spike made no live provider calls.
 
-The task specified `0001-model-adapter-strategy.md`, but `0001` is already the accepted npm publish
-surface ADR. This record uses the next available number rather than replacing that decision.
+The original proposal used `0001-model-adapter-strategy.md`, but `0001` is already the accepted npm
+publish-surface ADR. This record uses the next available number rather than replacing that decision.
 
 ## Options
 

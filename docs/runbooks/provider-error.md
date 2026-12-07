@@ -20,7 +20,7 @@ Use `harness inspect <run-id>` and `harness replay <run-id>` to review safe stat
 
 ## Containment
 
-Pause affected model work or disable an unhealthy provider according to the deployment's approved routing policy. Revoke tokens if misuse is suspected and rotate credentials using task 12.5 if exposure is suspected.
+Pause affected model work or disable an unhealthy provider according to the deployment's approved routing policy. Revoke tokens if misuse is suspected and rotate credentials using the key-rotation procedure if exposure is suspected.
 
 ## Escalation
 

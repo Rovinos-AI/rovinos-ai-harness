@@ -22,7 +22,7 @@ Use `harness inspect <run-id>` and, when needed, `harness replay <run-id>` to re
 
 ### Containment
 
-Preserve evidence, then purge affected exporter data at the backend using the backend's audited deletion procedure. Revoke exposed tokens, stop the affected service if the issue persists, and rotate credentials using the key-rotation procedure in task 12.5. Keep the sentinel enabled while investigating.
+Preserve evidence, then purge affected exporter data at the backend using the backend's audited deletion procedure. Revoke exposed tokens, stop the affected service if the issue persists, and rotate credentials using the key-rotation procedure. Keep the sentinel enabled while investigating.
 
 ### Escalation
 

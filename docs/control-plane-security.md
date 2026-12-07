@@ -42,7 +42,7 @@ remote address. Limits are local to one server process.
 grants `approve`, `deny`, `review_approval`, and `harness.approvals.resolve`; `run` grants
 `start_run`, `continue_run`, `resume_run`, and
 `cancel_run`; and `reveal` grants `harness.approvals.reveal`. `read_content` is reserved for the
-tokenized run-inspector content operation in task 18.8. `admin` grants all current scopes.
+tokenized run-inspector content operation. `admin` grants all current scopes.
 `tools/list` omits tools outside the token's scopes. A token with `runIds` can list only those runs
 and cannot inspect, approve, reveal, continue, resume, or cancel another run. `start_run` ignores
 the filter when creating a new run, but an idempotent retry cannot return an existing run outside
@@ -61,7 +61,7 @@ embedding host asserts trusted app provenance. Set `controlPlane.allowAgentStart
 when the deployment intentionally permits model-driven clients to create runs without that gate.
 HTTP token-bucket limits are checked before MCP dispatch. The quota preflight runs before either
 creation operation when supplied by the embedding runtime. The cross-run quota service described
-in task 24.7 is not yet implemented here, so this control-plane version does not enforce configured
+is not yet implemented here, so this control-plane version does not enforce configured
 run quotas by itself.
 
 Authenticated tool calls emit metadata-only audit records with `tokenId`, `tool`, and `outcome`

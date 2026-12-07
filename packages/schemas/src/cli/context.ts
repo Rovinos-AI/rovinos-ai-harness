@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Offline context inspection contract owned by task 15.7.
+// Offline context inspection contract.
 import { z } from "zod";
 import { Code, Id } from "../primitives.js";
 import { MessageSchema, ModelRefSchema } from "../messages.js";

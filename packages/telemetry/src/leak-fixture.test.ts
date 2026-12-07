@@ -45,7 +45,7 @@ describe("telemetry leak fixture", () => {
       const definition = defineSpan(
         "harness.test.leak_fixture",
         { "harness.test.enabled": attr.bool() },
-        { taskId: "4.4", packageName: "@rovinos/telemetry" },
+        "@rovinos/telemetry",
       );
       const registered = definition.start({ "harness.test.enabled": true });
       registered.setAttribute("http.url", `https://example.test/path?secret=${canaries[0]}`);

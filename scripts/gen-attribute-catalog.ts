@@ -17,7 +17,7 @@ import type * as RegistrationSourceModule from "./telemetry-registration-sources
 
 type CatalogSpanDefinition = Pick<
   SpanDefinition<SpanDefinitionShape>,
-  "name" | "shape" | "ownerTask"
+  "name" | "shape" | "ownerPackage"
 >;
 
 type CatalogLogDefinition = Pick<LogRecordDefinition, "name" | "shape">;
@@ -89,12 +89,7 @@ export function renderAttributeCatalog(
   const spanSections = [...spans]
     .sort((left, right) => compareNames(left.name, right.name))
     .map((definition) => {
-      const table = renderAttributeTable(
-        definition.name,
-        definition.shape,
-        definition.ownerTask.packageName,
-      );
-      return `${table}\n\nOwner task: \`${definition.ownerTask.taskId}\`.`;
+      return renderAttributeTable(definition.name, definition.shape, definition.ownerPackage);
     });
   const logSections = [...logs]
     .sort((left, right) => compareNames(left.name, right.name))

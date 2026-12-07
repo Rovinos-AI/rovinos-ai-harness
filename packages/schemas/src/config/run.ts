@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Run config is owned by task 20.1; continuation policy is added by task 2.14.
+// Run configuration, including continuation policy.
 import { z } from "zod";
 
 /** Policy for dangling non-idempotent tool intents encountered during resume. */

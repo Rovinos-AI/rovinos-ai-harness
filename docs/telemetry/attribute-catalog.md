@@ -19,8 +19,6 @@ The SDK defaults `OTEL_SEMCONV_STABILITY_OPT_IN` to `http` only when it is unset
 | `harness.event.seq` | integer | Optional | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
 
-Owner task: `3.8`.
-
 ### `harness.approval_wait`
 
 | Attribute | Type | Presence | Owning package |
@@ -28,8 +26,6 @@ Owner task: `3.8`.
 | `harness.error.code` | Code | Optional | `@rovinos/core` |
 | `harness.event.seq` | integer | Optional | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
-
-Owner task: `4.1`.
 
 ### `harness.checkpoint`
 
@@ -40,8 +36,6 @@ Owner task: `4.1`.
 | `harness.event.seq` | integer | Optional | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
 
-Owner task: `4.1`.
-
 ### `harness.compaction`
 
 | Attribute | Type | Presence | Owning package |
@@ -49,8 +43,6 @@ Owner task: `4.1`.
 | `harness.error.code` | Code | Optional | `@rovinos/core` |
 | `harness.event.seq` | integer | Optional | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
-
-Owner task: `4.1`.
 
 ### `harness.input_wait`
 
@@ -64,8 +56,6 @@ Owner task: `4.1`.
 | `harness.input.source` | enum: `mcp_mrtr`, `mcp_legacy`, `agent` | Required | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
 | `harness.wait_ms` | integer | Required | `@rovinos/core` |
-
-Owner task: `25.3`.
 
 ### `harness.model_call`
 
@@ -94,16 +84,12 @@ Owner task: `25.3`.
 | `harness.tool.definition_bytes` | integer | Required | `@rovinos/core` |
 | `harness.tool.definition_count` | integer | Required | `@rovinos/core` |
 
-Owner task: `4.1`.
-
 ### `harness.replay`
 
 | Attribute | Type | Presence | Owning package |
 | --- | --- | --- | --- |
 | `harness.error.code` | Code | Optional | `@rovinos/replay` |
 | `harness.replay.original_run_id` | Id | Required | `@rovinos/replay` |
-
-Owner task: `9.3`.
 
 ### `harness.run`
 
@@ -120,8 +106,6 @@ Owner task: `9.3`.
 | `harness.run.parent_id` | Id | Optional | `@rovinos/core` |
 | `harness.segment.id` | Id | Required | `@rovinos/core` |
 
-Owner task: `4.1`.
-
 ### `harness.tool_call`
 
 | Attribute | Type | Presence | Owning package |
@@ -132,8 +116,6 @@ Owner task: `4.1`.
 | `harness.policy.rule_id` | Code | Optional | `@rovinos/core` |
 | `harness.run.id` | Id | Required | `@rovinos/core` |
 | `harness.subagent.completion_record_failed` | boolean | Optional | `@rovinos/core` |
-
-Owner task: `4.1`.
 
 ### `harness.ui.decision`
 
@@ -146,8 +128,6 @@ Owner task: `4.1`.
 | `harness.ui.duration_ms` | integer | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
 
-Owner task: `3.6`.
-
 ### `harness.ui.error`
 
 | Attribute | Type | Presence | Owning package |
@@ -157,8 +137,6 @@ Owner task: `3.6`.
 | `harness.run.id` | Id | Required | `@rovinos/host` |
 | `harness.ui.duration_ms` | integer | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
-
-Owner task: `3.6`.
 
 ### `harness.ui.input`
 
@@ -170,8 +148,6 @@ Owner task: `3.6`.
 | `harness.ui.duration_ms` | integer | Required | `@rovinos/host` |
 | `harness.ui.input.action` | enum: `accept`, `decline`, `cancel`, `open_link`, `done` | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
-
-Owner task: `25.7`.
 
 ### `harness.ui.interaction`
 
@@ -185,8 +161,6 @@ Owner task: `25.7`.
 | `harness.ui.interaction.kind` | enum: `click`, `focus`, `edit` | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
 
-Owner task: `3.6`.
-
 ### `harness.ui.render`
 
 | Attribute | Type | Presence | Owning package |
@@ -197,8 +171,6 @@ Owner task: `3.6`.
 | `harness.ui.duration_ms` | integer | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
 
-Owner task: `3.6`.
-
 ### `harness.ui_session`
 
 | Attribute | Type | Presence | Owning package |
@@ -207,8 +179,6 @@ Owner task: `3.6`.
 | `harness.error.code` | Code | Optional | `@rovinos/host` |
 | `harness.run.id` | Id | Required | `@rovinos/host` |
 | `harness.ui.session_id` | Id | Required | `@rovinos/host` |
-
-Owner task: `3.2`.
 
 ### `mcp.client.call`
 
@@ -219,8 +189,6 @@ Owner task: `3.2`.
 | `harness.outcome` | enum: `ok`, `error` | Required | `@rovinos/mcp` |
 | `harness.tool.id` | Code | Required | `@rovinos/mcp` |
 | `mcp.method.name` | enum: `tools/call` | Required | `@rovinos/mcp` |
-
-Owner task: `6.5`.
 
 ## Log records
 
