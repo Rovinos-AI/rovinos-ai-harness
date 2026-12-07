@@ -33,7 +33,7 @@ const bannedPatterns = [
   new RegExp(["task", String.raw`\s+\d+\.\d+`].join(""), "iu"),
   new RegExp(["TASKS", ".md"].join(""), "iu"),
   new RegExp(["docs/engineering", "/tasks"].join(""), "iu"),
-  new RegExp(["docs", "/progress.json"].join(""), "iu"),
+  new RegExp(["docs/progress", ".json"].join(""), "iu"),
 ];
 
 /** A Markdown or source file supplied to the reference checker. */

@@ -9,7 +9,7 @@ describe("planning reference checker", () => {
     ["numbered task", ["task", " ", "2.3"].join("")],
     ["task index filename", ["TASKS", ".md"].join("")],
     ["task directory path", ["docs/engineering", "/tasks/README.md"].join("")],
-    ["progress json path", ["docs", "/progress.json"].join("")],
+    ["progress json path", ["docs/progress", ".json"].join("")],
   ])("rejects a %s reference", (_description, contents) => {
     expect(findTaskReferenceIssues([{ path: "docs/example.md", contents }])).toEqual([
       { path: "docs/example.md", line: 1 },
