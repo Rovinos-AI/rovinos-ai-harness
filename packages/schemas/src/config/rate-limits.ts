@@ -22,7 +22,7 @@ export const RateLimitsConfigSchema = z
     ({ backend, redis }) => (backend === "redis" ? redis !== undefined : redis === undefined),
     {
       path: ["redis"],
-      message: "redis_rate_limit_config_required_only_for_redis_backend",
+      error: "redis_rate_limit_config_required_only_for_redis_backend",
     },
   )
   .prefault({});

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Type-aware ESLint runs in bounded batches. Each package and non-package directory is isolated;
-// the SDK and cross-package tests are split by file because their TypeScript programs have the
-// largest dependency graphs. Every batch uses the same config, rules and zero-warning bar.
+// the SDK and cross-package tests are split by file; scripts are split by subdirectory and
+// top-level file. Every batch uses the same config, rules and zero-warning bar.
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
@@ -22,7 +22,17 @@ const sharedArguments = [
   "--no-error-on-unmatched-pattern",
 ];
 
-const lintableExtensions = new Set([".js", ".mjs", ".ts", ".tsx", ".mts", ".cts", ".yaml", ".yml"]);
+const lintableExtensions = new Set([
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".yaml",
+  ".yml",
+]);
 
 function lintableFiles(root: string, directory: string): string[] {
   const files: string[] = [];
@@ -70,6 +80,16 @@ export function lintBatches(root: string, extraArguments: readonly string[] = []
   const exampleBatches = rootDirectories.includes("examples")
     ? lintableFiles(root, "examples").map((file) => [...sharedArguments, ...extraArguments, file])
     : [];
+  const scriptBatches = rootDirectories.includes("scripts")
+    ? readdirSync(join(root, "scripts"), { withFileTypes: true })
+        .filter(
+          (entry) =>
+            entry.isDirectory() || (entry.isFile() && lintableExtensions.has(extname(entry.name))),
+        )
+        .map((entry) => join("scripts", entry.name))
+        .sort()
+        .map((target) => [...sharedArguments, ...extraArguments, target])
+    : [];
   const rootIgnorePatterns = [
     "packages/**",
     ...rootDirectories.map((directory) => `${directory}/**`),
@@ -77,8 +97,9 @@ export function lintBatches(root: string, extraArguments: readonly string[] = []
   return [
     ...packageBatches,
     ...rootDirectories
-      .filter((directory) => directory !== "test" && directory !== "examples")
+      .filter((directory) => !["test", "examples", "scripts"].includes(directory))
       .map((directory) => [...sharedArguments, ...extraArguments, directory]),
+    ...scriptBatches,
     ...exampleBatches,
     ...testBatches,
     [

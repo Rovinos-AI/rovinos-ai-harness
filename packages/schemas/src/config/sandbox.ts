@@ -60,6 +60,6 @@ export const SandboxConfigSchema = z
   .strict()
   .refine(({ runner, runners }) => runner === undefined || runners === undefined, {
     path: ["runners"],
-    message: "Configure either runner or runners, not both",
+    error: "Configure either runner or runners, not both",
   })
   .prefault({});

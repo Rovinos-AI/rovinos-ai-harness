@@ -28,7 +28,7 @@ export const VaultConfigSchema = z
       backend === "postgres" ? postgres !== undefined : postgres === undefined,
     {
       path: ["postgres"],
-      message: "Postgres vault URL is required only for the Postgres backend",
+      error: "Postgres vault URL is required only for the Postgres backend",
     },
   )
   .prefault({});

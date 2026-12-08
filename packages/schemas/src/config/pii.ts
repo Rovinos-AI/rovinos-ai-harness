@@ -14,7 +14,7 @@ export const JsonPointerSchema = z.string().refine(
         .slice(1)
         .split("/")
         .every((segment) => !/~(?![01])/u.test(segment))),
-  { message: "Invalid JSON pointer" },
+  { error: "Invalid JSON pointer" },
 );
 
 /** A JSON Pointer selecting a value within tool arguments. */
@@ -26,7 +26,7 @@ export const PiiDetokenizeRuleSchema = z
     toolId: Code,
     args: z.array(
       JsonPointerSchema.refine((pointer) => pointer !== "", {
-        message: "A tool argument pointer must select a value",
+        error: "A tool argument pointer must select a value",
       }),
     ),
     onUnresolvable: z.enum(["fail", "leave"]).default("fail"),

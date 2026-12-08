@@ -16,7 +16,7 @@ const ToolPatternSchema = z
       pattern === "*" ||
       !pattern.includes("*") ||
       (pattern.endsWith(".*") && pattern.indexOf("*") === pattern.length - 1),
-    { message: "Tool patterns may only use a trailing .* wildcard." },
+    { error: "Tool patterns may only use a trailing .* wildcard." },
   );
 
 function validateExistsMatcher(
