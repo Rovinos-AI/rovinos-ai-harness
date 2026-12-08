@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { appendFile } from "node:fs/promises";
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, acceptedContent, inputRequired } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
@@ -19,7 +19,27 @@ server.registerTool(
     description: "Return the supplied synthetic value.",
     inputSchema: z.object({ value: z.string() }),
   },
-  async ({ value }) => {
+  async ({ value }, context) => {
+    const answer = acceptedContent(
+      context.mcpReq.inputResponses,
+      "review",
+      z.object({ choice: z.string() }).strict(),
+    );
+    if (answer === undefined) {
+      return inputRequired({
+        inputRequests: {
+          review: inputRequired.elicit({
+            message: "Choose a synthetic response.",
+            requestedSchema: {
+              type: "object",
+              properties: { choice: { type: "string" } },
+              required: ["choice"],
+            },
+          }),
+        },
+        requestState: "synthetic-review-state",
+      });
+    }
     await appendFile(counterPath, "echo\n", "utf8");
     return { content: [{ type: "text", text: value }] };
   },

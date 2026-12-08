@@ -152,6 +152,20 @@ catalog changes; runs pin the catalog they were shown and fail closed if a selec
 before dispatch. Secret values are resolved only at the transport boundary; configuration contains
 `env:`, `file:`, or `akv:` references.
 
+For a complete run, merge the selected server into a configuration with a working model route and
+an explicit `policy.file`; the default policy denies tool calls. Start the run, then use `watch` or
+`getRun` for safe metadata. If policy requires approval, obtain the approval id from the run view
+and have a human resolve it. If the server requests input, obtain the request id and tokenized
+request details from a human-input surface such as `harness inputs` or the control plane, then
+use `answerInput`. With no queue, call `resumeRun` after each resolution; a configured queue
+schedules a worker. Inspect metadata-only telemetry through the configured exporter and close the
+harness when finished. Do not log answers or treat tool discovery as permission.
+
+An input round may need a tool retry. Declare a tool in `idempotentTools` only when repeating it
+is actually safe; ambiguous non-idempotent effects are not blindly repeated. The
+[packed-package smoke test](../test/publish-surface.test.ts) exercises a synthetic, explicitly
+selected echo tool through approval, input, and resume without importing private packages.
+
 Configuration and selection validation errors use `SdkError` codes
 `sdk_mcp_config_invalid`, `sdk_mcp_server_exists`, `sdk_mcp_server_not_found`,
 `sdk_mcp_tool_not_found`, `sdk_mcp_catalog_invalid`, and `sdk_mcp_selection_invalid`.

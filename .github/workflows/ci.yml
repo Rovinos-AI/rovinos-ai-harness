@@ -67,7 +67,7 @@ jobs:
       - name: Check package READMEs and Markdown
         run: |
           yarn gen:readmes --check
-          yarn check:readmes
+          yarn check:readmes --require-all
           yarn check:links
           yarn check:mermaid
       - name: Lint
