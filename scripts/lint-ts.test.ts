@@ -37,12 +37,7 @@ afterEach(() => {
 it("lints each package in its own batch and the rest of the repository with packages ignored", () => {
   const batches = lintBatches(createRoot(["store", "core"]));
 
-  expect(batches.map((batch) => batch.at(-1))).toEqual([
-    "packages/core",
-    "packages/store",
-    "scripts",
-    ".",
-  ]);
+  expect(batches.map((batch) => batch.at(-1))).toEqual(["packages/core", "packages/store", "."]);
   expect(batches.at(-1)).toEqual(
     expect.arrayContaining(["--ignore-pattern", "packages/**", "--ignore-pattern", "scripts/**"]),
   );
@@ -67,7 +62,6 @@ it("splits the SDK, examples, and cross-package tests into individual lintable f
 
   expect(targets).toEqual([
     "packages/sdk/src/index.ts",
-    "scripts",
     "examples/retrieval/run.ts",
     "test/fixtures/sample.ts",
     ".",
@@ -75,6 +69,37 @@ it("splits the SDK, examples, and cross-package tests into individual lintable f
   expect(batches.at(-1)).toEqual(
     expect.arrayContaining(["--ignore-pattern", "examples/**", "--ignore-pattern", "test/**"]),
   );
+});
+
+it("splits top-level scripts and nested script directories without changing lint arguments", () => {
+  const root = createRoot(["core"]);
+  mkdirSync(join(root, "scripts", "ci", "nested"), { recursive: true });
+  mkdirSync(join(root, "scripts", "security"));
+  writeFileSync(join(root, "scripts", "lint-ts.ts"), "export {};\n");
+  writeFileSync(join(root, "scripts", "tool.cjs"), "module.exports = {};\n");
+  writeFileSync(join(root, "scripts", "ci", "nested", "check.ts"), "export {};\n");
+  writeFileSync(join(root, "scripts", "security", "scan.mjs"), "export {};\n");
+  writeFileSync(join(root, "scripts", "notes.md"), "# notes\n");
+
+  const batches = lintBatches(root, ["--fix"]);
+  expect(batches.map((batch) => batch.at(-1))).toEqual([
+    "packages/core",
+    "scripts/ci",
+    "scripts/lint-ts.ts",
+    "scripts/security",
+    "scripts/tool.cjs",
+    ".",
+  ]);
+  for (const batch of batches) {
+    expect(batch.slice(0, 5)).toEqual([
+      "--max-warnings",
+      "0",
+      "--no-warn-ignored",
+      "--no-error-on-unmatched-pattern",
+      "--fix",
+    ]);
+  }
+  expect(batches.at(-1)).toEqual(expect.arrayContaining(["--ignore-pattern", "scripts/**"]));
 });
 
 it("passes extra arguments such as --fix to every batch", () => {
