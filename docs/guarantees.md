@@ -168,7 +168,7 @@ unavailable, cannot be replayed from its trace id.
   precision and recall vary by entity and detector. CI publishes
   [per-run reports](../scripts/pii-report.ts) as artifacts in the `unit` and
   `integration` jobs; see the [report tests](../scripts/pii-report.test.ts) and
-  PII detection measurements are available in the synthetic corpus test suite.
+  the [synthetic corpus generator tests](../scripts/gen-pii-corpus.test.ts).
   These measurements are not a guarantee that every sensitive value is found.
 - **Leak sentinel:** matching covers normalized plaintext and supported
   variants: NFKC normalization; removal of zero-width and bidi controls;
@@ -198,6 +198,9 @@ unavailable, cannot be replayed from its trace id.
   own policies.
 - User-supplied files in workspaces can contain sensitive values and hostile
   instructions; they are not covered by the telemetry controls.
+- Workspace quotas depend on the volume driver and do not continuously
+  constrain arbitrary writes by a running command. See the
+  [sandbox limits](../packages/sandbox/README.md#security-and-privacy).
 - A human may retain or disclose information after an audited reveal.
 - A compromised host, operator account, or trusted dependency can use its
   granted authority.

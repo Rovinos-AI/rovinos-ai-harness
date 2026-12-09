@@ -35,9 +35,10 @@ allowlist or a mismatched Origin are rejected before MCP handling. An absent Ori
 non-browser MCP clients; browser requests with an Origin must match the request host and listener
 scheme.
 
-`controlPlane.rateLimitPerMinute` configures in-memory token buckets (default 120 requests/minute).
-Authenticated requests are limited per token, and failed authentication attempts are limited per
-remote address. Limits are local to one server process.
+`controlPlane.rateLimitPerMinute` configures token buckets (default 120 requests/minute).
+Authenticated requests are limited per token using an injectable store, which defaults to an
+in-memory store local to the server process. Failed authentication attempts are limited per remote
+address using an in-memory limiter local to the server process.
 
 Evidence: [authentication tests](../packages/control-plane/src/auth.test.ts) and
 [HTTP transport tests](../packages/control-plane/src/server-transports.test.ts).
@@ -95,5 +96,5 @@ separately from resumption; use `resume_run` to continue a run.
 Evidence: [control-plane tests](../packages/control-plane/src/server.test.ts) and
 [run creation tests](../packages/control-plane/src/run-creation-tools.test.ts).
 
-(verify) MCP SDK 2.3.1 does not expose trusted app-origin provenance to tool handlers. App bypass
+(verify) MCP SDK 2.4.0 does not expose trusted app-origin provenance to tool handlers. App bypass
 therefore remains gated on an explicit assertion from the embedding host.

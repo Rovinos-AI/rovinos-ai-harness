@@ -1,6 +1,4 @@
 ---
-{}
-
 ---
 
-
+# Security readiness review
