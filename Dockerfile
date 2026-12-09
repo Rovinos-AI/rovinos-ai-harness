@@ -44,9 +44,10 @@ FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09
 # CVE-2026-124851: it also ships libzstd1 1.5.7+dfsg-1.
 # CVE-2026-135901: it also ships login.defs and passwd 1:4.17.4-2.
 # CVE-2026-107494 and CVE-2026-124709: it also ships libssl3t64 and openssl-provider-legacy 3.5.9-1~deb13u1.
+# CVE-2026-136270: it also ships libc6 and libc-bin 2.41-12+deb13u5.
 # Remove each upgrade once the upstream base image includes zlib1g 1.3.1-1+deb13u1,
-# libzstd1 1.5.7+dfsg-1+deb13u1, login.defs and passwd 1:4.17.4-2+deb13u1, and libssl3t64 and
-# openssl-provider-legacy 3.5.10-1~deb13u1 or later.
+# libzstd1 1.5.7+dfsg-1+deb13u1, login.defs and passwd 1:4.17.4-2+deb13u1, libssl3t64 and
+# openssl-provider-legacy 3.5.10-1~deb13u1, and libc6 and libc-bin 2.41-12+deb13u6 or later.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade \
         zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
@@ -55,6 +56,8 @@ RUN apt-get update \
         passwd=1:4.17.4-2+deb13u1 \
         libssl3t64=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
+        libc6=2.41-12+deb13u6 \
+        libc-bin=2.41-12+deb13u6 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
