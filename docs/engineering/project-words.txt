@@ -180,3 +180,6 @@ PYTHONPATH
 PYTHONSTARTUP
 RUBYLIB
 RUBYOPT
+embedder
+embedders
+inheritdoc

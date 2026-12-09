@@ -1,0 +1,2065 @@
+import { z } from 'zod';
+
+/** Base class for harness errors with stable, closed error codes. */
+declare abstract class HarnessError extends Error {
+    /** Stable error code safe to use in telemetry and logs. */
+    abstract readonly code: string;
+    protected constructor(message: string);
+}
+
+/** Validates a 26-character ULID. */
+declare const Id: z.ZodString;
+/** Inferred ULID type. */
+type Id = z.infer<typeof Id>;
+/** Validates a bounded lowercase code. */
+declare const Code: z.ZodString;
+/** Inferred code type. */
+type Code = z.infer<typeof Code>;
+/** Validates a lowercase 32-character trace identifier. */
+declare const TraceId: z.ZodString;
+/** Inferred trace identifier type. */
+type TraceId = z.infer<typeof TraceId>;
+
+/** Supported run lifecycle states. */
+declare const RunStatus: z.ZodEnum<{
+    pending: "pending";
+    running: "running";
+    suspended: "suspended";
+    completed: "completed";
+    failed: "failed";
+    cancelled: "cancelled";
+}>;
+/** Inferred run lifecycle status. */
+type RunStatus = z.infer<typeof RunStatus>;
+/** Strict discriminated union of the canonical event schemas. */
+declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"run_created">;
+    configHash: z.ZodString;
+    toolCatalogVersion: z.ZodOptional<z.ZodString>;
+    toolCatalogFingerprints: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    policyVersion: z.ZodString;
+    replayOf: z.ZodOptional<z.ZodString>;
+    parentRunId: z.ZodOptional<z.ZodString>;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    continuationOf: z.ZodOptional<z.ZodString>;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    quotaRole: z.ZodOptional<z.ZodString>;
+    scopeId: z.ZodOptional<z.ZodString>;
+    depth: z.ZodDefault<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_input">;
+    input: z.ZodJSONSchema;
+    inputKind: z.ZodEnum<{
+        initial: "initial";
+        follow_up: "follow_up";
+    }>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_status_changed">;
+    from: z.ZodEnum<{
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    to: z.ZodEnum<{
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_request">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    role: z.ZodOptional<z.ZodString>;
+    requestHash: z.ZodOptional<z.ZodString>;
+    requestParametersHash: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    schemaHash: z.ZodOptional<z.ZodString>;
+    messages: z.ZodArray<z.ZodObject<{
+        role: z.ZodEnum<{
+            system: "system";
+            user: "user";
+            assistant: "assistant";
+            tool: "tool";
+        }>;
+        parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"text">;
+            text: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_call">;
+            callId: z.ZodString;
+            toolId: z.ZodString;
+            args: z.ZodJSONSchema;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_result">;
+            callId: z.ZodString;
+            result: z.ZodJSONSchema;
+            isError: z.ZodBoolean;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"opaque">;
+            provider: z.ZodString;
+            blob: z.ZodJSONSchema;
+        }, z.core.$strict>], "type">>;
+    }, z.core.$strict>>;
+    advertisedToolIds: z.ZodArray<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_response">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+    cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+    schemaValid: z.ZodBoolean;
+    repairAttempts: z.ZodNumber;
+    rungUsed: z.ZodOptional<z.ZodString>;
+    fallbackDepth: z.ZodDefault<z.ZodNumber>;
+    structuredValue: z.ZodOptional<z.ZodJSONSchema>;
+    content: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    providerBlobs: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_intent">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    idempotent: z.ZodBoolean;
+    policyDecision: z.ZodEnum<{
+        deny: "deny";
+        allow: "allow";
+        ask: "ask";
+    }>;
+    ruleId: z.ZodOptional<z.ZodString>;
+    policyReason: z.ZodOptional<z.ZodString>;
+    policyEditable: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    policySeparationOfDuties: z.ZodOptional<z.ZodBoolean>;
+    policyApprovalTtlMs: z.ZodOptional<z.ZodNumber>;
+    policyEscalateAfterMs: z.ZodOptional<z.ZodNumber>;
+    argsHash: z.ZodString;
+    args: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_execution_started">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_result">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    outcome: z.ZodEnum<{
+        error: "error";
+        ok: "ok";
+        denied: "denied";
+        timeout: "timeout";
+    }>;
+    errorCode: z.ZodOptional<z.ZodString>;
+    latencyMs: z.ZodNumber;
+    executedArgsHash: z.ZodOptional<z.ZodString>;
+    result: z.ZodUnion<readonly [z.ZodObject<{
+        format: z.ZodLiteral<"mcp-tool-result">;
+        version: z.ZodLiteral<1>;
+        isError: z.ZodBoolean;
+        parts: z.ZodArray<z.ZodJSONSchema>;
+        structuredContent: z.ZodOptional<z.ZodJSONSchema>;
+        metadata: z.ZodOptional<z.ZodJSONSchema>;
+    }, z.core.$strict>, z.ZodObject<{
+        format: z.ZodLiteral<"legacy-json">;
+        version: z.ZodLiteral<1>;
+        value: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodJSONSchema]>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_requested">;
+    approvalId: z.ZodString;
+    callId: z.ZodString;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    payload: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_resolved">;
+    approvalId: z.ZodString;
+    decision: z.ZodEnum<{
+        approve: "approve";
+        deny: "deny";
+        edit: "edit";
+    }>;
+    decidedBy: z.ZodDefault<z.ZodEnum<{
+        human: "human";
+        policy: "policy";
+        expiry: "expiry";
+    }>>;
+    approverId: z.ZodOptional<z.ZodString>;
+    reason: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    edits: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_requested">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        mcp_mrtr: "mcp_mrtr";
+        mcp_legacy: "mcp_legacy";
+        agent: "agent";
+    }>;
+    serverId: z.ZodOptional<z.ZodString>;
+    callId: z.ZodOptional<z.ZodString>;
+    round: z.ZodNumber;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    inputKey: z.ZodOptional<z.ZodString>;
+    message: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                date: "date";
+                email: "email";
+                uri: "uri";
+                "date-time": "date-time";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                number: "number";
+                integer: "integer";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodURL>;
+    requestState: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_resolved">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        mcp_mrtr: "mcp_mrtr";
+        mcp_legacy: "mcp_legacy";
+        agent: "agent";
+    }>;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    round: z.ZodNumber;
+    action: z.ZodEnum<{
+        accept: "accept";
+        decline: "decline";
+        cancel: "cancel";
+    }>;
+    decidedBy: z.ZodEnum<{
+        timeout: "timeout";
+        human: "human";
+        policy: "policy";
+        expiry: "expiry";
+        simulated: "simulated";
+    }>;
+    approverId: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    answer: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"app_content">;
+    source: z.ZodLiteral<"app">;
+    appId: z.ZodString;
+    label: z.ZodLiteral<"App-provided; untrusted">;
+    kind: z.ZodEnum<{
+        message: "message";
+        model_context: "model_context";
+    }>;
+    content: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"checkpoint_written">;
+    checkpointId: z.ZodString;
+    atSeq: z.ZodNumber;
+    traceparent: z.ZodString;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"context_compacted">;
+    fromSeq: z.ZodNumber;
+    toSeq: z.ZodNumber;
+    strategy: z.ZodString;
+    strategyVersion: z.ZodString;
+    summary: z.ZodJSONSchema;
+    inputTokens: z.ZodOptional<z.ZodNumber>;
+    outputTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"pii_action">;
+    boundary: z.ZodEnum<{
+        ui: "ui";
+        model_input: "model_input";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        storage: "storage";
+        telemetry_export: "telemetry_export";
+    }>;
+    action: z.ZodEnum<{
+        tokenized: "tokenized";
+        redacted: "redacted";
+        blocked: "blocked";
+        allowed: "allowed";
+        detokenized: "detokenized";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"budget_exceeded">;
+    budget: z.ZodEnum<{
+        cost: "cost";
+        steps: "steps";
+        wall_clock: "wall_clock";
+        quota: "quota";
+    }>;
+    limit: z.ZodNumber;
+    observed: z.ZodNumber;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"spend_reservation_resolved">;
+    attemptId: z.ZodString;
+    decision: z.ZodLiteral<"waive">;
+    decidedBy: z.ZodString;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_spawned">;
+    childRunId: z.ZodString;
+    role: z.ZodString;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    budgetLimits: z.ZodOptional<z.ZodPrefault<z.ZodObject<{
+        maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+        unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+            fail: "fail";
+            allow: "allow";
+        }>>;
+        maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+            true: "true";
+            false: "false";
+        }>, z.ZodTransform<boolean, "true" | "false">>]>>;
+    }, z.core.$strict>>>;
+    budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_completed">;
+    childRunId: z.ZodString;
+    outcome: z.ZodEnum<{
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    steps: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodEnum<{
+            unknown: "unknown";
+            known: "known";
+            estimated: "estimated";
+            partial: "partial";
+        }>;
+        knownMicros: z.ZodNumber;
+        estimatedMicros: z.ZodNumber;
+        partialMicros: z.ZodNumber;
+        knownCount: z.ZodNumber;
+        estimatedCount: z.ZodNumber;
+        partialCount: z.ZodNumber;
+        unknownCount: z.ZodNumber;
+    }, z.core.$strict>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>], "type">;
+/** Runtime schema for canonical, strictly validated events. */
+declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"run_created">;
+    configHash: z.ZodString;
+    toolCatalogVersion: z.ZodOptional<z.ZodString>;
+    toolCatalogFingerprints: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    policyVersion: z.ZodString;
+    replayOf: z.ZodOptional<z.ZodString>;
+    parentRunId: z.ZodOptional<z.ZodString>;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    continuationOf: z.ZodOptional<z.ZodString>;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    quotaRole: z.ZodOptional<z.ZodString>;
+    scopeId: z.ZodOptional<z.ZodString>;
+    depth: z.ZodDefault<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_input">;
+    input: z.ZodJSONSchema;
+    inputKind: z.ZodEnum<{
+        initial: "initial";
+        follow_up: "follow_up";
+    }>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_status_changed">;
+    from: z.ZodEnum<{
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    to: z.ZodEnum<{
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_request">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    role: z.ZodOptional<z.ZodString>;
+    requestHash: z.ZodOptional<z.ZodString>;
+    requestParametersHash: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    schemaHash: z.ZodOptional<z.ZodString>;
+    messages: z.ZodArray<z.ZodObject<{
+        role: z.ZodEnum<{
+            system: "system";
+            user: "user";
+            assistant: "assistant";
+            tool: "tool";
+        }>;
+        parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"text">;
+            text: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_call">;
+            callId: z.ZodString;
+            toolId: z.ZodString;
+            args: z.ZodJSONSchema;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_result">;
+            callId: z.ZodString;
+            result: z.ZodJSONSchema;
+            isError: z.ZodBoolean;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"opaque">;
+            provider: z.ZodString;
+            blob: z.ZodJSONSchema;
+        }, z.core.$strict>], "type">>;
+    }, z.core.$strict>>;
+    advertisedToolIds: z.ZodArray<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_response">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+    cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+    schemaValid: z.ZodBoolean;
+    repairAttempts: z.ZodNumber;
+    rungUsed: z.ZodOptional<z.ZodString>;
+    fallbackDepth: z.ZodDefault<z.ZodNumber>;
+    structuredValue: z.ZodOptional<z.ZodJSONSchema>;
+    content: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    providerBlobs: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_intent">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    idempotent: z.ZodBoolean;
+    policyDecision: z.ZodEnum<{
+        deny: "deny";
+        allow: "allow";
+        ask: "ask";
+    }>;
+    ruleId: z.ZodOptional<z.ZodString>;
+    policyReason: z.ZodOptional<z.ZodString>;
+    policyEditable: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    policySeparationOfDuties: z.ZodOptional<z.ZodBoolean>;
+    policyApprovalTtlMs: z.ZodOptional<z.ZodNumber>;
+    policyEscalateAfterMs: z.ZodOptional<z.ZodNumber>;
+    argsHash: z.ZodString;
+    args: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_execution_started">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_result">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    outcome: z.ZodEnum<{
+        error: "error";
+        ok: "ok";
+        denied: "denied";
+        timeout: "timeout";
+    }>;
+    errorCode: z.ZodOptional<z.ZodString>;
+    latencyMs: z.ZodNumber;
+    executedArgsHash: z.ZodOptional<z.ZodString>;
+    result: z.ZodUnion<readonly [z.ZodObject<{
+        format: z.ZodLiteral<"mcp-tool-result">;
+        version: z.ZodLiteral<1>;
+        isError: z.ZodBoolean;
+        parts: z.ZodArray<z.ZodJSONSchema>;
+        structuredContent: z.ZodOptional<z.ZodJSONSchema>;
+        metadata: z.ZodOptional<z.ZodJSONSchema>;
+    }, z.core.$strict>, z.ZodObject<{
+        format: z.ZodLiteral<"legacy-json">;
+        version: z.ZodLiteral<1>;
+        value: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodJSONSchema]>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_requested">;
+    approvalId: z.ZodString;
+    callId: z.ZodString;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    payload: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_resolved">;
+    approvalId: z.ZodString;
+    decision: z.ZodEnum<{
+        approve: "approve";
+        deny: "deny";
+        edit: "edit";
+    }>;
+    decidedBy: z.ZodDefault<z.ZodEnum<{
+        human: "human";
+        policy: "policy";
+        expiry: "expiry";
+    }>>;
+    approverId: z.ZodOptional<z.ZodString>;
+    reason: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    edits: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_requested">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        mcp_mrtr: "mcp_mrtr";
+        mcp_legacy: "mcp_legacy";
+        agent: "agent";
+    }>;
+    serverId: z.ZodOptional<z.ZodString>;
+    callId: z.ZodOptional<z.ZodString>;
+    round: z.ZodNumber;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    inputKey: z.ZodOptional<z.ZodString>;
+    message: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                date: "date";
+                email: "email";
+                uri: "uri";
+                "date-time": "date-time";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                number: "number";
+                integer: "integer";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodURL>;
+    requestState: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_resolved">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        mcp_mrtr: "mcp_mrtr";
+        mcp_legacy: "mcp_legacy";
+        agent: "agent";
+    }>;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    round: z.ZodNumber;
+    action: z.ZodEnum<{
+        accept: "accept";
+        decline: "decline";
+        cancel: "cancel";
+    }>;
+    decidedBy: z.ZodEnum<{
+        timeout: "timeout";
+        human: "human";
+        policy: "policy";
+        expiry: "expiry";
+        simulated: "simulated";
+    }>;
+    approverId: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    answer: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"app_content">;
+    source: z.ZodLiteral<"app">;
+    appId: z.ZodString;
+    label: z.ZodLiteral<"App-provided; untrusted">;
+    kind: z.ZodEnum<{
+        message: "message";
+        model_context: "model_context";
+    }>;
+    content: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"checkpoint_written">;
+    checkpointId: z.ZodString;
+    atSeq: z.ZodNumber;
+    traceparent: z.ZodString;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"context_compacted">;
+    fromSeq: z.ZodNumber;
+    toSeq: z.ZodNumber;
+    strategy: z.ZodString;
+    strategyVersion: z.ZodString;
+    summary: z.ZodJSONSchema;
+    inputTokens: z.ZodOptional<z.ZodNumber>;
+    outputTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"pii_action">;
+    boundary: z.ZodEnum<{
+        ui: "ui";
+        model_input: "model_input";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        storage: "storage";
+        telemetry_export: "telemetry_export";
+    }>;
+    action: z.ZodEnum<{
+        tokenized: "tokenized";
+        redacted: "redacted";
+        blocked: "blocked";
+        allowed: "allowed";
+        detokenized: "detokenized";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"budget_exceeded">;
+    budget: z.ZodEnum<{
+        cost: "cost";
+        steps: "steps";
+        wall_clock: "wall_clock";
+        quota: "quota";
+    }>;
+    limit: z.ZodNumber;
+    observed: z.ZodNumber;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"spend_reservation_resolved">;
+    attemptId: z.ZodString;
+    decision: z.ZodLiteral<"waive">;
+    decidedBy: z.ZodString;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_spawned">;
+    childRunId: z.ZodString;
+    role: z.ZodString;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    budgetLimits: z.ZodOptional<z.ZodPrefault<z.ZodObject<{
+        maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+        unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+            fail: "fail";
+            allow: "allow";
+        }>>;
+        maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+            true: "true";
+            false: "false";
+        }>, z.ZodTransform<boolean, "true" | "false">>]>>;
+    }, z.core.$strict>>>;
+    budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_completed">;
+    childRunId: z.ZodString;
+    outcome: z.ZodEnum<{
+        completed: "completed";
+        failed: "failed";
+        cancelled: "cancelled";
+    }>;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    steps: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodEnum<{
+            unknown: "unknown";
+            known: "known";
+            estimated: "estimated";
+            partial: "partial";
+        }>;
+        knownMicros: z.ZodNumber;
+        estimatedMicros: z.ZodNumber;
+        partialMicros: z.ZodNumber;
+        knownCount: z.ZodNumber;
+        estimatedCount: z.ZodNumber;
+        partialCount: z.ZodNumber;
+        unknownCount: z.ZodNumber;
+    }, z.core.$strict>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>], "type">;
+/** A validated event in the append-only run log. */
+type Event = z.infer<typeof Event>;
+/** Event input before the store assigns its sequence number. */
+type EventInput = z.input<typeof EventSchema>;
+/** Event input before sequence assignment, retaining defaults as optional inputs. */
+type NewEvent = EventInput extends infer T ? T extends EventInput ? Omit<T, "seq"> : never : never;
+
+/** A compacted run checkpoint; context and plan are content-classified. */
+declare const SnapshotSchema: z.ZodObject<{
+    snapshotId: z.ZodString;
+    runId: z.ZodString;
+    v: z.ZodDefault<z.ZodNumber>;
+    atSeq: z.ZodNumber;
+    createdAt: z.ZodNumber;
+    traceparent: z.ZodString;
+    context: z.ZodJSONSchema;
+    plan: z.ZodJSONSchema;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** A validated checkpoint snapshot. */
+type Snapshot = z.infer<typeof SnapshotSchema>;
+
+/** Closed error for unavailable or exhausted rate-limit stores. */
+declare class RateLimitStoreUnavailableError extends HarnessError {
+    readonly code = "rate_limit_store_unavailable";
+    constructor();
+}
+/** Refill and burst limits for one token bucket. */
+interface RateLimit {
+    readonly capacity: number;
+    readonly refillPerSecond: number;
+}
+/** Result of atomically attempting to consume tokens from a bucket. */
+interface RateLimitResult {
+    readonly allowed: boolean;
+    readonly retryAfterMs: number;
+    readonly remaining: number;
+}
+/** Shared atomic token-bucket port. */
+interface RateLimitStore {
+    /** Attempts to consume cost tokens, returning a wait hint without consuming on denial. */
+    take(key: Code, limit: RateLimit, cost?: number): Promise<RateLimitResult>;
+    /** Releases backend resources when this store owns any. */
+    close?(): Promise<void>;
+}
+
+/** Closed failures returned by spend-reservation transactions. */
+declare const SpendReservationErrorCodeSchema: z.ZodEnum<{
+    spend_reservation_invalid: "spend_reservation_invalid";
+    spend_reservation_conflict: "spend_reservation_conflict";
+    spend_reservation_not_found: "spend_reservation_not_found";
+    spend_reservation_transition_invalid: "spend_reservation_transition_invalid";
+    spend_reservation_quota_exceeded: "spend_reservation_quota_exceeded";
+    spend_reservation_pricing_missing: "spend_reservation_pricing_missing";
+    spend_reservation_estimate_missing: "spend_reservation_estimate_missing";
+    spend_reservation_usage_incomplete: "spend_reservation_usage_incomplete";
+    spend_reservation_uncertain: "spend_reservation_uncertain";
+    spend_reservation_worker_lease_expired: "spend_reservation_worker_lease_expired";
+    spend_reservation_storage_unavailable: "spend_reservation_storage_unavailable";
+}>;
+/** Input used to reserve one model-call estimate across every matching quota. */
+declare const SpendReservationInputSchema: z.ZodObject<{
+    attemptId: z.ZodString;
+    runId: z.ZodString;
+    quotaPeriods: z.ZodArray<z.ZodObject<{
+        quotaId: z.ZodString;
+        period: z.ZodEnum<{
+            day: "day";
+            month: "month";
+        }>;
+        periodStart: z.ZodNumber;
+        limitMicros: z.ZodNumber;
+    }, z.core.$strict>>;
+    estimatedMicros: z.ZodOptional<z.ZodNumber>;
+    pricingRevision: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred reservation request. */
+type SpendReservationInput = z.infer<typeof SpendReservationInputSchema>;
+/** Complete cost and response identity used to settle one attempt. */
+declare const SpendReservationSettlementSchema: z.ZodObject<{
+    attemptId: z.ZodString;
+    runId: z.ZodString;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    responseHash: z.ZodString;
+}, z.core.$strict>;
+/** Inferred complete settlement for a model-call attempt. */
+type SpendReservationSettlement = z.infer<typeof SpendReservationSettlementSchema>;
+/** Persisted state of a single model-call spend reservation. */
+declare const SpendReservationSchema: z.ZodObject<{
+    attemptId: z.ZodString;
+    runId: z.ZodString;
+    quotaPeriods: z.ZodArray<z.ZodObject<{
+        quotaId: z.ZodString;
+        period: z.ZodEnum<{
+            day: "day";
+            month: "month";
+        }>;
+        periodStart: z.ZodNumber;
+        limitMicros: z.ZodNumber;
+    }, z.core.$strict>>;
+    estimatedMicros: z.ZodNumber;
+    pricingRevision: z.ZodString;
+    state: z.ZodEnum<{
+        reserved: "reserved";
+        dispatching: "dispatching";
+        released: "released";
+        settled: "settled";
+        uncertain: "uncertain";
+    }>;
+    reservedAt: z.ZodNumber;
+    uncertaintyCode: z.ZodOptional<z.ZodString>;
+    settlement: z.ZodOptional<z.ZodObject<{
+        attemptId: z.ZodString;
+        runId: z.ZodString;
+        cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"known">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"estimated">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"partial">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"unknown">;
+        }, z.core.$strict>], "state">;
+        responseHash: z.ZodString;
+    }, z.core.$strict>>;
+    operatorResolution: z.ZodOptional<z.ZodObject<{
+        decidedBy: z.ZodString;
+        reason: z.ZodString;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** Inferred persisted spend-reservation state. */
+type SpendReservation = z.infer<typeof SpendReservationSchema>;
+
+/** Period boundaries used by cross-run quota accounting. */
+declare const UsageLedgerPeriodSchema: z.ZodEnum<{
+    day: "day";
+    month: "month";
+    hour: "hour";
+}>;
+/** Window type associated with a ledger period. */
+type UsageLedgerPeriod = z.infer<typeof UsageLedgerPeriodSchema>;
+/** Runtime schema for one incremental quota usage-ledger update. */
+declare const UsageLedgerDeltaSchema: z.ZodObject<{
+    quotaId: z.ZodString;
+    period: z.ZodEnum<{
+        day: "day";
+        month: "month";
+        hour: "hour";
+    }>;
+    periodStart: z.ZodNumber;
+    costMicros: z.ZodNumber;
+    unknownCostCount: z.ZodOptional<z.ZodNumber>;
+    runsStarted: z.ZodNumber;
+    maxRunsStarted: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Increment applied to a quota usage-ledger period. */
+type UsageLedgerDelta = z.infer<typeof UsageLedgerDeltaSchema>;
+/** Runtime schema for one persisted quota usage-ledger period. */
+declare const UsageLedgerRowSchema: z.ZodObject<{
+    quotaId: z.ZodString;
+    period: z.ZodEnum<{
+        day: "day";
+        month: "month";
+        hour: "hour";
+    }>;
+    periodStart: z.ZodNumber;
+    costMicros: z.ZodNumber;
+    unknownCostCount: z.ZodDefault<z.ZodNumber>;
+    runsStarted: z.ZodNumber;
+}, z.core.$strict>;
+/** Persisted quota usage for one period. */
+type UsageLedgerRow = z.infer<typeof UsageLedgerRowSchema>;
+/** Options for atomically appending events and applying quota usage. */
+interface UsageAppendOptions {
+    /** Quota usage increments committed with the appended events. */
+    readonly usageUpdates: readonly UsageLedgerDelta[];
+    /** Optional execution lease owner. */
+    readonly leaseOwner?: Id;
+}
+/** SHA-256 digest used to persist an SDK idempotency key without storing the key itself. */
+declare const IdempotencyKeyHashSchema: z.ZodString;
+/** Inferred SHA-256 digest type for idempotency key storage. */
+type IdempotencyKeyHash = z.infer<typeof IdempotencyKeyHashSchema>;
+/** Fields needed to atomically take over a stale idempotency-key claim. */
+interface IdempotencyKeyTakeoverOptions {
+    /** Run id currently associated with the key. */
+    readonly expectedRunId: Id;
+    /** Candidate replacement run id. */
+    readonly runId: Id;
+    /** New claim time in epoch milliseconds. */
+    readonly createdAt: number;
+    /** Claims created at or before this timestamp may be replaced. */
+    readonly staleBefore: number;
+}
+/** Source of epoch-millisecond timestamps used for store metadata. */
+interface Clock {
+    /** Return the current epoch time in milliseconds. */
+    now(): number;
+}
+/** Summary of a run derived from its stored events. */
+interface RunSummary {
+    /** Run identifier. */
+    runId: Id;
+    /** Timestamp of the run_created event, in epoch milliseconds. */
+    createdAt: number;
+    /** Latest status_changed target, or pending when no status change exists. */
+    status: RunStatus;
+    /** Sequence number of the last stored event. */
+    lastSeq: number;
+    /** Timestamp of the last stored event, in epoch milliseconds. */
+    lastTs: number;
+}
+/** Options for listing runs. */
+interface ListRunsOptions {
+    /** Restrict results to runs with this latest status. */
+    status?: RunStatus;
+    /** Restrict results to direct continuations of this run. */
+    continuationOf?: Id;
+    /** Maximum number of summaries to return. */
+    limit: number;
+    /** Opaque cursor returned by a previous call to listRuns. */
+    cursor?: string;
+}
+/** Options for watching a run's event log. */
+interface WatchOptions {
+    /** First sequence number to yield. */
+    fromSeq: number;
+    /** Stops the subscription when aborted. */
+    signal: AbortSignal;
+    /** Maximum stored events per read batch before the iterator re-reads from storage. */
+    maxBuffered?: number;
+}
+/** Options for watching run summaries and status transitions. */
+interface WatchRunsOptions {
+    /** Restrict emitted summaries to these current or newly entered statuses. */
+    statuses?: readonly RunStatus[];
+    /** Stops the subscription when aborted. */
+    signal: AbortSignal;
+}
+/** Append-only event storage contract. */
+interface EventStore {
+    /**
+     * Validate and append events atomically, assigning consecutive sequence numbers.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @returns The next free sequence number after the append.
+     * @throws SeqConflictError when the stored head differs from expectedSeq.
+     * @throws InvalidEventError when an event is invalid or belongs to another run.
+     */
+    append(runId: Id, events: readonly NewEvent[], expectedSeq: number, leaseOwner?: Id): Promise<{
+        nextSeq: number;
+    }>;
+    /**
+     * Validate and append events and their checkpoint snapshot atomically.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @param snapshot Snapshot associated with exactly one checkpoint_written event.
+     * @returns The next free sequence number after the append.
+     */
+    appendWithSnapshot(runId: Id, events: readonly NewEvent[], expectedSeq: number, snapshot: Snapshot, leaseOwner?: Id): Promise<{
+        nextSeq: number;
+    }>;
+    /**
+     * Atomically append events and apply quota usage updates.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @param options Quota usage increments committed with the events.
+     * @returns The next free sequence number after the append.
+     */
+    appendWithUsage(runId: Id, events: readonly NewEvent[], expectedSeq: number, options: UsageAppendOptions): Promise<{
+        nextSeq: number;
+    }>;
+    /** Read persisted usage for the requested quota periods. */
+    readUsageLedger(quotaId: Code, period: UsageLedgerPeriod, periodStarts: readonly number[]): Promise<UsageLedgerRow[]>;
+    /** Atomically claim an execution lease for one run until its expiry. */
+    claimRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** Extend a currently owned execution lease, returning false after ownership is lost. */
+    renewRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** Release a run execution lease only when the supplied owner is current. */
+    releaseRunExecution(runId: Id, owner: Id): Promise<void>;
+    /**
+     * Retrieve the retained snapshot with the greatest atSeq for a run.
+     * @param runId Run identifier to inspect.
+     * @returns The latest snapshot, or undefined when none has been written.
+     */
+    latestSnapshot(runId: Id): Promise<Snapshot | undefined>;
+    /**
+     * Retrieve the most recent retained snapshots, bounded by the requested limit.
+     * @param runId Run identifier to inspect.
+     * @param limit Maximum number of retained snapshots to return.
+     * @returns Snapshots ordered from newest to oldest.
+     */
+    retainedSnapshots(runId: Id, limit: number): Promise<Snapshot[]>;
+    /**
+     * Read events in sequence order. Both range endpoints are inclusive.
+     * @param runId Run identifier to read.
+     * @param range Optional inclusive sequence bounds.
+     * @returns An async iterable of detached event copies.
+     */
+    read(runId: Id, range?: {
+        fromSeq?: number;
+        toSeq?: number;
+    }): AsyncIterable<Event>;
+    /**
+     * Follow a run's event log, yielding stored events before live events in sequence order.
+     * The iterator ends after yielding a terminal status event or when the signal aborts.
+     * @param runId Run identifier to watch.
+     * @param options Starting sequence, abort signal, and optional notification backlog limit.
+     * @returns An ordered stream of decoded events.
+     */
+    watch(runId: Id, options: WatchOptions): AsyncIterable<Event>;
+    /**
+     * Follow run summaries, yielding their current state and subsequent status transitions.
+     * @param options Optional status filter and abort signal.
+     * @returns A stream of run summaries.
+     */
+    watchRuns(options: WatchRunsOptions): AsyncIterable<RunSummary>;
+    /**
+     * Return the next free sequence number for a run.
+     * @param runId Run identifier to inspect.
+     * @returns The next free sequence number, or 0 for an unknown run.
+     */
+    head(runId: Id): Promise<number>;
+    /**
+     * Atomically remove a terminal run, its events, and its snapshots.
+     * @param runId Run identifier to delete.
+     * @returns The number of deleted events, or zero when the run is missing or not terminal.
+     */
+    deleteRun(runId: Id): Promise<number>;
+    /**
+     * List runs ordered by creation timestamp, newest first, with runId cursors.
+     * @param opts Filters and pagination options.
+     * @returns The selected run summaries and an optional cursor for the next page.
+     */
+    listRuns(opts: ListRunsOptions): Promise<{
+        runs: RunSummary[];
+        nextCursor?: string;
+    }>;
+    /**
+     * Resolve a trace to all runs that contain it, ordered by first event appearance.
+     * Replay uses this to resolve trace input and identify related runs.
+     * @param traceId Trace identifier to search for.
+     * @returns Matching run identifiers, or an empty array when none match.
+     * @throws InvalidEventError when traceId is invalid.
+     */
+    findRunsByTrace(traceId: TraceId): Promise<Id[]>;
+    /**
+     * Fetch the next at-least-once batch of events for a sink.
+     * @param sinkId Sink identifier with an independent persisted cursor.
+     * @param limit Maximum number of events to return.
+     * @returns Ordered events and the cursor after the last returned event, or the acked cursor if empty.
+     */
+    fetchOutbox(sinkId: Code, limit: number): Promise<{
+        events: Event[];
+        cursor: number;
+    }>;
+    /**
+     * Advance a sink's outbox cursor monotonically.
+     * @param sinkId Sink identifier.
+     * @param cursor Cursor returned by a prior fetchOutbox call.
+     */
+    ackOutbox(sinkId: Code, cursor: number): Promise<void>;
+    /**
+     * Atomically claim an escalation notification or reclaim an expired unsent claim.
+     * @param approvalId Approval whose notification is being claimed.
+     * @param runId Run containing the approval, used to clean up with run retention.
+     * @param claimedAt Claim time in epoch milliseconds.
+     * @param leaseMs Duration before an unsent claim can be reclaimed.
+     * @returns True only for the call that acquired the claim.
+     */
+    claimApprovalNotification(approvalId: Id, runId: Id, claimedAt: number, leaseMs: number): Promise<boolean>;
+    /**
+     * Mark a successfully delivered escalation notification as sent.
+     * @param approvalId Approval whose notification was delivered.
+     * @param runId Run containing the approval.
+     * @param claimedAt Claim timestamp that identifies the current lease owner.
+     * @param sentAt Successful delivery time in epoch milliseconds.
+     * @returns Whether this claim was still current.
+     */
+    markApprovalNotificationSent(approvalId: Id, runId: Id, claimedAt: number, sentAt: number): Promise<boolean>;
+    /**
+     * Release an escalation claim after notification delivery fails.
+     * @param approvalId Approval whose claim should be released.
+     * @param runId Run containing the approval.
+     * @param claimedAt Claim timestamp that identifies the current lease owner.
+     */
+    releaseApprovalNotification(approvalId: Id, runId: Id, claimedAt: number): Promise<void>;
+    /**
+     * Atomically consume a single-use request state, pruning expired entries first.
+     * @param stateId Request-state identifier.
+     * @param expiresAt Expiry timestamp in epoch milliseconds.
+     * @param now Current timestamp in epoch milliseconds.
+     * @returns True only when this call consumed an unused state.
+     */
+    consumeConfirmationState(stateId: string, expiresAt: number, now: number): Promise<boolean>;
+    /**
+     * Persist an idempotency hash or return the run id already associated with it.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param runId Candidate run identifier for a new idempotency hash.
+     * @param createdAt Claim time in epoch milliseconds.
+     * @returns The candidate run id when inserted, otherwise the existing run id.
+     */
+    claimIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id, createdAt: number): Promise<Id>;
+    /**
+     * Atomically replace an old claim when its run has no events.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param options Expected owner, replacement id, and staleness cutoff.
+     * @returns True only when this call replaced the expected claim.
+     */
+    takeoverIdempotencyKey(keyHash: IdempotencyKeyHash, options: IdempotencyKeyTakeoverOptions): Promise<boolean>;
+    /**
+     * Release a newly claimed key when its run failed before becoming durable.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param runId Candidate run identifier that owns the claim.
+     */
+    releaseIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id): Promise<void>;
+    /** Release resources held by the store. */
+    close(): Promise<void>;
+}
+
+/** Context binding a content encoding to its event. */
+interface ContentCodecContext {
+    /** Event's run identifier. */
+    runId: Id;
+    /** Event's sequence number. */
+    seq: number;
+    /** Set when encoding or decoding snapshot content instead of event content. */
+    purpose?: "snapshot";
+}
+/** Encoded event content and optional encryption key identifier. */
+interface EncodedContent {
+    /** Serialized or encrypted content blob. */
+    blob: string;
+    /** Key identifier used for encryption, when applicable. */
+    keyId?: string;
+}
+/** Encodes and decodes event content independently of event metadata. */
+interface ContentCodec {
+    /** Whether this codec encrypts persisted content. */
+    readonly encrypted: boolean;
+    /**
+     * Encode content for an event.
+     *
+     * @param ctx Event identity used by contextual codecs.
+     * @param content Content-classified event fields.
+     * @param targetKeyId Optional key identifier for explicit re-encryption.
+     * @returns The encoded blob and optional key identifier.
+     */
+    encode(ctx: ContentCodecContext, content: Record<string, unknown>, targetKeyId?: string): Promise<EncodedContent>;
+    /**
+     * Decode content for an event.
+     *
+     * @param ctx Event identity used by contextual codecs.
+     * @param blob Encoded content blob.
+     * @param keyId Optional key identifier from storage.
+     * @returns Content-classified event fields.
+     */
+    decode(ctx: ContentCodecContext, blob: string, keyId?: string): Promise<Record<string, unknown>>;
+}
+
+/** Input for one bounded event-store key-rotation batch. */
+declare const ReencryptBatchInputSchema: z.ZodObject<{
+    targetKeyId: z.ZodString;
+    limit: z.ZodDefault<z.ZodNumber>;
+    afterCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred event-store rotation input. */
+type ReencryptBatchInput = z.input<typeof ReencryptBatchInputSchema>;
+/** Result of one event-store key-rotation batch. */
+declare const StoreReencryptBatchResultSchema: z.ZodObject<{
+    processed: z.ZodNumber;
+    nextCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred event-store rotation result. */
+type StoreReencryptBatchResult = z.infer<typeof StoreReencryptBatchResultSchema>;
+/** Number of event or snapshot rows that use a key. */
+declare const StoreKeyRowCountSchema: z.ZodObject<{
+    keyId: z.ZodString;
+    count: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred event-store key-usage count. */
+type StoreKeyRowCount = z.infer<typeof StoreKeyRowCountSchema>;
+/** Store maintenance contract used by key rotation and retirement. */
+interface StoreKeyRotation {
+    /**
+     * Re-encrypt a stable batch of events and snapshots.
+     * @param input Target key, batch size, and optional continuation cursor.
+     */
+    reencryptBatch(input: ReencryptBatchInput): Promise<StoreReencryptBatchResult>;
+    /** Count encrypted event and snapshot rows grouped by key identifier. */
+    countRowsByKey(): Promise<readonly StoreKeyRowCount[]>;
+}
+
+/** Validated enqueue request. Idempotency values are hashed before persistence. */
+declare const EnqueueRunJobSchema: z.ZodObject<{
+    kind: z.ZodEnum<{
+        start: "start";
+        resume: "resume";
+        continue: "continue";
+    }>;
+    runId: z.ZodString;
+    priority: z.ZodDefault<z.ZodNumber>;
+    availableAt: z.ZodOptional<z.ZodNumber>;
+    maxAttempts: z.ZodOptional<z.ZodNumber>;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred validated enqueue request type. */
+type EnqueueRunJob = z.input<typeof EnqueueRunJobSchema>;
+/** Runtime schema for a persisted active queue job. */
+declare const RunQueueJobSchema: z.ZodObject<{
+    jobId: z.ZodString;
+    kind: z.ZodEnum<{
+        start: "start";
+        resume: "resume";
+        continue: "continue";
+    }>;
+    runId: z.ZodString;
+    priority: z.ZodNumber;
+    availableAt: z.ZodNumber;
+    attempts: z.ZodNumber;
+    maxAttempts: z.ZodNumber;
+    leaseOwner: z.ZodOptional<z.ZodString>;
+    leaseExpiresAt: z.ZodOptional<z.ZodNumber>;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+    lastErrorCode: z.ZodOptional<z.ZodString>;
+    createdAt: z.ZodNumber;
+    updatedAt: z.ZodNumber;
+}, z.core.$strict>;
+/** Metadata-only queue job. */
+type RunQueueJob = z.infer<typeof RunQueueJobSchema>;
+/** Persisted quota identity used while deciding whether a run may be claimed. */
+declare const RunQueueRunIdentitySchema: z.ZodObject<{
+    runId: z.ZodString;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    role: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred identity metadata for one queued run. */
+type RunQueueRunIdentity = z.infer<typeof RunQueueRunIdentitySchema>;
+/** Synchronous quota admission check executed inside the atomic claim transaction. */
+type RunQueueClaimGuard = (identity: RunQueueRunIdentity, activeRuns: readonly RunQueueRunIdentity[], alreadyRunning: boolean) => boolean;
+/** Optional admission check used to defer jobs that exceed configured run quotas. */
+interface RunQueueClaimOptions {
+    readonly canClaim: RunQueueClaimGuard;
+    readonly onDeferred?: (identity: RunQueueRunIdentity) => void;
+}
+/** Result of failing a leased job. */
+declare const RunQueueFailResultSchema: z.ZodEnum<{
+    retry: "retry";
+    dead: "dead";
+    lease_lost: "lease_lost";
+}>;
+/** Inferred queue failure outcome. */
+type RunQueueFailResult = z.infer<typeof RunQueueFailResultSchema>;
+/** Metadata retained for a dead-lettered job. */
+declare const RunQueueDeadLetterSchema: z.ZodObject<{
+    jobId: z.ZodString;
+    kind: z.ZodEnum<{
+        start: "start";
+        resume: "resume";
+        continue: "continue";
+    }>;
+    runId: z.ZodString;
+    attempts: z.ZodNumber;
+    maxAttempts: z.ZodNumber;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+    lastErrorCode: z.ZodString;
+    createdAt: z.ZodNumber;
+    deadAt: z.ZodNumber;
+}, z.core.$strict>;
+/** Metadata-only dead-letter entry. */
+type RunQueueDeadLetter = z.infer<typeof RunQueueDeadLetterSchema>;
+/** ID generator required by the durable queue. */
+interface RunQueueIdGenerator {
+    /** Return a new ULID. */
+    next(): string;
+}
+/** Runtime queue defaults. */
+declare const RunQueueOptionsSchema: z.ZodObject<{
+    maxAttempts: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strict>;
+/** Inferred run queue options. */
+type RunQueueOptions = z.input<typeof RunQueueOptionsSchema>;
+/** Durable database-backed queue contract. */
+interface RunQueue {
+    /** Insert a job or return the matching active job, preserving wake-ups during a lease. */
+    enqueue(job: EnqueueRunJob): Promise<RunQueueJob>;
+    /** Atomically lease up to `limit` available jobs to one worker. */
+    claim(workerId: string, limit: number, leaseMs: number, options?: RunQueueClaimOptions): Promise<RunQueueJob[]>;
+    /** Extend the current, unexpired lease when it is still owned by this worker. */
+    heartbeat(jobId: string, workerId: string, leaseMs: number): Promise<boolean>;
+    /** Finish a leased job, retaining it when a wake-up arrived during execution. */
+    complete(jobId: string, workerId: string): Promise<boolean>;
+    /** Retry with exponential backoff or move the exhausted job to dead letters. */
+    fail(jobId: string, workerId: string, errorCode: string, retryAfterMs: number): Promise<RunQueueFailResult>;
+    /** Return a currently leased job to the ready queue immediately. */
+    release(jobId: string, workerId: string): Promise<boolean>;
+    /** Read a dead-letter entry by job ID. */
+    getDeadLetter(jobId: string): Promise<RunQueueDeadLetter | undefined>;
+    /** Close this queue's database connection. */
+    close(): Promise<void>;
+}
+
+/** Closed failure codes produced by the spend-reservation transaction port. */
+type SpendReservationErrorCode = z.infer<typeof SpendReservationErrorCodeSchema>;
+type SpendReservationResolutionEvent = Extract<NewEvent, {
+    type: "spend_reservation_resolved";
+}>;
+/** Transactional operations required by strict spend reservation backends. */
+interface SpendReservationStore extends EventStore {
+    /**
+     * Atomically reserve every quota period and persist the matching model request.
+     * @param input Attempt identity, estimate, pricing revision, and all matched quotas.
+     * @param modelRequest Model-request event committed before provider dispatch.
+     * @param expectedSeq Expected next event sequence for the run.
+     * @returns The persisted reservation and next event sequence.
+     */
+    reserveSpend(input: SpendReservationInput, modelRequest: NewEvent, expectedSeq: number): Promise<{
+        reservation: SpendReservation;
+        nextSeq: number;
+    }>;
+    /** Persist the point after which the provider may have been charged. */
+    markSpendDispatching(attemptId: SpendReservation["attemptId"]): Promise<SpendReservation>;
+    /** Release a reservation only when dispatch is proven not to have begun. */
+    releaseSpend(attemptId: SpendReservation["attemptId"]): Promise<SpendReservation>;
+    /**
+     * Atomically append the response and usage ledger update while settling an attempt.
+     * @param settlement Complete authoritative usage and response identity.
+     * @param modelResponse Model-response event committed with the ledger update.
+     * @param expectedSeq Expected next event sequence for the run.
+     * @param options Usage changes committed with the response.
+     * @returns The persisted reservation and next event sequence.
+     */
+    settleSpend(settlement: SpendReservationSettlement, modelResponse: NewEvent, expectedSeq: number, options: UsageAppendOptions): Promise<{
+        reservation: SpendReservation;
+        nextSeq: number;
+    }>;
+    /** Keep a dispatched attempt's quota exposure unresolved until authoritative settlement. */
+    markSpendUncertain(attemptId: SpendReservation["attemptId"], reason: SpendReservationErrorCode): Promise<SpendReservation>;
+    /**
+     * Recover reservations after this run's expired execution lease has been reclaimed.
+     * Reserved attempts are released because dispatch was never persisted; dispatching attempts
+     * remain exposed as uncertain.
+     */
+    recoverSpendReservations(runId: SpendReservation["runId"]): Promise<SpendReservation[]>;
+    /**
+     * Atomically record an operator's waiver in the run log and reservation.
+     * A waiver clears quota blocking but is not evidence that the provider did not bill.
+     */
+    resolveUncertainSpend(event: SpendReservationResolutionEvent, expectedSeq: number): Promise<{
+        reservation: SpendReservation;
+        nextSeq: number;
+    }>;
+}
+
+declare const optionsSchema$1: z.ZodObject<{
+    snapshotKeep: z.ZodDefault<z.ZodNumber>;
+    poolSize: z.ZodDefault<z.ZodNumber>;
+    schema: z.ZodDefault<z.ZodString>;
+    skipMigrations: z.ZodDefault<z.ZodBoolean>;
+}, z.core.$strict>;
+/** Options for a Postgres event-store connection. */
+type PostgresEventStoreOptions = z.input<typeof optionsSchema$1>;
+/** Durable Postgres implementation of the append-only event store. */
+declare class PostgresEventStore implements EventStore, SpendReservationStore, StoreKeyRotation {
+    private readonly pool;
+    private readonly codec;
+    private readonly snapshotKeep;
+    private readonly clock;
+    private readonly skipMigrations;
+    private readonly approvalNotifications;
+    private readonly confirmationStates;
+    private readonly writer;
+    private readonly idempotencyContext;
+    private readonly subscriptions;
+    private readonly spendReservations;
+    private readonly runAccess;
+    private initialized;
+    /**
+     * Open a Postgres connection pool and initialize its event-store schema.
+     *
+     * @param connectionString Postgres connection URL.
+     * @param options Pool size, schema selection, and validation-only read-only mode.
+     * @param codec Codec used to store content separately from event metadata.
+     * @param clock Clock supplying timestamps for sink-cursor updates.
+     */
+    constructor(connectionString: string, options?: PostgresEventStoreOptions, codec?: ContentCodec, clock?: Clock);
+    private ensureInitialized;
+    private assertWritable;
+    private initialize;
+    /** {@inheritDoc @rovinos/store!rotate.StoreKeyRotation.reencryptBatch} */
+    reencryptBatch(input: ReencryptBatchInput): ReturnType<StoreKeyRotation["reencryptBatch"]>;
+    /** Count encrypted event and snapshot rows grouped by key identifier. */
+    countRowsByKey(): ReturnType<StoreKeyRotation["countRowsByKey"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.append} */
+    append(runId: Id, events: readonly NewEvent[], expectedSeq: number, leaseOwner?: Id): Promise<{
+        nextSeq: number;
+    }>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.appendWithSnapshot} */
+    appendWithSnapshot(...args: Parameters<EventStore["appendWithSnapshot"]>): Promise<{
+        nextSeq: number;
+    }>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.appendWithUsage} */
+    appendWithUsage(...args: Parameters<EventStore["appendWithUsage"]>): Promise<{
+        nextSeq: number;
+    }>;
+    /** Reserve quota headroom while atomically appending the model request. */
+    reserveSpend(...args: Parameters<SpendReservationStore["reserveSpend"]>): ReturnType<SpendReservationStore["reserveSpend"]>;
+    /** Mark a reserved request as dispatching before calling the provider. */
+    markSpendDispatching(...args: Parameters<SpendReservationStore["markSpendDispatching"]>): ReturnType<SpendReservationStore["markSpendDispatching"]>;
+    /** Release a reservation that has not been dispatched. */
+    releaseSpend(...args: Parameters<SpendReservationStore["releaseSpend"]>): ReturnType<SpendReservationStore["releaseSpend"]>;
+    /** Settle a dispatched reservation while atomically appending the model response. */
+    settleSpend(...args: Parameters<SpendReservationStore["settleSpend"]>): ReturnType<SpendReservationStore["settleSpend"]>;
+    /** Mark an unconfirmed provider outcome as uncertain. */
+    markSpendUncertain(...args: Parameters<SpendReservationStore["markSpendUncertain"]>): ReturnType<SpendReservationStore["markSpendUncertain"]>;
+    /** Recover durable reservations after reclaiming an expired run lease. */
+    recoverSpendReservations(...args: Parameters<SpendReservationStore["recoverSpendReservations"]>): ReturnType<SpendReservationStore["recoverSpendReservations"]>;
+    /** Record an authorized operator resolution in the run log and reservation. */
+    resolveUncertainSpend(...args: Parameters<SpendReservationStore["resolveUncertainSpend"]>): ReturnType<SpendReservationStore["resolveUncertainSpend"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.readUsageLedger} */
+    readUsageLedger(quotaId: Parameters<EventStore["readUsageLedger"]>[0], period: Parameters<EventStore["readUsageLedger"]>[1], periodStarts: readonly number[]): ReturnType<EventStore["readUsageLedger"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.claimRunExecution} */
+    claimRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.renewRunExecution} */
+    renewRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.releaseRunExecution} */
+    releaseRunExecution(runId: Id, owner: Id): Promise<void>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.read} */
+    read(runId: Id, range?: {
+        fromSeq?: number;
+        toSeq?: number;
+    }): AsyncIterable<Event>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.watch} */
+    watch(runId: Id, options: Parameters<EventStore["watch"]>[1]): AsyncIterable<Event>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.watchRuns} */
+    watchRuns(options: Parameters<EventStore["watchRuns"]>[0]): AsyncIterable<RunSummary>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.head} */
+    head(runId: Id): Promise<number>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.deleteRun} */
+    deleteRun(runId: Id): Promise<number>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.claimIdempotencyKey} */
+    claimIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id, createdAt: number): Promise<Id>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.takeoverIdempotencyKey} */
+    takeoverIdempotencyKey(keyHash: IdempotencyKeyHash, options: IdempotencyKeyTakeoverOptions): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.releaseIdempotencyKey} */
+    releaseIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id): Promise<void>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.latestSnapshot} */
+    latestSnapshot(runId: Id): ReturnType<EventStore["latestSnapshot"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.retainedSnapshots} */
+    retainedSnapshots(runId: Id, limit: number): ReturnType<EventStore["retainedSnapshots"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.listRuns} */
+    listRuns(opts: ListRunsOptions): Promise<{
+        runs: RunSummary[];
+        nextCursor?: string;
+    }>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.findRunsByTrace} */
+    findRunsByTrace(traceId: TraceId): Promise<Id[]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.fetchOutbox} */
+    fetchOutbox(...args: Parameters<EventStore["fetchOutbox"]>): ReturnType<EventStore["fetchOutbox"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.ackOutbox} */
+    ackOutbox(...args: Parameters<EventStore["ackOutbox"]>): ReturnType<EventStore["ackOutbox"]>;
+    claimApprovalNotification(...args: Parameters<EventStore["claimApprovalNotification"]>): ReturnType<EventStore["claimApprovalNotification"]>;
+    markApprovalNotificationSent(...args: Parameters<EventStore["markApprovalNotificationSent"]>): ReturnType<EventStore["markApprovalNotificationSent"]>;
+    releaseApprovalNotification(...args: Parameters<EventStore["releaseApprovalNotification"]>): ReturnType<EventStore["releaseApprovalNotification"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.consumeConfirmationState} */
+    consumeConfirmationState(...args: Parameters<EventStore["consumeConfirmationState"]>): ReturnType<EventStore["consumeConfirmationState"]>;
+    /** {@inheritDoc @rovinos/store!types.EventStore.close} */
+    close(): Promise<void>;
+}
+
+/** Durable Postgres run queue using row locks with `SKIP LOCKED` for exclusive claims. */
+declare class PostgresRunQueue implements RunQueue {
+    private readonly pool;
+    private readonly clock;
+    private readonly ids;
+    private readonly maxAttempts;
+    private readonly readOnly;
+    private initialized;
+    /**
+     * Open a Postgres pool for the durable run queue.
+     * @param connectionString Postgres connection URL.
+     * @param options Pool size, schema name, and default attempt count.
+     * @param clock Clock used for queue timestamps.
+     * @param ids ULID generator for job identifiers.
+     */
+    constructor(connectionString: string, options?: RunQueueOptions & {
+        readonly poolSize?: number;
+        readonly schema?: string;
+        readonly readOnly?: boolean;
+    }, clock?: Clock, ids?: RunQueueIdGenerator);
+    private now;
+    private ensureInitialized;
+    private transaction;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.enqueue} */
+    enqueue(input: Parameters<RunQueue["enqueue"]>[0]): Promise<RunQueueJob>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.claim} */
+    claim(workerId: string, limit: number, leaseMs: number, options?: Parameters<RunQueue["claim"]>[3]): Promise<RunQueueJob[]>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.heartbeat} */
+    heartbeat(jobId: string, workerId: string, leaseMs: number): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.complete} */
+    complete(jobId: string, workerId: string): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.fail} */
+    fail(jobId: string, workerId: string, errorCode: string, retryAfterMs: number): Promise<RunQueueFailResult>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.release} */
+    release(jobId: string, workerId: string): Promise<boolean>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.getDeadLetter} */
+    getDeadLetter(jobId: string): Promise<RunQueueDeadLetter | undefined>;
+    /** {@inheritDoc @rovinos/store!queue/types.RunQueue.close} */
+    close(): Promise<void>;
+}
+
+declare const optionsSchema: z.ZodObject<{
+    poolSize: z.ZodDefault<z.ZodNumber>;
+    schema: z.ZodDefault<z.ZodString>;
+}, z.core.$strict>;
+/** Closed error raised when the shared Postgres rate-limit store is unavailable. */
+declare class PostgresRateLimitStoreError extends RateLimitStoreUnavailableError {
+}
+/** Shared atomic token-bucket store backed by Postgres database time. */
+declare class PostgresRateLimitStore implements RateLimitStore {
+    private readonly pool;
+    private initialized;
+    /**
+     * Opens a Postgres pool for shared rate limits.
+     * @param connectionString - Postgres connection URL.
+     * @param options - Pool size and schema name.
+     */
+    constructor(connectionString: string, options?: z.input<typeof optionsSchema>);
+    /** @inheritdoc */
+    take(key: Code, limit: RateLimit, cost?: number): Promise<RateLimitResult>;
+    /** Closes the connection pool. */
+    close(): Promise<void>;
+    private ensureInitialized;
+}
+
+/**
+ * Open a Postgres event store from the JSON arguments supplied to a worker thread.
+ * @internal
+ */
+declare function openPostgresEventStore(args: {
+    readonly connectionString: string;
+    readonly poolSize?: number;
+    readonly snapshotKeep?: number;
+    readonly schema?: string;
+}): PostgresEventStore;
+
+declare const migrationOptionsSchema: z.ZodObject<{
+    dryRun: z.ZodDefault<z.ZodBoolean>;
+    appliedAt: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Options used by file-backed store migration helpers. */
+type StoreFileMigrationOptions = z.input<typeof migrationOptionsSchema>;
+/**
+ * Apply or list migrations for a Postgres connection.
+ *
+ * @param connectionString Secret-resolved Postgres connection URL.
+ * @param options Dry-run and migration timestamp options.
+ * @returns Applied migration versions, or pending versions in dry-run mode.
+ */
+declare function migratePostgresConnection(connectionString: string, options?: StoreFileMigrationOptions): Promise<string[]>;
+
+export { PostgresEventStore, PostgresRateLimitStore, PostgresRateLimitStoreError, PostgresRunQueue, migratePostgresConnection, openPostgresEventStore };
+export type { PostgresEventStoreOptions, StoreFileMigrationOptions };

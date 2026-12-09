@@ -9,7 +9,8 @@ configured telemetry pipeline exports metadata. See [guarantees and limits](docs
 for the assumptions and known gaps.
 
 > **Status:** APIs may change before 1.0. See the [release changelogs](https://github.com/Rovinos-AI/rovinos-ai-harness/releases)
-> and [release instructions](docs/releasing.md).
+> and [release instructions](docs/releasing.md). The [versioning policy](docs/versioning.md) and
+> [API stability inventory](docs/api-stability.md) define the stable contract starting with 1.0.
 
 ## Try it in five minutes
 

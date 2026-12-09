@@ -1,0 +1,6 @@
+import { ExtensionRegistration } from '@rovinos/sdk';
+
+/** Validate a test registration with the SDK schema; grants must be supplied explicitly. */
+declare function createTestRegistration(registration: ExtensionRegistration): ExtensionRegistration;
+
+export { createTestRegistration };

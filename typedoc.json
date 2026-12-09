@@ -3,6 +3,9 @@
   "entryPoints": [
     "packages/cli",
     "packages/sdk",
+    "packages/extensions",
+    "packages/extension-retrieval",
+    "packages/rate-limit-redis",
     "packages/store",
     "packages/store-postgres",
     "packages/store-sqlite"

@@ -1,0 +1,48 @@
+import { ExtensionDefinition } from '@rovinos/sdk';
+import { z } from 'zod';
+
+/** Validate a finite corpus with unique records that all belong to its declared scope. */
+declare const RetrievalCorpusSchema: z.ZodObject<{
+    corpusId: z.ZodString;
+    scopeId: z.ZodString;
+    records: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        scopeId: z.ZodString;
+        sourceId: z.ZodString;
+        text: z.ZodString;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** Corpus accepted by {@link createRetrievalExtension}. */
+type RetrievalCorpus = z.infer<typeof RetrievalCorpusSchema>;
+/** Bind a registration to one corpus scope and maximum result count. */
+declare const RetrievalConfigSchema: z.ZodObject<{
+    scopeId: z.ZodString;
+    maxResults: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strict>;
+/** Inferred registration configuration. */
+type RetrievalConfig = z.infer<typeof RetrievalConfigSchema>;
+/** Query contract; it deliberately accepts no record identifier or authority field. */
+declare const RetrievalInputSchema: z.ZodObject<{
+    query: z.ZodString;
+    limit: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Result contract with corpus, scope, record, and source provenance. */
+declare const RetrievalOutputSchema: z.ZodObject<{
+    scopeId: z.ZodString;
+    results: z.ZodArray<z.ZodObject<{
+        corpusId: z.ZodString;
+        scopeId: z.ZodString;
+        recordId: z.ZodString;
+        sourceId: z.ZodString;
+        text: z.ZodString;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** Inferred model query. */
+type RetrievalInput = z.infer<typeof RetrievalInputSchema>;
+/** Inferred bounded retrieval result. */
+type RetrievalOutput = z.infer<typeof RetrievalOutputSchema>;
+/** Create a bounded lexical retrieval definition over one explicitly supplied in-memory corpus. */
+declare function createRetrievalExtension(corpusInput: unknown): ExtensionDefinition<typeof RetrievalConfigSchema>;
+
+export { RetrievalConfigSchema, RetrievalCorpusSchema, RetrievalInputSchema, RetrievalOutputSchema, createRetrievalExtension };
+export type { RetrievalConfig, RetrievalCorpus, RetrievalInput, RetrievalOutput };

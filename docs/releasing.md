@@ -43,6 +43,9 @@ in the following section.
 
 ## Versioning and GitHub releases
 
+See the [versioning policy](versioning.md) for semver scope, deprecations, Node.js support, and
+Changeset bump selection, and the [API stability inventory](api-stability.md) for export classifications.
+
 Create a Changeset for user-visible changes to a published package with `yarn changeset add`. The
 SDK, extensions, retrieval extension, CLI, SQLite adapter, Postgres adapter, and Redis adapter form one fixed Changesets
 group, so every published package uses the same version. All other workspace packages remain private
