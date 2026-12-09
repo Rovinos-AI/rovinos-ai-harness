@@ -16,6 +16,8 @@ export type { StoreFileMigrationOptions } from "./migrate-file.js";
  *
  * @param options - Database path, process identity, and injected time source.
  * @returns A heartbeat handle, or undefined when another live instance owns the file.
+ * @internal
  */
 export { openSqliteInstanceHeartbeat } from "./instance-heartbeat.js";
+/** @internal */
 export type { SqliteInstanceHeartbeat } from "./instance-heartbeat.js";

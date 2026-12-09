@@ -1,0 +1,4413 @@
+import { Command } from 'commander';
+import { z } from 'zod';
+import { Context } from '@opentelemetry/api';
+import { Transport } from '@modelcontextprotocol/client';
+
+/** Versioned run cost total retaining amounts and counts for every completeness state. */
+declare const CostTotalSchema: z.ZodObject<{
+    version: z.ZodLiteral<1>;
+    state: z.ZodEnum<{
+        estimated: "estimated";
+        known: "known";
+        partial: "partial";
+        unknown: "unknown";
+    }>;
+    knownMicros: z.ZodNumber;
+    estimatedMicros: z.ZodNumber;
+    partialMicros: z.ZodNumber;
+    knownCount: z.ZodNumber;
+    estimatedCount: z.ZodNumber;
+    partialCount: z.ZodNumber;
+    unknownCount: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred cost total. */
+type CostTotal = z.infer<typeof CostTotalSchema>;
+
+/** Strict JSON value schema for provider-neutral data. */
+declare const JsonValue: z.ZodJSONSchema;
+/** Inferred recursive JSON value type. */
+type JsonValue = z.infer<typeof JsonValue>;
+
+/** A validated actor identity recorded on run and approval events. */
+declare const Principal: z.ZodString;
+/** Inferred principal identity. */
+type Principal = z.infer<typeof Principal>;
+
+/** Normalized request for information from a human. */
+declare const InputRequestSchema: z.ZodObject<{
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
+    }>;
+    serverId: z.ZodOptional<z.ZodString>;
+    callId: z.ZodOptional<z.ZodString>;
+    inputKey: z.ZodOptional<z.ZodString>;
+    round: z.ZodNumber;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    message: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
+                date: "date";
+                email: "email";
+                uri: "uri";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                integer: "integer";
+                number: "number";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodURL>;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Inferred normalized input request. */
+type InputRequest = z.infer<typeof InputRequestSchema>;
+/** Normalized human response; URL-mode acceptance may have no answer. */
+declare const InputResponseSchema: z.ZodObject<{
+    action: z.ZodEnum<{
+        accept: "accept";
+        cancel: "cancel";
+        decline: "decline";
+    }>;
+    answer: z.ZodOptional<z.ZodJSONSchema>;
+}, z.core.$strict>;
+/** Inferred normalized response to an input request. */
+type InputResponse = z.infer<typeof InputResponseSchema>;
+
+/** Validates a 26-character ULID. */
+declare const Id: z.ZodString;
+/** Inferred ULID type. */
+type Id = z.infer<typeof Id>;
+/** Validates a bounded lowercase code. */
+declare const Code: z.ZodString;
+/** Inferred code type. */
+type Code = z.infer<typeof Code>;
+/** Validates a lowercase SHA-256 hex digest. */
+declare const Sha256Hex: z.ZodString;
+/** Inferred SHA-256 digest type. */
+type Sha256Hex = z.infer<typeof Sha256Hex>;
+/** Validates a lowercase 32-character trace identifier. */
+declare const TraceId: z.ZodString;
+/** Inferred trace identifier type. */
+type TraceId = z.infer<typeof TraceId>;
+
+/** A provider-neutral unit of text, tool exchange, or provider-specific data. */
+declare const PartSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"text">;
+    text: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_call">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    args: z.ZodJSONSchema;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_result">;
+    callId: z.ZodString;
+    result: z.ZodJSONSchema;
+    isError: z.ZodBoolean;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"opaque">;
+    provider: z.ZodString;
+    blob: z.ZodJSONSchema;
+}, z.core.$strict>], "type">;
+/** Inferred provider-neutral message part. */
+type Part = z.infer<typeof PartSchema>;
+/** A provider-neutral conversation message. */
+declare const MessageSchema: z.ZodObject<{
+    role: z.ZodEnum<{
+        assistant: "assistant";
+        system: "system";
+        tool: "tool";
+        user: "user";
+    }>;
+    parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+}, z.core.$strict>;
+/** Inferred provider-neutral message. */
+type Message = z.infer<typeof MessageSchema>;
+/** Identifies a provider and model without provider SDK types. */
+declare const ModelRefSchema: z.ZodObject<{
+    provider: z.ZodString;
+    model: z.ZodString;
+}, z.core.$strict>;
+/** Inferred provider and model reference. */
+type ModelRef = z.infer<typeof ModelRefSchema>;
+/** Declares a tool and its JSON input schema. */
+declare const ToolSpecSchema: z.ZodObject<{
+    toolId: z.ZodString;
+    description: z.ZodString;
+    inputSchema: z.ZodJSONSchema;
+}, z.core.$strict>;
+/** Inferred provider-neutral tool specification. */
+type ToolSpec = z.infer<typeof ToolSpecSchema>;
+/** Provider-neutral model request schema. */
+declare const ModelRequestSchema: z.ZodObject<{
+    requestId: z.ZodString;
+    model: z.ZodObject<{
+        provider: z.ZodString;
+        model: z.ZodString;
+    }, z.core.$strict>;
+    role: z.ZodOptional<z.ZodString>;
+    messages: z.ZodArray<z.ZodObject<{
+        role: z.ZodEnum<{
+            assistant: "assistant";
+            system: "system";
+            tool: "tool";
+            user: "user";
+        }>;
+        parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"text">;
+            text: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_call">;
+            callId: z.ZodString;
+            toolId: z.ZodString;
+            args: z.ZodJSONSchema;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_result">;
+            callId: z.ZodString;
+            result: z.ZodJSONSchema;
+            isError: z.ZodBoolean;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"opaque">;
+            provider: z.ZodString;
+            blob: z.ZodJSONSchema;
+        }, z.core.$strict>], "type">>;
+    }, z.core.$strict>>;
+    stablePrefixMessages: z.ZodOptional<z.ZodNumber>;
+    tools: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        toolId: z.ZodString;
+        description: z.ZodString;
+        inputSchema: z.ZodJSONSchema;
+    }, z.core.$strict>>>;
+    output: z.ZodOptional<z.ZodObject<{
+        name: z.ZodString;
+        schema: z.ZodJSONSchema;
+        schemaHash: z.ZodString;
+    }, z.core.$strict>>;
+    toolChoice: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
+        auto: "auto";
+        none: "none";
+        required: "required";
+    }>, z.ZodObject<{
+        forced: z.ZodString;
+    }, z.core.$strict>]>>;
+    maxOutputTokens: z.ZodOptional<z.ZodNumber>;
+    temperature: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Inferred provider-neutral model request. */
+type ModelRequest$1 = z.infer<typeof ModelRequestSchema>;
+/** Provider-neutral model response schema. */
+declare const ModelResponseSchema: z.ZodObject<{
+    parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    usage: z.ZodObject<{
+        inputTokens: z.ZodNumber;
+        outputTokens: z.ZodNumber;
+        cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+        cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+        costMicros: z.ZodOptional<z.ZodNumber>;
+        cost: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"known">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"estimated">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"partial">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"unknown">;
+        }, z.core.$strict>], "state">>;
+        usageComplete: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>;
+    finishReason: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    latencyMs: z.ZodNumber;
+    schemaValid: z.ZodBoolean;
+    repairAttempts: z.ZodNumber;
+    rungUsed: z.ZodOptional<z.ZodString>;
+    fallbackDepth: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred provider-neutral model response. */
+type ModelResponse = z.infer<typeof ModelResponseSchema>;
+
+/** Declares the provider capabilities used when building model requests. */
+declare const CapabilitiesSchema: z.ZodObject<{
+    structuredOutput: z.ZodEnum<{
+        json_mode: "json_mode";
+        native: "native";
+        none: "none";
+        tool: "tool";
+    }>;
+    forcedToolChoice: z.ZodBoolean;
+    parallelToolCalls: z.ZodBoolean;
+    maxContextTokens: z.ZodNumber;
+    opaqueRoundTrip: z.ZodBoolean;
+}, z.core.$strict>;
+/** Inferred provider capability set. */
+type Capabilities = z.infer<typeof CapabilitiesSchema>;
+
+/** Supported run lifecycle states. */
+declare const RunStatus: z.ZodEnum<{
+    cancelled: "cancelled";
+    completed: "completed";
+    failed: "failed";
+    pending: "pending";
+    running: "running";
+    suspended: "suspended";
+}>;
+/** Inferred run lifecycle status. */
+type RunStatus = z.infer<typeof RunStatus>;
+/** Strict discriminated union of the canonical event schemas. */
+declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"run_created">;
+    configHash: z.ZodString;
+    toolCatalogVersion: z.ZodOptional<z.ZodString>;
+    toolCatalogFingerprints: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    policyVersion: z.ZodString;
+    replayOf: z.ZodOptional<z.ZodString>;
+    parentRunId: z.ZodOptional<z.ZodString>;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    continuationOf: z.ZodOptional<z.ZodString>;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    quotaRole: z.ZodOptional<z.ZodString>;
+    scopeId: z.ZodOptional<z.ZodString>;
+    depth: z.ZodDefault<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_input">;
+    input: z.ZodJSONSchema;
+    inputKind: z.ZodEnum<{
+        follow_up: "follow_up";
+        initial: "initial";
+    }>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_status_changed">;
+    from: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+    }>;
+    to: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+    }>;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_request">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    role: z.ZodOptional<z.ZodString>;
+    requestHash: z.ZodOptional<z.ZodString>;
+    requestParametersHash: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    schemaHash: z.ZodOptional<z.ZodString>;
+    messages: z.ZodArray<z.ZodObject<{
+        role: z.ZodEnum<{
+            assistant: "assistant";
+            system: "system";
+            tool: "tool";
+            user: "user";
+        }>;
+        parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"text">;
+            text: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_call">;
+            callId: z.ZodString;
+            toolId: z.ZodString;
+            args: z.ZodJSONSchema;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_result">;
+            callId: z.ZodString;
+            result: z.ZodJSONSchema;
+            isError: z.ZodBoolean;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"opaque">;
+            provider: z.ZodString;
+            blob: z.ZodJSONSchema;
+        }, z.core.$strict>], "type">>;
+    }, z.core.$strict>>;
+    advertisedToolIds: z.ZodArray<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_response">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+    cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+    schemaValid: z.ZodBoolean;
+    repairAttempts: z.ZodNumber;
+    rungUsed: z.ZodOptional<z.ZodString>;
+    fallbackDepth: z.ZodDefault<z.ZodNumber>;
+    structuredValue: z.ZodOptional<z.ZodJSONSchema>;
+    content: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    providerBlobs: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_intent">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    idempotent: z.ZodBoolean;
+    policyDecision: z.ZodEnum<{
+        allow: "allow";
+        ask: "ask";
+        deny: "deny";
+    }>;
+    ruleId: z.ZodOptional<z.ZodString>;
+    policyReason: z.ZodOptional<z.ZodString>;
+    policyEditable: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    policySeparationOfDuties: z.ZodOptional<z.ZodBoolean>;
+    policyApprovalTtlMs: z.ZodOptional<z.ZodNumber>;
+    policyEscalateAfterMs: z.ZodOptional<z.ZodNumber>;
+    argsHash: z.ZodString;
+    args: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_execution_started">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_result">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    outcome: z.ZodEnum<{
+        denied: "denied";
+        error: "error";
+        ok: "ok";
+        timeout: "timeout";
+    }>;
+    errorCode: z.ZodOptional<z.ZodString>;
+    latencyMs: z.ZodNumber;
+    executedArgsHash: z.ZodOptional<z.ZodString>;
+    result: z.ZodUnion<readonly [z.ZodObject<{
+        format: z.ZodLiteral<"mcp-tool-result">;
+        version: z.ZodLiteral<1>;
+        isError: z.ZodBoolean;
+        parts: z.ZodArray<z.ZodJSONSchema>;
+        structuredContent: z.ZodOptional<z.ZodJSONSchema>;
+        metadata: z.ZodOptional<z.ZodJSONSchema>;
+    }, z.core.$strict>, z.ZodObject<{
+        format: z.ZodLiteral<"legacy-json">;
+        version: z.ZodLiteral<1>;
+        value: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodJSONSchema]>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_requested">;
+    approvalId: z.ZodString;
+    callId: z.ZodString;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    payload: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_resolved">;
+    approvalId: z.ZodString;
+    decision: z.ZodEnum<{
+        approve: "approve";
+        deny: "deny";
+        edit: "edit";
+    }>;
+    decidedBy: z.ZodDefault<z.ZodEnum<{
+        expiry: "expiry";
+        human: "human";
+        policy: "policy";
+    }>>;
+    approverId: z.ZodOptional<z.ZodString>;
+    reason: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    edits: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_requested">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
+    }>;
+    serverId: z.ZodOptional<z.ZodString>;
+    callId: z.ZodOptional<z.ZodString>;
+    round: z.ZodNumber;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    inputKey: z.ZodOptional<z.ZodString>;
+    message: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
+                date: "date";
+                email: "email";
+                uri: "uri";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                integer: "integer";
+                number: "number";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodURL>;
+    requestState: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_resolved">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
+    }>;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    round: z.ZodNumber;
+    action: z.ZodEnum<{
+        accept: "accept";
+        cancel: "cancel";
+        decline: "decline";
+    }>;
+    decidedBy: z.ZodEnum<{
+        expiry: "expiry";
+        human: "human";
+        policy: "policy";
+        simulated: "simulated";
+        timeout: "timeout";
+    }>;
+    approverId: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    answer: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"app_content">;
+    source: z.ZodLiteral<"app">;
+    appId: z.ZodString;
+    label: z.ZodLiteral<"App-provided; untrusted">;
+    kind: z.ZodEnum<{
+        message: "message";
+        model_context: "model_context";
+    }>;
+    content: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"checkpoint_written">;
+    checkpointId: z.ZodString;
+    atSeq: z.ZodNumber;
+    traceparent: z.ZodString;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"context_compacted">;
+    fromSeq: z.ZodNumber;
+    toSeq: z.ZodNumber;
+    strategy: z.ZodString;
+    strategyVersion: z.ZodString;
+    summary: z.ZodJSONSchema;
+    inputTokens: z.ZodOptional<z.ZodNumber>;
+    outputTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"pii_action">;
+    boundary: z.ZodEnum<{
+        model_input: "model_input";
+        storage: "storage";
+        telemetry_export: "telemetry_export";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        ui: "ui";
+    }>;
+    action: z.ZodEnum<{
+        allowed: "allowed";
+        blocked: "blocked";
+        detokenized: "detokenized";
+        redacted: "redacted";
+        tokenized: "tokenized";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"budget_exceeded">;
+    budget: z.ZodEnum<{
+        cost: "cost";
+        quota: "quota";
+        steps: "steps";
+        wall_clock: "wall_clock";
+    }>;
+    limit: z.ZodNumber;
+    observed: z.ZodNumber;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"spend_reservation_resolved">;
+    attemptId: z.ZodString;
+    decision: z.ZodLiteral<"waive">;
+    decidedBy: z.ZodString;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_spawned">;
+    childRunId: z.ZodString;
+    role: z.ZodString;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    budgetLimits: z.ZodOptional<z.ZodPrefault<z.ZodObject<{
+        maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+        unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+            allow: "allow";
+            fail: "fail";
+        }>>;
+        maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+            false: "false";
+            true: "true";
+        }>, z.ZodTransform<boolean, "false" | "true">>]>>;
+    }, z.core.$strict>>>;
+    budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_completed">;
+    childRunId: z.ZodString;
+    outcome: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+    }>;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    steps: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodEnum<{
+            estimated: "estimated";
+            known: "known";
+            partial: "partial";
+            unknown: "unknown";
+        }>;
+        knownMicros: z.ZodNumber;
+        estimatedMicros: z.ZodNumber;
+        partialMicros: z.ZodNumber;
+        knownCount: z.ZodNumber;
+        estimatedCount: z.ZodNumber;
+        partialCount: z.ZodNumber;
+        unknownCount: z.ZodNumber;
+    }, z.core.$strict>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>], "type">;
+/** Runtime schema for canonical, strictly validated events. */
+declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"run_created">;
+    configHash: z.ZodString;
+    toolCatalogVersion: z.ZodOptional<z.ZodString>;
+    toolCatalogFingerprints: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    policyVersion: z.ZodString;
+    replayOf: z.ZodOptional<z.ZodString>;
+    parentRunId: z.ZodOptional<z.ZodString>;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    continuationOf: z.ZodOptional<z.ZodString>;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    quotaRole: z.ZodOptional<z.ZodString>;
+    scopeId: z.ZodOptional<z.ZodString>;
+    depth: z.ZodDefault<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_input">;
+    input: z.ZodJSONSchema;
+    inputKind: z.ZodEnum<{
+        follow_up: "follow_up";
+        initial: "initial";
+    }>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"run_status_changed">;
+    from: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+    }>;
+    to: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+        pending: "pending";
+        running: "running";
+        suspended: "suspended";
+    }>;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_request">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    role: z.ZodOptional<z.ZodString>;
+    requestHash: z.ZodOptional<z.ZodString>;
+    requestParametersHash: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    schemaHash: z.ZodOptional<z.ZodString>;
+    messages: z.ZodArray<z.ZodObject<{
+        role: z.ZodEnum<{
+            assistant: "assistant";
+            system: "system";
+            tool: "tool";
+            user: "user";
+        }>;
+        parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"text">;
+            text: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_call">;
+            callId: z.ZodString;
+            toolId: z.ZodString;
+            args: z.ZodJSONSchema;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"tool_result">;
+            callId: z.ZodString;
+            result: z.ZodJSONSchema;
+            isError: z.ZodBoolean;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"opaque">;
+            provider: z.ZodString;
+            blob: z.ZodJSONSchema;
+        }, z.core.$strict>], "type">>;
+    }, z.core.$strict>>;
+    advertisedToolIds: z.ZodArray<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"model_response">;
+    requestId: z.ZodString;
+    provider: z.ZodString;
+    model: z.ZodString;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+    cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+    schemaValid: z.ZodBoolean;
+    repairAttempts: z.ZodNumber;
+    rungUsed: z.ZodOptional<z.ZodString>;
+    fallbackDepth: z.ZodDefault<z.ZodNumber>;
+    structuredValue: z.ZodOptional<z.ZodJSONSchema>;
+    content: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    providerBlobs: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_intent">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    idempotent: z.ZodBoolean;
+    policyDecision: z.ZodEnum<{
+        allow: "allow";
+        ask: "ask";
+        deny: "deny";
+    }>;
+    ruleId: z.ZodOptional<z.ZodString>;
+    policyReason: z.ZodOptional<z.ZodString>;
+    policyEditable: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    policySeparationOfDuties: z.ZodOptional<z.ZodBoolean>;
+    policyApprovalTtlMs: z.ZodOptional<z.ZodNumber>;
+    policyEscalateAfterMs: z.ZodOptional<z.ZodNumber>;
+    argsHash: z.ZodString;
+    args: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_execution_started">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_result">;
+    callId: z.ZodString;
+    toolId: z.ZodString;
+    outcome: z.ZodEnum<{
+        denied: "denied";
+        error: "error";
+        ok: "ok";
+        timeout: "timeout";
+    }>;
+    errorCode: z.ZodOptional<z.ZodString>;
+    latencyMs: z.ZodNumber;
+    executedArgsHash: z.ZodOptional<z.ZodString>;
+    result: z.ZodUnion<readonly [z.ZodObject<{
+        format: z.ZodLiteral<"mcp-tool-result">;
+        version: z.ZodLiteral<1>;
+        isError: z.ZodBoolean;
+        parts: z.ZodArray<z.ZodJSONSchema>;
+        structuredContent: z.ZodOptional<z.ZodJSONSchema>;
+        metadata: z.ZodOptional<z.ZodJSONSchema>;
+    }, z.core.$strict>, z.ZodObject<{
+        format: z.ZodLiteral<"legacy-json">;
+        version: z.ZodLiteral<1>;
+        value: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodJSONSchema]>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_requested">;
+    approvalId: z.ZodString;
+    callId: z.ZodString;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    payload: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"approval_resolved">;
+    approvalId: z.ZodString;
+    decision: z.ZodEnum<{
+        approve: "approve";
+        deny: "deny";
+        edit: "edit";
+    }>;
+    decidedBy: z.ZodDefault<z.ZodEnum<{
+        expiry: "expiry";
+        human: "human";
+        policy: "policy";
+    }>>;
+    approverId: z.ZodOptional<z.ZodString>;
+    reason: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    edits: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_requested">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
+    }>;
+    serverId: z.ZodOptional<z.ZodString>;
+    callId: z.ZodOptional<z.ZodString>;
+    round: z.ZodNumber;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    expiresAt: z.ZodOptional<z.ZodNumber>;
+    inputKey: z.ZodOptional<z.ZodString>;
+    message: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
+                date: "date";
+                email: "email";
+                uri: "uri";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                integer: "integer";
+                number: "number";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodURL>;
+    requestState: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"input_resolved">;
+    requestId: z.ZodString;
+    source: z.ZodEnum<{
+        agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
+    }>;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    round: z.ZodNumber;
+    action: z.ZodEnum<{
+        accept: "accept";
+        cancel: "cancel";
+        decline: "decline";
+    }>;
+    decidedBy: z.ZodEnum<{
+        expiry: "expiry";
+        human: "human";
+        policy: "policy";
+        simulated: "simulated";
+        timeout: "timeout";
+    }>;
+    approverId: z.ZodOptional<z.ZodString>;
+    waitMs: z.ZodNumber;
+    answer: z.ZodOptional<z.ZodJSONSchema>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"app_content">;
+    source: z.ZodLiteral<"app">;
+    appId: z.ZodString;
+    label: z.ZodLiteral<"App-provided; untrusted">;
+    kind: z.ZodEnum<{
+        message: "message";
+        model_context: "model_context";
+    }>;
+    content: z.ZodJSONSchema;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"checkpoint_written">;
+    checkpointId: z.ZodString;
+    atSeq: z.ZodNumber;
+    traceparent: z.ZodString;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"context_compacted">;
+    fromSeq: z.ZodNumber;
+    toSeq: z.ZodNumber;
+    strategy: z.ZodString;
+    strategyVersion: z.ZodString;
+    summary: z.ZodJSONSchema;
+    inputTokens: z.ZodOptional<z.ZodNumber>;
+    outputTokens: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"known">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"estimated">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"partial">;
+        amountMicros: z.ZodNumber;
+    }, z.core.$strict>, z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodLiteral<"unknown">;
+    }, z.core.$strict>], "state">;
+    costWarningCode: z.ZodOptional<z.ZodString>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"pii_action">;
+    boundary: z.ZodEnum<{
+        model_input: "model_input";
+        storage: "storage";
+        telemetry_export: "telemetry_export";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        ui: "ui";
+    }>;
+    action: z.ZodEnum<{
+        allowed: "allowed";
+        blocked: "blocked";
+        detokenized: "detokenized";
+        redacted: "redacted";
+        tokenized: "tokenized";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"budget_exceeded">;
+    budget: z.ZodEnum<{
+        cost: "cost";
+        quota: "quota";
+        steps: "steps";
+        wall_clock: "wall_clock";
+    }>;
+    limit: z.ZodNumber;
+    observed: z.ZodNumber;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"spend_reservation_resolved">;
+    attemptId: z.ZodString;
+    decision: z.ZodLiteral<"waive">;
+    decidedBy: z.ZodString;
+    reason: z.ZodString;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_spawned">;
+    childRunId: z.ZodString;
+    role: z.ZodString;
+    parentCallId: z.ZodOptional<z.ZodString>;
+    budgetLimits: z.ZodOptional<z.ZodPrefault<z.ZodObject<{
+        maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+        unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+            allow: "allow";
+            fail: "fail";
+        }>>;
+        maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+            false: "false";
+            true: "true";
+        }>, z.ZodTransform<boolean, "false" | "true">>]>>;
+    }, z.core.$strict>>>;
+    budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"subagent_completed">;
+    childRunId: z.ZodString;
+    outcome: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
+    }>;
+    inputTokens: z.ZodNumber;
+    outputTokens: z.ZodNumber;
+    steps: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodObject<{
+        version: z.ZodLiteral<1>;
+        state: z.ZodEnum<{
+            estimated: "estimated";
+            known: "known";
+            partial: "partial";
+            unknown: "unknown";
+        }>;
+        knownMicros: z.ZodNumber;
+        estimatedMicros: z.ZodNumber;
+        partialMicros: z.ZodNumber;
+        knownCount: z.ZodNumber;
+        estimatedCount: z.ZodNumber;
+        partialCount: z.ZodNumber;
+        unknownCount: z.ZodNumber;
+    }, z.core.$strict>;
+    runId: z.ZodString;
+    seq: z.ZodNumber;
+    ts: z.ZodNumber;
+    v: z.ZodNumber;
+    traceId: z.ZodString;
+    spanId: z.ZodString;
+    segmentId: z.ZodString;
+}, z.core.$strict>], "type">;
+/** A validated event in the append-only run log. */
+type Event = z.infer<typeof Event>;
+/** Event input before the store assigns its sequence number. */
+type EventInput = z.input<typeof EventSchema>;
+/** Event input before sequence assignment, retaining defaults as optional inputs. */
+type NewEvent = EventInput extends infer T ? T extends EventInput ? Omit<T, "seq"> : never : never;
+
+/** A compacted run checkpoint; context and plan are content-classified. */
+declare const SnapshotSchema: z.ZodObject<{
+    snapshotId: z.ZodString;
+    runId: z.ZodString;
+    v: z.ZodDefault<z.ZodNumber>;
+    atSeq: z.ZodNumber;
+    createdAt: z.ZodNumber;
+    traceparent: z.ZodString;
+    context: z.ZodJSONSchema;
+    plan: z.ZodJSONSchema;
+    workspaceRef: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** A validated checkpoint snapshot. */
+type Snapshot = z.infer<typeof SnapshotSchema>;
+
+/** A reference to a secret stored outside the harness configuration. */
+declare const SecretRefSchema: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+/** A validated environment, file, or Azure Key Vault secret reference. */
+type SecretRef = z.infer<typeof SecretRefSchema>;
+
+/** Refill and burst limits for one token bucket. */
+interface RateLimit {
+    readonly capacity: number;
+    readonly refillPerSecond: number;
+}
+/** Result of atomically attempting to consume tokens from a bucket. */
+interface RateLimitResult {
+    readonly allowed: boolean;
+    readonly retryAfterMs: number;
+    readonly remaining: number;
+}
+/** Shared atomic token-bucket port. */
+interface RateLimitStore {
+    /** Attempts to consume cost tokens, returning a wait hint without consuming on denial. */
+    take(key: Code, limit: RateLimit, cost?: number): Promise<RateLimitResult>;
+    /** Releases backend resources when this store owns any. */
+    close?(): Promise<void>;
+}
+
+declare const PiiActionSummarySchema: z.ZodObject<{
+    boundary: z.ZodEnum<{
+        model_input: "model_input";
+        storage: "storage";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        ui: "ui";
+    }>;
+    action: z.ZodEnum<{
+        allow: "allow";
+        block: "block";
+        redact: "redact";
+        tokenize: "tokenize";
+    }>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** Metadata-only PII action summary; contains entity counts and no detected values. */
+type PiiActionSummary = z.infer<typeof PiiActionSummarySchema>;
+
+/** Provides the active content-encryption key and historical keys by identifier. */
+interface KeyProvider {
+    /** Return the identifier for the key that should encrypt new content. */
+    currentKeyId(): string;
+    /**
+     * Resolve a key by its persisted identifier.
+     *
+     * @param keyId Identifier stored alongside encrypted content.
+     * @returns The 32-byte AES-256 key.
+     * @throws An error with code `key_not_found` when the identifier is unavailable.
+     */
+    getKey(keyId: string): Promise<Uint8Array>;
+}
+
+declare const RunConfigSchema: z.ZodPrefault<z.ZodObject<{
+    strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
+    checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    shutdownGraceMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    autoResume: z.ZodDefault<z.ZodBoolean>;
+    continuations: z.ZodPrefault<z.ZodObject<{
+        allowFromFailed: z.ZodDefault<z.ZodBoolean>;
+        maxChainLength: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        inheritBudgets: z.ZodDefault<z.ZodBoolean>;
+    }, z.core.$strict>>;
+    resume: z.ZodPrefault<z.ZodObject<{
+        onNonIdempotent: z.ZodDefault<z.ZodEnum<{
+            escalate: "escalate";
+            fail: "fail";
+        }>>;
+    }, z.core.$strict>>;
+    subagents: z.ZodPrefault<z.ZodObject<{
+        maxDepth: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxChildrenPerRun: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxConcurrentChildren: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    }, z.core.$strict>>;
+    budgets: z.ZodPrefault<z.ZodObject<{
+        maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+        unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+            allow: "allow";
+            fail: "fail";
+        }>>;
+        maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+            false: "false";
+            true: "true";
+        }>, z.ZodTransform<boolean, "false" | "true">>]>>;
+    }, z.core.$strict>>;
+}, z.core.$strict>>;
+/** The validated run configuration, including defaults. */
+type RunConfig = z.infer<typeof RunConfigSchema>;
+
+/** MCP server connection, trust, and tool-registration configuration. */
+declare const ServerConfigSchema: z.ZodPipe<z.ZodObject<{
+    id: z.ZodString;
+    transport: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"stdio">;
+        command: z.ZodString;
+        args: z.ZodDefault<z.ZodArray<z.ZodString>>;
+        env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.core.$ZodBranded<z.ZodString, "SecretRef", "out">]>>>;
+        cwd: z.ZodOptional<z.ZodString>;
+        inheritEnv: z.ZodDefault<z.ZodBoolean>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"http">;
+        url: z.ZodURL;
+        headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>>;
+        auth: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodLiteral<"oauth">;
+            grant: z.ZodEnum<{
+                authorization_code: "authorization_code";
+                client_credentials: "client_credentials";
+            }>;
+            clientId: z.ZodOptional<z.ZodString>;
+            clientIdMetadataUrl: z.ZodOptional<z.ZodURL>;
+            clientSecret: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>;
+            scopes: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            redirectPort: z.ZodOptional<z.ZodNumber>;
+            discovery: z.ZodOptional<z.ZodObject<{
+                profile: z.ZodDefault<z.ZodEnum<{
+                    "local-development": "local-development";
+                    internal: "internal";
+                    production: "production";
+                }>>;
+                allowlist: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    host: z.ZodString;
+                    ports: z.ZodArray<z.ZodNumber>;
+                }, z.core.$strict>>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>], "kind">;
+    protocol: z.ZodDefault<z.ZodEnum<{
+        "2025-11-25": "2025-11-25";
+        "2026-07-28": "2026-07-28";
+        auto: "auto";
+    }>>;
+    apps: z.ZodDefault<z.ZodBoolean>;
+    trust: z.ZodDefault<z.ZodEnum<{
+        external: "external";
+        internal: "internal";
+    }>>;
+    propagateTrace: z.ZodDefault<z.ZodBoolean>;
+    toolAllowlist: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    promptGrants: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    resourceUriGrants: z.ZodOptional<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"uri">;
+        uri: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"template">;
+        uriTemplate: z.ZodString;
+    }, z.core.$strict>], "kind">>>;
+    toolPrefix: z.ZodOptional<z.ZodString>;
+    idempotentTools: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    useAnnotations: z.ZodDefault<z.ZodBoolean>;
+    elicitation: z.ZodPrefault<z.ZodObject<{
+        enabled: z.ZodDefault<z.ZodBoolean>;
+        modes: z.ZodDefault<z.ZodArray<z.ZodEnum<{
+            form: "form";
+            url: "url";
+        }>>>;
+        maxRounds: z.ZodDefault<z.ZodNumber>;
+        maxPerRun: z.ZodDefault<z.ZodNumber>;
+        maxRequestStateBytes: z.ZodDefault<z.ZodNumber>;
+        legacyLiveTimeoutMs: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strict>>;
+    timeouts: z.ZodPrefault<z.ZodObject<{
+        connectMs: z.ZodDefault<z.ZodNumber>;
+        callMs: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strict>>;
+    maxResultBytes: z.ZodDefault<z.ZodNumber>;
+    maxArtifactBytes: z.ZodDefault<z.ZodNumber>;
+    binaryResults: z.ZodDefault<z.ZodEnum<{
+        allow: "allow";
+        block: "block";
+    }>>;
+}, z.core.$strict>, z.ZodTransform<{
+    toolPrefix: string;
+    id: string;
+    transport: {
+        kind: "stdio";
+        command: string;
+        args: string[];
+        inheritEnv: boolean;
+        env?: Record<string, string | (string & z.core.$brand<"SecretRef">)> | undefined;
+        cwd?: string | undefined;
+    } | {
+        kind: "http";
+        url: string;
+        headers?: Record<string, string & z.core.$brand<"SecretRef">> | undefined;
+        auth?: {
+            kind: "oauth";
+            grant: "authorization_code" | "client_credentials";
+            clientId?: string | undefined;
+            clientIdMetadataUrl?: string | undefined;
+            clientSecret?: (string & z.core.$brand<"SecretRef">) | undefined;
+            scopes?: string[] | undefined;
+            redirectPort?: number | undefined;
+            discovery?: {
+                profile: "internal" | "local-development" | "production";
+                allowlist?: {
+                    host: string;
+                    ports: number[];
+                }[] | undefined;
+            } | undefined;
+        } | undefined;
+    };
+    protocol: "2025-11-25" | "2026-07-28" | "auto";
+    apps: boolean;
+    trust: "external" | "internal";
+    propagateTrace: boolean;
+    useAnnotations: boolean;
+    elicitation: {
+        enabled: boolean;
+        modes: ("form" | "url")[];
+        maxRounds: number;
+        maxPerRun: number;
+        maxRequestStateBytes: number;
+        legacyLiveTimeoutMs: number;
+    };
+    timeouts: {
+        connectMs: number;
+        callMs: number;
+    };
+    maxResultBytes: number;
+    maxArtifactBytes: number;
+    binaryResults: "allow" | "block";
+    toolAllowlist?: string[] | undefined;
+    promptGrants?: string[] | undefined;
+    resourceUriGrants?: ({
+        kind: "uri";
+        uri: string;
+    } | {
+        kind: "template";
+        uriTemplate: string;
+    })[] | undefined;
+    idempotentTools?: string[] | undefined;
+}, {
+    id: string;
+    transport: {
+        kind: "stdio";
+        command: string;
+        args: string[];
+        inheritEnv: boolean;
+        env?: Record<string, string | (string & z.core.$brand<"SecretRef">)> | undefined;
+        cwd?: string | undefined;
+    } | {
+        kind: "http";
+        url: string;
+        headers?: Record<string, string & z.core.$brand<"SecretRef">> | undefined;
+        auth?: {
+            kind: "oauth";
+            grant: "authorization_code" | "client_credentials";
+            clientId?: string | undefined;
+            clientIdMetadataUrl?: string | undefined;
+            clientSecret?: (string & z.core.$brand<"SecretRef">) | undefined;
+            scopes?: string[] | undefined;
+            redirectPort?: number | undefined;
+            discovery?: {
+                profile: "internal" | "local-development" | "production";
+                allowlist?: {
+                    host: string;
+                    ports: number[];
+                }[] | undefined;
+            } | undefined;
+        } | undefined;
+    };
+    protocol: "2025-11-25" | "2026-07-28" | "auto";
+    apps: boolean;
+    trust: "external" | "internal";
+    propagateTrace: boolean;
+    useAnnotations: boolean;
+    elicitation: {
+        enabled: boolean;
+        modes: ("form" | "url")[];
+        maxRounds: number;
+        maxPerRun: number;
+        maxRequestStateBytes: number;
+        legacyLiveTimeoutMs: number;
+    };
+    timeouts: {
+        connectMs: number;
+        callMs: number;
+    };
+    maxResultBytes: number;
+    maxArtifactBytes: number;
+    binaryResults: "allow" | "block";
+    toolAllowlist?: string[] | undefined;
+    promptGrants?: string[] | undefined;
+    resourceUriGrants?: ({
+        kind: "uri";
+        uri: string;
+    } | {
+        kind: "template";
+        uriTemplate: string;
+    })[] | undefined;
+    toolPrefix?: string | undefined;
+    idempotentTools?: string[] | undefined;
+}>>;
+/** Inferred configuration for a single MCP server. */
+type ServerConfig = z.infer<typeof ServerConfigSchema>;
+
+/** User input for starting one run from the CLI. */
+declare const RunInputSchema: z.ZodObject<{
+    goal: z.ZodString;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>>>;
+}, z.core.$strict>;
+/** Validated input accepted by `harness run`. */
+type RunInput = z.infer<typeof RunInputSchema>;
+
+/** One operator-selected prompt on a configured server, with bounded string arguments. */
+declare const McpPromptSelectionSchema: z.ZodObject<{
+    serverId: z.ZodString;
+    name: z.ZodString;
+    arguments: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+}, z.core.$strict>;
+/** Inferred operator-selected prompt request. */
+type McpPromptSelection = z.infer<typeof McpPromptSelectionSchema>;
+
+/** The complete, strictly validated harness configuration. */
+declare const HarnessConfigSchema: z.ZodObject<{
+    run: z.ZodPrefault<z.ZodObject<{
+        strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
+        checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        shutdownGraceMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        autoResume: z.ZodDefault<z.ZodBoolean>;
+        continuations: z.ZodPrefault<z.ZodObject<{
+            allowFromFailed: z.ZodDefault<z.ZodBoolean>;
+            maxChainLength: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            inheritBudgets: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>>;
+        resume: z.ZodPrefault<z.ZodObject<{
+            onNonIdempotent: z.ZodDefault<z.ZodEnum<{
+                escalate: "escalate";
+                fail: "fail";
+            }>>;
+        }, z.core.$strict>>;
+        subagents: z.ZodPrefault<z.ZodObject<{
+            maxDepth: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            maxChildrenPerRun: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            maxConcurrentChildren: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        }, z.core.$strict>>;
+        budgets: z.ZodPrefault<z.ZodObject<{
+            maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
+                allow: "allow";
+                fail: "fail";
+            }>>;
+            maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
+                false: "false";
+                true: "true";
+            }>, z.ZodTransform<boolean, "false" | "true">>]>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    toolProfiles: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodArray<z.ZodString>>>;
+    roles: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        route: z.ZodOptional<z.ZodString>;
+        systemPrompt: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodObject<{
+            file: z.ZodString;
+        }, z.core.$strict>]>>;
+        tools: z.ZodUnion<readonly [z.ZodArray<z.ZodUnion<readonly [z.ZodString, z.ZodString]>>, z.ZodLiteral<"*">]>;
+        budgets: z.ZodOptional<z.ZodObject<{
+            maxSteps: z.ZodOptional<z.ZodNumber>;
+            maxCostUsd: z.ZodOptional<z.ZodNumber>;
+            maxWallClockMs: z.ZodOptional<z.ZodNumber>;
+        }, z.core.$strict>>;
+        contextStrategy: z.ZodOptional<z.ZodString>;
+        resultSchema: z.ZodOptional<z.ZodString>;
+        maxDepth: z.ZodDefault<z.ZodNumber>;
+        maxChildren: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strict>>>;
+    quotas: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        match: z.ZodObject<{
+            requestedBy: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            role: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        }, z.core.$strict>;
+        dailyCostUsd: z.ZodOptional<z.ZodNumber>;
+        monthlyCostUsd: z.ZodOptional<z.ZodNumber>;
+        maxConcurrentRuns: z.ZodOptional<z.ZodNumber>;
+        maxRunsPerHour: z.ZodOptional<z.ZodNumber>;
+    }, z.core.$strict>>>;
+    store: z.ZodPrefault<z.ZodObject<{
+        dialect: z.ZodOptional<z.ZodEnum<{
+            postgres: "postgres";
+            sqlite: "sqlite";
+        }>>;
+        connectionString: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>;
+        retention: z.ZodOptional<z.ZodObject<{
+            completedRunsDays: z.ZodCoercedNumber<unknown>;
+            failedRunsDays: z.ZodCoercedNumber<unknown>;
+        }, z.core.$strict>>;
+        snapshotKeep: z.ZodOptional<z.ZodNumber>;
+    }, z.core.$strict>>;
+    keys: z.ZodOptional<z.ZodObject<{
+        currentKeyId: z.ZodString;
+        keys: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            secret: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    models: z.ZodPrefault<z.ZodObject<{
+        retry: z.ZodPrefault<z.ZodObject<{
+            maxAttempts: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            baseDelayMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            maxDelayMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            timeoutMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            streamTimeoutMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+            idleTimeoutMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        }, z.core.$strict>>;
+        enforcement: z.ZodPrefault<z.ZodObject<{
+            maxRepairs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        }, z.core.$strict>>;
+        maxConcurrent: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        pricingRevision: z.ZodOptional<z.ZodString>;
+        pricing: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodObject<{
+            inputMicrosPerMTok: z.ZodNumber;
+            outputMicrosPerMTok: z.ZodNumber;
+            cacheReadMicrosPerMTok: z.ZodOptional<z.ZodNumber>;
+            cacheWriteMicrosPerMTok: z.ZodOptional<z.ZodNumber>;
+            maxInputTokens: z.ZodOptional<z.ZodNumber>;
+            maxOutputTokens: z.ZodOptional<z.ZodNumber>;
+        }, z.core.$strict>>>;
+        providers: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            kind: z.ZodEnum<{
+                anthropic: "anthropic";
+                azure_openai: "azure_openai";
+                bedrock: "bedrock";
+                openai: "openai";
+                openai_compatible: "openai_compatible";
+            }>;
+            apiKey: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>;
+            baseUrl: z.ZodOptional<z.ZodURL>;
+            endpoint: z.ZodOptional<z.ZodURL>;
+            apiVersion: z.ZodOptional<z.ZodString>;
+            deployments: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+            deploymentCapabilities: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodObject<{
+                structuredOutput: z.ZodOptional<z.ZodEnum<{
+                    json_mode: "json_mode";
+                    native: "native";
+                    none: "none";
+                    tool: "tool";
+                }>>;
+                forcedToolChoice: z.ZodOptional<z.ZodBoolean>;
+                parallelToolCalls: z.ZodOptional<z.ZodBoolean>;
+                maxContextTokens: z.ZodOptional<z.ZodNumber>;
+                opaqueRoundTrip: z.ZodOptional<z.ZodBoolean>;
+            }, z.core.$strict>>>;
+            auth: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"api_key">;
+                apiKey: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"entra">;
+            }, z.core.$strict>], "kind">>;
+            region: z.ZodOptional<z.ZodString>;
+            modelIds: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+            maxOutputTokens: z.ZodDefault<z.ZodNumber>;
+            requestsPerMinute: z.ZodOptional<z.ZodNumber>;
+            streaming: z.ZodDefault<z.ZodBoolean>;
+            capabilities: z.ZodOptional<z.ZodObject<{
+                structuredOutput: z.ZodOptional<z.ZodEnum<{
+                    json_mode: "json_mode";
+                    native: "native";
+                    none: "none";
+                    tool: "tool";
+                }>>;
+                forcedToolChoice: z.ZodOptional<z.ZodBoolean>;
+                parallelToolCalls: z.ZodOptional<z.ZodBoolean>;
+                maxContextTokens: z.ZodOptional<z.ZodNumber>;
+                opaqueRoundTrip: z.ZodOptional<z.ZodBoolean>;
+            }, z.core.$strict>>;
+            quirks: z.ZodOptional<z.ZodObject<{
+                useMaxTokens: z.ZodOptional<z.ZodBoolean>;
+                supportsStrictSchema: z.ZodOptional<z.ZodBoolean>;
+            }, z.core.$strict>>;
+            trust: z.ZodDefault<z.ZodEnum<{
+                hosted: "hosted";
+                local: "local";
+            }>>;
+        }, z.core.$strict>>>;
+        routing: z.ZodPrefault<z.ZodObject<{
+            default: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                provider: z.ZodString;
+                model: z.ZodString;
+            }, z.core.$strict>>>;
+            roles: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodArray<z.ZodObject<{
+                provider: z.ZodString;
+                model: z.ZodString;
+            }, z.core.$strict>>>>;
+            fallbackOn: z.ZodDefault<z.ZodArray<z.ZodString>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    servers: z.ZodDefault<z.ZodArray<z.ZodPipe<z.ZodObject<{
+        id: z.ZodString;
+        transport: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"stdio">;
+            command: z.ZodString;
+            args: z.ZodDefault<z.ZodArray<z.ZodString>>;
+            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.core.$ZodBranded<z.ZodString, "SecretRef", "out">]>>>;
+            cwd: z.ZodOptional<z.ZodString>;
+            inheritEnv: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"http">;
+            url: z.ZodURL;
+            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>>;
+            auth: z.ZodOptional<z.ZodObject<{
+                kind: z.ZodLiteral<"oauth">;
+                grant: z.ZodEnum<{
+                    authorization_code: "authorization_code";
+                    client_credentials: "client_credentials";
+                }>;
+                clientId: z.ZodOptional<z.ZodString>;
+                clientIdMetadataUrl: z.ZodOptional<z.ZodURL>;
+                clientSecret: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "SecretRef", "out">>;
+                scopes: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                redirectPort: z.ZodOptional<z.ZodNumber>;
+                discovery: z.ZodOptional<z.ZodObject<{
+                    profile: z.ZodDefault<z.ZodEnum<{
+                        "local-development": "local-development";
+                        internal: "internal";
+                        production: "production";
+                    }>>;
+                    allowlist: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        host: z.ZodString;
+                        ports: z.ZodArray<z.ZodNumber>;
+                    }, z.core.$strict>>>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>], "kind">;
+        protocol: z.ZodDefault<z.ZodEnum<{
+            "2025-11-25": "2025-11-25";
+            "2026-07-28": "2026-07-28";
+            auto: "auto";
+        }>>;
+        apps: z.ZodDefault<z.ZodBoolean>;
+        trust: z.ZodDefault<z.ZodEnum<{
+            external: "external";
+            internal: "internal";
+        }>>;
+        propagateTrace: z.ZodDefault<z.ZodBoolean>;
+        toolAllowlist: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        promptGrants: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        resourceUriGrants: z.ZodOptional<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"uri">;
+            uri: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"template">;
+            uriTemplate: z.ZodString;
+        }, z.core.$strict>], "kind">>>;
+        toolPrefix: z.ZodOptional<z.ZodString>;
+        idempotentTools: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        useAnnotations: z.ZodDefault<z.ZodBoolean>;
+        elicitation: z.ZodPrefault<z.ZodObject<{
+            enabled: z.ZodDefault<z.ZodBoolean>;
+            modes: z.ZodDefault<z.ZodArray<z.ZodEnum<{
+                form: "form";
+                url: "url";
+            }>>>;
+            maxRounds: z.ZodDefault<z.ZodNumber>;
+            maxPerRun: z.ZodDefault<z.ZodNumber>;
+            maxRequestStateBytes: z.ZodDefault<z.ZodNumber>;
+            legacyLiveTimeoutMs: z.ZodDefault<z.ZodNumber>;
+        }, z.core.$strict>>;
+        timeouts: z.ZodPrefault<z.ZodObject<{
+            connectMs: z.ZodDefault<z.ZodNumber>;
+            callMs: z.ZodDefault<z.ZodNumber>;
+        }, z.core.$strict>>;
+        maxResultBytes: z.ZodDefault<z.ZodNumber>;
+        maxArtifactBytes: z.ZodDefault<z.ZodNumber>;
+        binaryResults: z.ZodDefault<z.ZodEnum<{
+            allow: "allow";
+            block: "block";
+        }>>;
+    }, z.core.$strict>, z.ZodTransform<{
+        toolPrefix: string;
+        id: string;
+        transport: {
+            kind: "stdio";
+            command: string;
+            args: string[];
+            inheritEnv: boolean;
+            env?: Record<string, string | (string & z.core.$brand<"SecretRef">)> | undefined;
+            cwd?: string | undefined;
+        } | {
+            kind: "http";
+            url: string;
+            headers?: Record<string, string & z.core.$brand<"SecretRef">> | undefined;
+            auth?: {
+                kind: "oauth";
+                grant: "authorization_code" | "client_credentials";
+                clientId?: string | undefined;
+                clientIdMetadataUrl?: string | undefined;
+                clientSecret?: (string & z.core.$brand<"SecretRef">) | undefined;
+                scopes?: string[] | undefined;
+                redirectPort?: number | undefined;
+                discovery?: {
+                    profile: "internal" | "local-development" | "production";
+                    allowlist?: {
+                        host: string;
+                        ports: number[];
+                    }[] | undefined;
+                } | undefined;
+            } | undefined;
+        };
+        protocol: "2025-11-25" | "2026-07-28" | "auto";
+        apps: boolean;
+        trust: "external" | "internal";
+        propagateTrace: boolean;
+        useAnnotations: boolean;
+        elicitation: {
+            enabled: boolean;
+            modes: ("form" | "url")[];
+            maxRounds: number;
+            maxPerRun: number;
+            maxRequestStateBytes: number;
+            legacyLiveTimeoutMs: number;
+        };
+        timeouts: {
+            connectMs: number;
+            callMs: number;
+        };
+        maxResultBytes: number;
+        maxArtifactBytes: number;
+        binaryResults: "allow" | "block";
+        toolAllowlist?: string[] | undefined;
+        promptGrants?: string[] | undefined;
+        resourceUriGrants?: ({
+            kind: "uri";
+            uri: string;
+        } | {
+            kind: "template";
+            uriTemplate: string;
+        })[] | undefined;
+        idempotentTools?: string[] | undefined;
+    }, {
+        id: string;
+        transport: {
+            kind: "stdio";
+            command: string;
+            args: string[];
+            inheritEnv: boolean;
+            env?: Record<string, string | (string & z.core.$brand<"SecretRef">)> | undefined;
+            cwd?: string | undefined;
+        } | {
+            kind: "http";
+            url: string;
+            headers?: Record<string, string & z.core.$brand<"SecretRef">> | undefined;
+            auth?: {
+                kind: "oauth";
+                grant: "authorization_code" | "client_credentials";
+                clientId?: string | undefined;
+                clientIdMetadataUrl?: string | undefined;
+                clientSecret?: (string & z.core.$brand<"SecretRef">) | undefined;
+                scopes?: string[] | undefined;
+                redirectPort?: number | undefined;
+                discovery?: {
+                    profile: "internal" | "local-development" | "production";
+                    allowlist?: {
+                        host: string;
+                        ports: number[];
+                    }[] | undefined;
+                } | undefined;
+            } | undefined;
+        };
+        protocol: "2025-11-25" | "2026-07-28" | "auto";
+        apps: boolean;
+        trust: "external" | "internal";
+        propagateTrace: boolean;
+        useAnnotations: boolean;
+        elicitation: {
+            enabled: boolean;
+            modes: ("form" | "url")[];
+            maxRounds: number;
+            maxPerRun: number;
+            maxRequestStateBytes: number;
+            legacyLiveTimeoutMs: number;
+        };
+        timeouts: {
+            connectMs: number;
+            callMs: number;
+        };
+        maxResultBytes: number;
+        maxArtifactBytes: number;
+        binaryResults: "allow" | "block";
+        toolAllowlist?: string[] | undefined;
+        promptGrants?: string[] | undefined;
+        resourceUriGrants?: ({
+            kind: "uri";
+            uri: string;
+        } | {
+            kind: "template";
+            uriTemplate: string;
+        })[] | undefined;
+        toolPrefix?: string | undefined;
+        idempotentTools?: string[] | undefined;
+    }>>>>;
+    policy: z.ZodPrefault<z.ZodObject<{
+        file: z.ZodOptional<z.ZodString>;
+        approvals: z.ZodOptional<z.ZodObject<{
+            notifier: z.ZodDefault<z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"log">;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"webhook">;
+                url: z.ZodPipe<z.ZodURL, z.ZodString>;
+                secretRef: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+                timeoutMs: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            }, z.core.$strict>], "kind">>;
+            allowInsecureLocalhost: z.ZodDefault<z.ZodBoolean>;
+            separationOfDuties: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    pii: z.ZodPrefault<z.ZodObject<{
+        defaultAction: z.ZodDefault<z.ZodEnum<{
+            allow: "allow";
+            block: "block";
+            redact: "redact";
+            tokenize: "tokenize";
+        }>>;
+        rules: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            entities: z.ZodUnion<readonly [z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
+                api_key: "api_key";
+                credit_card: "credit_card";
+                email: "email";
+                iban: "iban";
+                ip_address: "ip_address";
+                location: "location";
+                national_id: "national_id";
+                person_name: "person_name";
+                phone: "phone";
+                url_credentials: "url_credentials";
+            }>, z.ZodString]>>, z.ZodLiteral<"*">]>;
+            boundaries: z.ZodUnion<readonly [z.ZodArray<z.ZodEnum<{
+                model_input: "model_input";
+                storage: "storage";
+                tool_input: "tool_input";
+                tool_output: "tool_output";
+                ui: "ui";
+            }>>, z.ZodLiteral<"*">]>;
+            destinations: z.ZodUnion<readonly [z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
+                any: "any";
+                hosted: "hosted";
+                local: "local";
+            }>, z.ZodObject<{
+                tool: z.ZodString;
+            }, z.core.$strict>]>>, z.ZodLiteral<"*">]>;
+            action: z.ZodEnum<{
+                allow: "allow";
+                block: "block";
+                redact: "redact";
+                tokenize: "tokenize";
+            }>;
+        }, z.core.$strict>>>;
+        enabled: z.ZodDefault<z.ZodBoolean>;
+        allowRawToLocalModels: z.ZodDefault<z.ZodBoolean>;
+        custom: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            pattern: z.ZodString;
+            flags: z.ZodOptional<z.ZodString>;
+            validator: z.ZodOptional<z.ZodEnum<{
+                luhn: "luhn";
+                mod97: "mod97";
+            }>>;
+        }, z.core.$strict>>>;
+        failMode: z.ZodDefault<z.ZodEnum<{
+            closed: "closed";
+            regex_only: "regex_only";
+        }>>;
+        presidio: z.ZodOptional<z.ZodObject<{
+            baseUrl: z.ZodURL;
+            language: z.ZodDefault<z.ZodString>;
+            scoreThreshold: z.ZodDefault<z.ZodNumber>;
+        }, z.core.$strict>>;
+        detokenize: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            toolId: z.ZodString;
+            args: z.ZodArray<z.ZodString>;
+            onUnresolvable: z.ZodDefault<z.ZodEnum<{
+                fail: "fail";
+                leave: "leave";
+            }>>;
+        }, z.core.$strict>>>;
+    }, z.core.$strict>>;
+    vault: z.ZodPrefault<z.ZodObject<{
+        backend: z.ZodDefault<z.ZodEnum<{
+            postgres: "postgres";
+            sqlite: "sqlite";
+        }>>;
+        purgeAfterDays: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+        postgres: z.ZodOptional<z.ZodObject<{
+            url: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    telemetry: z.ZodPrefault<z.ZodObject<{
+        sentinel: z.ZodPrefault<z.ZodObject<{
+            minValueLength: z.ZodDefault<z.ZodNumber>;
+            enabled: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strict>>;
+        correlation: z.ZodPrefault<z.ZodObject<{
+            enabled: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>>;
+        metrics: z.ZodPrefault<z.ZodObject<{
+            enabled: z.ZodDefault<z.ZodBoolean>;
+            ownership: z.ZodDefault<z.ZodEnum<{
+                harness: "harness";
+                host: "host";
+            }>>;
+            maxSeries: z.ZodDefault<z.ZodNumber>;
+        }, z.core.$strict>>;
+        sinks: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            kind: z.ZodEnum<{
+                datadog: "datadog";
+                file: "file";
+                kusto: "kusto";
+                stdout: "stdout";
+            }>;
+            maxClassification: z.ZodDefault<z.ZodEnum<{
+                content_tokenized: "content_tokenized";
+                metadata: "metadata";
+            }>>;
+            enabled: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>>>;
+        unsafe: z.ZodPrefault<z.ZodObject<{
+            allowContentSinks: z.ZodDefault<z.ZodBoolean>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    sandbox: z.ZodPrefault<z.ZodObject<{
+        allowUnsafeInProcess: z.ZodOptional<z.ZodBoolean>;
+        egress: z.ZodOptional<z.ZodObject<{
+            allow: z.ZodArray<z.ZodObject<{
+                host: z.ZodString;
+                ports: z.ZodArray<z.ZodNumber>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+        runner: z.ZodOptional<z.ZodObject<{
+            url: z.ZodURL;
+            token: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+        }, z.core.$strict>>;
+        runners: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            url: z.ZodURL;
+            token: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+        }, z.core.$strict>>>;
+        restoreOnResume: z.ZodOptional<z.ZodBoolean>;
+        snapshotEncryption: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>>;
+    elicitation: z.ZodPrefault<z.ZodObject<{
+        channels: z.ZodDefault<z.ZodArray<z.ZodEnum<{
+            app: "app";
+            cli: "cli";
+            control_plane: "control_plane";
+        }>>>;
+        urlAllowHosts: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        requireHttps: z.ZodDefault<z.ZodBoolean>;
+        expiresAfterMs: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strict>>;
+    controlPlane: z.ZodOptional<z.ZodDefault<z.ZodObject<{
+        allowReveal: z.ZodDefault<z.ZodBoolean>;
+        allowAgentStartedRuns: z.ZodDefault<z.ZodBoolean>;
+        reportDirs: z.ZodDefault<z.ZodArray<z.ZodString>>;
+        auth: z.ZodDefault<z.ZodObject<{
+            tokens: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                secret: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+                scopes: z.ZodArray<z.ZodEnum<{
+                    admin: "admin";
+                    approve: "approve";
+                    read: "read";
+                    read_content: "read_content";
+                    reveal: "reveal";
+                    run: "run";
+                }>>;
+                runIds: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            }, z.core.$strict>>>;
+        }, z.core.$strict>>;
+        listen: z.ZodDefault<z.ZodObject<{
+            host: z.ZodDefault<z.ZodString>;
+            port: z.ZodDefault<z.ZodNumber>;
+        }, z.core.$strict>>;
+        tls: z.ZodOptional<z.ZodObject<{
+            certFile: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+            keyFile: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+        }, z.core.$strict>>;
+        allowedHosts: z.ZodDefault<z.ZodArray<z.ZodString>>;
+        rateLimitPerMinute: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strict>>>;
+    rateLimits: z.ZodPrefault<z.ZodObject<{
+        backend: z.ZodDefault<z.ZodEnum<{
+            memory: "memory";
+            postgres: "postgres";
+            redis: "redis";
+        }>>;
+        onUnavailable: z.ZodDefault<z.ZodEnum<{
+            deny: "deny";
+            local: "local";
+        }>>;
+        redis: z.ZodOptional<z.ZodObject<{
+            url: z.core.$ZodBranded<z.ZodString, "SecretRef", "out">;
+            keyPrefix: z.ZodDefault<z.ZodString>;
+            tls: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    deployment: z.ZodPrefault<z.ZodObject<{
+        mode: z.ZodDefault<z.ZodEnum<{
+            multi: "multi";
+            single: "single";
+        }>>;
+    }, z.core.$strict>>;
+    cli: z.ZodOptional<z.ZodObject<{
+        principal: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** The inferred configuration returned by {@link HarnessConfigSchema}. */
+type HarnessConfig = z.infer<typeof HarnessConfigSchema>;
+
+/** Period boundaries used by cross-run quota accounting. */
+declare const UsageLedgerPeriodSchema: z.ZodEnum<{
+    day: "day";
+    hour: "hour";
+    month: "month";
+}>;
+/** Window type associated with a ledger period. */
+type UsageLedgerPeriod = z.infer<typeof UsageLedgerPeriodSchema>;
+/** Runtime schema for one incremental quota usage-ledger update. */
+declare const UsageLedgerDeltaSchema: z.ZodObject<{
+    quotaId: z.ZodString;
+    period: z.ZodEnum<{
+        day: "day";
+        hour: "hour";
+        month: "month";
+    }>;
+    periodStart: z.ZodNumber;
+    costMicros: z.ZodNumber;
+    unknownCostCount: z.ZodOptional<z.ZodNumber>;
+    runsStarted: z.ZodNumber;
+    maxRunsStarted: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Increment applied to a quota usage-ledger period. */
+type UsageLedgerDelta = z.infer<typeof UsageLedgerDeltaSchema>;
+/** Runtime schema for one persisted quota usage-ledger period. */
+declare const UsageLedgerRowSchema: z.ZodObject<{
+    quotaId: z.ZodString;
+    period: z.ZodEnum<{
+        day: "day";
+        hour: "hour";
+        month: "month";
+    }>;
+    periodStart: z.ZodNumber;
+    costMicros: z.ZodNumber;
+    unknownCostCount: z.ZodDefault<z.ZodNumber>;
+    runsStarted: z.ZodNumber;
+}, z.core.$strict>;
+/** Persisted quota usage for one period. */
+type UsageLedgerRow = z.infer<typeof UsageLedgerRowSchema>;
+/** Options for atomically appending events and applying quota usage. */
+interface UsageAppendOptions {
+    /** Quota usage increments committed with the appended events. */
+    readonly usageUpdates: readonly UsageLedgerDelta[];
+    /** Optional execution lease owner. */
+    readonly leaseOwner?: Id;
+}
+/** SHA-256 digest used to persist an SDK idempotency key without storing the key itself. */
+declare const IdempotencyKeyHashSchema: z.ZodString;
+/** Inferred SHA-256 digest type for idempotency key storage. */
+type IdempotencyKeyHash = z.infer<typeof IdempotencyKeyHashSchema>;
+/** Fields needed to atomically take over a stale idempotency-key claim. */
+interface IdempotencyKeyTakeoverOptions {
+    /** Run id currently associated with the key. */
+    readonly expectedRunId: Id;
+    /** Candidate replacement run id. */
+    readonly runId: Id;
+    /** New claim time in epoch milliseconds. */
+    readonly createdAt: number;
+    /** Claims created at or before this timestamp may be replaced. */
+    readonly staleBefore: number;
+}
+/** Summary of a run derived from its stored events. */
+interface RunSummary {
+    /** Run identifier. */
+    runId: Id;
+    /** Timestamp of the run_created event, in epoch milliseconds. */
+    createdAt: number;
+    /** Latest status_changed target, or pending when no status change exists. */
+    status: RunStatus;
+    /** Sequence number of the last stored event. */
+    lastSeq: number;
+    /** Timestamp of the last stored event, in epoch milliseconds. */
+    lastTs: number;
+}
+/** Options for listing runs. */
+interface ListRunsOptions {
+    /** Restrict results to runs with this latest status. */
+    status?: RunStatus;
+    /** Restrict results to direct continuations of this run. */
+    continuationOf?: Id;
+    /** Maximum number of summaries to return. */
+    limit: number;
+    /** Opaque cursor returned by a previous call to listRuns. */
+    cursor?: string;
+}
+/** Options for watching a run's event log. */
+interface WatchOptions {
+    /** First sequence number to yield. */
+    fromSeq: number;
+    /** Stops the subscription when aborted. */
+    signal: AbortSignal;
+    /** Maximum stored events per read batch before the iterator re-reads from storage. */
+    maxBuffered?: number;
+}
+/** Options for watching run summaries and status transitions. */
+interface WatchRunsOptions {
+    /** Restrict emitted summaries to these current or newly entered statuses. */
+    statuses?: readonly RunStatus[];
+    /** Stops the subscription when aborted. */
+    signal: AbortSignal;
+}
+/** Append-only event storage contract. */
+interface EventStore {
+    /**
+     * Validate and append events atomically, assigning consecutive sequence numbers.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @returns The next free sequence number after the append.
+     * @throws SeqConflictError when the stored head differs from expectedSeq.
+     * @throws InvalidEventError when an event is invalid or belongs to another run.
+     */
+    append(runId: Id, events: readonly NewEvent[], expectedSeq: number, leaseOwner?: Id): Promise<{
+        nextSeq: number;
+    }>;
+    /**
+     * Validate and append events and their checkpoint snapshot atomically.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @param snapshot Snapshot associated with exactly one checkpoint_written event.
+     * @returns The next free sequence number after the append.
+     */
+    appendWithSnapshot(runId: Id, events: readonly NewEvent[], expectedSeq: number, snapshot: Snapshot, leaseOwner?: Id): Promise<{
+        nextSeq: number;
+    }>;
+    /**
+     * Atomically append events and apply quota usage updates.
+     * @param runId Run identifier to append to.
+     * @param events Events without their store-assigned sequence numbers.
+     * @param expectedSeq Next sequence number the caller expects.
+     * @param options Quota usage increments committed with the events.
+     * @returns The next free sequence number after the append.
+     */
+    appendWithUsage(runId: Id, events: readonly NewEvent[], expectedSeq: number, options: UsageAppendOptions): Promise<{
+        nextSeq: number;
+    }>;
+    /** Read persisted usage for the requested quota periods. */
+    readUsageLedger(quotaId: Code, period: UsageLedgerPeriod, periodStarts: readonly number[]): Promise<UsageLedgerRow[]>;
+    /** Atomically claim an execution lease for one run until its expiry. */
+    claimRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** Extend a currently owned execution lease, returning false after ownership is lost. */
+    renewRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
+    /** Release a run execution lease only when the supplied owner is current. */
+    releaseRunExecution(runId: Id, owner: Id): Promise<void>;
+    /**
+     * Retrieve the retained snapshot with the greatest atSeq for a run.
+     * @param runId Run identifier to inspect.
+     * @returns The latest snapshot, or undefined when none has been written.
+     */
+    latestSnapshot(runId: Id): Promise<Snapshot | undefined>;
+    /**
+     * Retrieve the most recent retained snapshots, bounded by the requested limit.
+     * @param runId Run identifier to inspect.
+     * @param limit Maximum number of retained snapshots to return.
+     * @returns Snapshots ordered from newest to oldest.
+     */
+    retainedSnapshots(runId: Id, limit: number): Promise<Snapshot[]>;
+    /**
+     * Read events in sequence order. Both range endpoints are inclusive.
+     * @param runId Run identifier to read.
+     * @param range Optional inclusive sequence bounds.
+     * @returns An async iterable of detached event copies.
+     */
+    read(runId: Id, range?: {
+        fromSeq?: number;
+        toSeq?: number;
+    }): AsyncIterable<Event>;
+    /**
+     * Follow a run's event log, yielding stored events before live events in sequence order.
+     * The iterator ends after yielding a terminal status event or when the signal aborts.
+     * @param runId Run identifier to watch.
+     * @param options Starting sequence, abort signal, and optional notification backlog limit.
+     * @returns An ordered stream of decoded events.
+     */
+    watch(runId: Id, options: WatchOptions): AsyncIterable<Event>;
+    /**
+     * Follow run summaries, yielding their current state and subsequent status transitions.
+     * @param options Optional status filter and abort signal.
+     * @returns A stream of run summaries.
+     */
+    watchRuns(options: WatchRunsOptions): AsyncIterable<RunSummary>;
+    /**
+     * Return the next free sequence number for a run.
+     * @param runId Run identifier to inspect.
+     * @returns The next free sequence number, or 0 for an unknown run.
+     */
+    head(runId: Id): Promise<number>;
+    /**
+     * Atomically remove a terminal run, its events, and its snapshots.
+     * @param runId Run identifier to delete.
+     * @returns The number of deleted events, or zero when the run is missing or not terminal.
+     */
+    deleteRun(runId: Id): Promise<number>;
+    /**
+     * List runs ordered by creation timestamp, newest first, with runId cursors.
+     * @param opts Filters and pagination options.
+     * @returns The selected run summaries and an optional cursor for the next page.
+     */
+    listRuns(opts: ListRunsOptions): Promise<{
+        runs: RunSummary[];
+        nextCursor?: string;
+    }>;
+    /**
+     * Resolve a trace to all runs that contain it, ordered by first event appearance.
+     * Replay uses this to resolve trace input and identify related runs.
+     * @param traceId Trace identifier to search for.
+     * @returns Matching run identifiers, or an empty array when none match.
+     * @throws InvalidEventError when traceId is invalid.
+     */
+    findRunsByTrace(traceId: TraceId): Promise<Id[]>;
+    /**
+     * Fetch the next at-least-once batch of events for a sink.
+     * @param sinkId Sink identifier with an independent persisted cursor.
+     * @param limit Maximum number of events to return.
+     * @returns Ordered events and the cursor after the last returned event, or the acked cursor if empty.
+     */
+    fetchOutbox(sinkId: Code, limit: number): Promise<{
+        events: Event[];
+        cursor: number;
+    }>;
+    /**
+     * Advance a sink's outbox cursor monotonically.
+     * @param sinkId Sink identifier.
+     * @param cursor Cursor returned by a prior fetchOutbox call.
+     */
+    ackOutbox(sinkId: Code, cursor: number): Promise<void>;
+    /**
+     * Atomically claim an escalation notification or reclaim an expired unsent claim.
+     * @param approvalId Approval whose notification is being claimed.
+     * @param runId Run containing the approval, used to clean up with run retention.
+     * @param claimedAt Claim time in epoch milliseconds.
+     * @param leaseMs Duration before an unsent claim can be reclaimed.
+     * @returns True only for the call that acquired the claim.
+     */
+    claimApprovalNotification(approvalId: Id, runId: Id, claimedAt: number, leaseMs: number): Promise<boolean>;
+    /**
+     * Mark a successfully delivered escalation notification as sent.
+     * @param approvalId Approval whose notification was delivered.
+     * @param runId Run containing the approval.
+     * @param claimedAt Claim timestamp that identifies the current lease owner.
+     * @param sentAt Successful delivery time in epoch milliseconds.
+     * @returns Whether this claim was still current.
+     */
+    markApprovalNotificationSent(approvalId: Id, runId: Id, claimedAt: number, sentAt: number): Promise<boolean>;
+    /**
+     * Release an escalation claim after notification delivery fails.
+     * @param approvalId Approval whose claim should be released.
+     * @param runId Run containing the approval.
+     * @param claimedAt Claim timestamp that identifies the current lease owner.
+     */
+    releaseApprovalNotification(approvalId: Id, runId: Id, claimedAt: number): Promise<void>;
+    /**
+     * Atomically consume a single-use request state, pruning expired entries first.
+     * @param stateId Request-state identifier.
+     * @param expiresAt Expiry timestamp in epoch milliseconds.
+     * @param now Current timestamp in epoch milliseconds.
+     * @returns True only when this call consumed an unused state.
+     */
+    consumeConfirmationState(stateId: string, expiresAt: number, now: number): Promise<boolean>;
+    /**
+     * Persist an idempotency hash or return the run id already associated with it.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param runId Candidate run identifier for a new idempotency hash.
+     * @param createdAt Claim time in epoch milliseconds.
+     * @returns The candidate run id when inserted, otherwise the existing run id.
+     */
+    claimIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id, createdAt: number): Promise<Id>;
+    /**
+     * Atomically replace an old claim when its run has no events.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param options Expected owner, replacement id, and staleness cutoff.
+     * @returns True only when this call replaced the expected claim.
+     */
+    takeoverIdempotencyKey(keyHash: IdempotencyKeyHash, options: IdempotencyKeyTakeoverOptions): Promise<boolean>;
+    /**
+     * Release a newly claimed key when its run failed before becoming durable.
+     * @param keyHash SHA-256 digest of the caller's idempotency key.
+     * @param runId Candidate run identifier that owns the claim.
+     */
+    releaseIdempotencyKey(keyHash: IdempotencyKeyHash, runId: Id): Promise<void>;
+    /** Release resources held by the store. */
+    close(): Promise<void>;
+}
+
+/** Input for one bounded event-store key-rotation batch. */
+declare const ReencryptBatchInputSchema: z.ZodObject<{
+    targetKeyId: z.ZodString;
+    limit: z.ZodDefault<z.ZodNumber>;
+    afterCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred event-store rotation input. */
+type ReencryptBatchInput = z.input<typeof ReencryptBatchInputSchema>;
+/** Result of one event-store key-rotation batch. */
+declare const StoreReencryptBatchResultSchema: z.ZodObject<{
+    processed: z.ZodNumber;
+    nextCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred event-store rotation result. */
+type StoreReencryptBatchResult = z.infer<typeof StoreReencryptBatchResultSchema>;
+/** Number of event or snapshot rows that use a key. */
+declare const StoreKeyRowCountSchema: z.ZodObject<{
+    keyId: z.ZodString;
+    count: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred event-store key-usage count. */
+type StoreKeyRowCount = z.infer<typeof StoreKeyRowCountSchema>;
+/** Store maintenance contract used by key rotation and retirement. */
+interface StoreKeyRotation {
+    /**
+     * Re-encrypt a stable batch of events and snapshots.
+     * @param input Target key, batch size, and optional continuation cursor.
+     */
+    reencryptBatch(input: ReencryptBatchInput): Promise<StoreReencryptBatchResult>;
+    /** Count encrypted event and snapshot rows grouped by key identifier. */
+    countRowsByKey(): Promise<readonly StoreKeyRowCount[]>;
+}
+
+/** Validated enqueue request. Idempotency values are hashed before persistence. */
+declare const EnqueueRunJobSchema: z.ZodObject<{
+    kind: z.ZodEnum<{
+        continue: "continue";
+        resume: "resume";
+        start: "start";
+    }>;
+    runId: z.ZodString;
+    priority: z.ZodDefault<z.ZodNumber>;
+    availableAt: z.ZodOptional<z.ZodNumber>;
+    maxAttempts: z.ZodOptional<z.ZodNumber>;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred validated enqueue request type. */
+type EnqueueRunJob = z.input<typeof EnqueueRunJobSchema>;
+/** Runtime schema for a persisted active queue job. */
+declare const RunQueueJobSchema: z.ZodObject<{
+    jobId: z.ZodString;
+    kind: z.ZodEnum<{
+        continue: "continue";
+        resume: "resume";
+        start: "start";
+    }>;
+    runId: z.ZodString;
+    priority: z.ZodNumber;
+    availableAt: z.ZodNumber;
+    attempts: z.ZodNumber;
+    maxAttempts: z.ZodNumber;
+    leaseOwner: z.ZodOptional<z.ZodString>;
+    leaseExpiresAt: z.ZodOptional<z.ZodNumber>;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+    lastErrorCode: z.ZodOptional<z.ZodString>;
+    createdAt: z.ZodNumber;
+    updatedAt: z.ZodNumber;
+}, z.core.$strict>;
+/** Metadata-only queue job. */
+type RunQueueJob = z.infer<typeof RunQueueJobSchema>;
+/** Persisted quota identity used while deciding whether a run may be claimed. */
+declare const RunQueueRunIdentitySchema: z.ZodObject<{
+    runId: z.ZodString;
+    requestedBy: z.ZodOptional<z.ZodString>;
+    role: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred identity metadata for one queued run. */
+type RunQueueRunIdentity = z.infer<typeof RunQueueRunIdentitySchema>;
+/** Synchronous quota admission check executed inside the atomic claim transaction. */
+type RunQueueClaimGuard = (identity: RunQueueRunIdentity, activeRuns: readonly RunQueueRunIdentity[], alreadyRunning: boolean) => boolean;
+/** Optional admission check used to defer jobs that exceed configured run quotas. */
+interface RunQueueClaimOptions {
+    readonly canClaim: RunQueueClaimGuard;
+    readonly onDeferred?: (identity: RunQueueRunIdentity) => void;
+}
+/** Result of failing a leased job. */
+declare const RunQueueFailResultSchema: z.ZodEnum<{
+    dead: "dead";
+    lease_lost: "lease_lost";
+    retry: "retry";
+}>;
+/** Inferred queue failure outcome. */
+type RunQueueFailResult = z.infer<typeof RunQueueFailResultSchema>;
+/** Metadata retained for a dead-lettered job. */
+declare const RunQueueDeadLetterSchema: z.ZodObject<{
+    jobId: z.ZodString;
+    kind: z.ZodEnum<{
+        continue: "continue";
+        resume: "resume";
+        start: "start";
+    }>;
+    runId: z.ZodString;
+    attempts: z.ZodNumber;
+    maxAttempts: z.ZodNumber;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+    lastErrorCode: z.ZodString;
+    createdAt: z.ZodNumber;
+    deadAt: z.ZodNumber;
+}, z.core.$strict>;
+/** Metadata-only dead-letter entry. */
+type RunQueueDeadLetter = z.infer<typeof RunQueueDeadLetterSchema>;
+/** Durable database-backed queue contract. */
+interface RunQueue {
+    /** Insert a job or return the matching active job, preserving wake-ups during a lease. */
+    enqueue(job: EnqueueRunJob): Promise<RunQueueJob>;
+    /** Atomically lease up to `limit` available jobs to one worker. */
+    claim(workerId: string, limit: number, leaseMs: number, options?: RunQueueClaimOptions): Promise<RunQueueJob[]>;
+    /** Extend the current, unexpired lease when it is still owned by this worker. */
+    heartbeat(jobId: string, workerId: string, leaseMs: number): Promise<boolean>;
+    /** Finish a leased job, retaining it when a wake-up arrived during execution. */
+    complete(jobId: string, workerId: string): Promise<boolean>;
+    /** Retry with exponential backoff or move the exhausted job to dead letters. */
+    fail(jobId: string, workerId: string, errorCode: string, retryAfterMs: number): Promise<RunQueueFailResult>;
+    /** Return a currently leased job to the ready queue immediately. */
+    release(jobId: string, workerId: string): Promise<boolean>;
+    /** Read a dead-letter entry by job ID. */
+    getDeadLetter(jobId: string): Promise<RunQueueDeadLetter | undefined>;
+    /** Close this queue's database connection. */
+    close(): Promise<void>;
+}
+
+declare function validEnforcementResultSchema<Schema extends z.ZodType>(outputSchema: Schema): z.ZodObject<{
+    value: Schema;
+    valid: z.ZodLiteral<true>;
+    rungUsed: z.ZodEnum<{
+        native: "native";
+        prompt: "prompt";
+        tool: "tool";
+    }>;
+}, z.core.$strict>;
+declare function invalidEnforcementResultSchema(): z.ZodObject<{
+    issues: z.ZodArray<z.ZodObject<{
+        path: z.ZodArray<z.ZodUnion<readonly [z.ZodString, z.ZodNumber]>>;
+        code: z.ZodString;
+        expected: z.ZodOptional<z.ZodEnum<{
+            array: "array";
+            boolean: "boolean";
+            integer: "integer";
+            null: "null";
+            number: "number";
+            object: "object";
+            string: "string";
+        }>>;
+    }, z.core.$strict>>;
+    valid: z.ZodLiteral<false>;
+    rungUsed: z.ZodOptional<z.ZodEnum<{
+        native: "native";
+        prompt: "prompt";
+        tool: "tool";
+    }>>;
+}, z.core.$strict>;
+/** Creates the runtime contract for the result of validating structured model output. */
+declare function createEnforcementResultSchema<Schema extends z.ZodType>(outputSchema: Schema): z.ZodDiscriminatedUnion<[
+    ReturnType<typeof validEnforcementResultSchema<Schema>>,
+    ReturnType<typeof invalidEnforcementResultSchema>
+], "valid">;
+/** Inferred structured-output result for the caller's output schema. */
+type EnforcementResult<Schema extends z.ZodType = z.ZodType> = z.infer<ReturnType<typeof createEnforcementResultSchema<Schema>>>;
+/** Inferred result for output validated while preserving its tokenized JSON value. */
+type TokenizedEnforcementResult = z.infer<ReturnType<typeof createEnforcementResultSchema<typeof JsonValue>>>;
+/** Value-preserving result returned by an asynchronous structured-output validator. */
+declare const ValueTransformResultSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    ok: z.ZodLiteral<true>;
+    tokenized: z.ZodJSONSchema;
+}, z.core.$strict>, z.ZodObject<{
+    ok: z.ZodLiteral<false>;
+    issues: z.ZodArray<z.ZodObject<{
+        path: z.ZodArray<z.ZodUnion<readonly [z.ZodString, z.ZodNumber]>>;
+        code: z.ZodString;
+        expected: z.ZodOptional<z.ZodEnum<{
+            array: "array";
+            boolean: "boolean";
+            integer: "integer";
+            null: "null";
+            number: "number";
+            object: "object";
+            string: "string";
+        }>>;
+    }, z.core.$strict>>;
+}, z.core.$strict>], "ok">;
+/** Inferred value-preserving result returned by an asynchronous structured-output validator. */
+type ValueTransformResult = z.infer<typeof ValueTransformResultSchema>;
+/** Optional asynchronous validator that can validate without exposing a transformed raw value. */
+type ValueTransform = (outputSchema: z.ZodType, tokenizedValue: JsonValue) => Promise<ValueTransformResult>;
+
+/** Clock used by provider adapters for deterministic elapsed-time measurements. */
+interface Clock$2 {
+    /** Returns the current time as epoch milliseconds. */
+    now(): number;
+}
+/** Identifier generator available to provider adapters. */
+interface IdGenerator$1 {
+    /** Returns the next identifier. */
+    next(): Id;
+}
+/** Runtime context supplied to each adapter call. */
+interface ProviderContext {
+    readonly signal: AbortSignal;
+    readonly ids: IdGenerator$1;
+    readonly clock: Clock$2;
+    /** Idle interval used by stream wrappers that perform post-assembly work. */
+    readonly idleTimeoutMs?: number;
+    /** Epoch-millisecond run deadline, when supplied by the budget tracker. */
+    readonly deadlineTs?: number;
+}
+/** Provider-neutral completion returned by an adapter. */
+declare const ProviderResultSchema: z.ZodObject<{
+    parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">>;
+    usage: z.ZodObject<{
+        inputTokens: z.ZodNumber;
+        outputTokens: z.ZodNumber;
+        cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+        cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+        costMicros: z.ZodOptional<z.ZodNumber>;
+        cost: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"known">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"estimated">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"partial">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"unknown">;
+        }, z.core.$strict>], "state">>;
+        usageComplete: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred provider-neutral adapter completion. */
+type ProviderResult = z.infer<typeof ProviderResultSchema>;
+/** Progress metadata shared with gateway subscribers; deliberately excludes response content. */
+declare const ModelProgressSchema: z.ZodObject<{
+    requestId: z.ZodString;
+    outputTokens: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred count-only model progress update. */
+type ModelProgress = z.infer<typeof ModelProgressSchema>;
+/** One provider-neutral update emitted while a response is being generated. */
+declare const ProviderDeltaSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    type: z.ZodLiteral<"text">;
+    index: z.ZodNumber;
+    text: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"tool_call">;
+    index: z.ZodNumber;
+    callId: z.ZodOptional<z.ZodString>;
+    toolId: z.ZodOptional<z.ZodString>;
+    arguments: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"opaque">;
+    part: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        type: z.ZodLiteral<"text">;
+        text: z.ZodString;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_call">;
+        callId: z.ZodString;
+        toolId: z.ZodString;
+        args: z.ZodJSONSchema;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"tool_result">;
+        callId: z.ZodString;
+        result: z.ZodJSONSchema;
+        isError: z.ZodBoolean;
+    }, z.core.$strict>, z.ZodObject<{
+        type: z.ZodLiteral<"opaque">;
+        provider: z.ZodString;
+        blob: z.ZodJSONSchema;
+    }, z.core.$strict>], "type">;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"activity">;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"usage">;
+    usage: z.ZodObject<{
+        inputTokens: z.ZodNumber;
+        outputTokens: z.ZodNumber;
+        cacheReadTokens: z.ZodOptional<z.ZodNumber>;
+        cacheWriteTokens: z.ZodOptional<z.ZodNumber>;
+        costMicros: z.ZodOptional<z.ZodNumber>;
+        cost: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"known">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"estimated">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"partial">;
+            amountMicros: z.ZodNumber;
+        }, z.core.$strict>, z.ZodObject<{
+            version: z.ZodLiteral<1>;
+            state: z.ZodLiteral<"unknown">;
+        }, z.core.$strict>], "state">>;
+        usageComplete: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"finish">;
+    finishReason: z.ZodString;
+    latencyMs: z.ZodNumber;
+}, z.core.$strict>], "type">;
+/** Inferred provider-neutral response update. */
+type ProviderDelta = z.infer<typeof ProviderDeltaSchema>;
+/** Translates one provider's wire format to and from normalized model types. */
+interface ProviderAdapter {
+    readonly provider: Code;
+    /** Built-in provider kind used for capability and schema-rule lookup. */
+    readonly kind: "anthropic" | "azure_openai" | "bedrock" | "cassette" | "openai" | "openai_compatible" | "vertex";
+    /** Trust assigned to the provider, when supplied by its configuration. */
+    readonly trust?: "hosted" | "local";
+    /** Default maximum response-token count used when the request does not specify one. */
+    readonly maxOutputTokens?: number;
+    readonly capabilities?: Partial<Capabilities>;
+    /**
+     * Completes a request without retries, repairs, or output-schema enforcement.
+     *
+     * @param request - JSON-serializable normalized model request.
+     * @param context - Cancellation signal and deterministic runtime dependencies.
+     * @returns Normalized provider output.
+     */
+    complete(request: ModelRequest$1, context: ProviderContext): Promise<ProviderResult>;
+    /** Streams normalized provider deltas when the provider supports streaming. */
+    stream?(request: ModelRequest$1, context: ProviderContext): AsyncIterable<ProviderDelta>;
+}
+
+/** Provider result augmented with output enforcement details. */
+type ModelGatewayResponse<OutputSchema extends z.ZodType = z.ZodType> = ModelResponse & {
+    readonly providerBlobs: JsonValue;
+    readonly enforcement?: EnforcementResult<OutputSchema>;
+};
+/** Provider result retaining a tokenized output value. */
+type TokenizedModelGatewayResponse = ModelResponse & {
+    readonly providerBlobs: JsonValue;
+    readonly enforcement?: TokenizedEnforcementResult;
+};
+
+/** Workspace-relative range in bytes. */
+interface WorkspaceReadRange {
+    readonly offset: number;
+    readonly length: number;
+}
+/**
+ * Workspace access used by output offloading.
+ *
+ * Implementations must keep paths under `.harness/offload/`, reject traversal and
+ * absolute paths, and refuse symlinks. Filesystem-backed implementations must
+ * resolve the final path and reject any symlink or real path outside the real
+ * `.harness/offload/` directory.
+ */
+interface WorkspacePort {
+    /**
+     * Writes bytes to an offload path.
+     *
+     * @param path - Workspace-relative path below `.harness/offload/`.
+     * @param data - Bytes to persist.
+     */
+    write(path: string, data: Uint8Array): Promise<void>;
+    /** Publishes every file in a batch or leaves no batch file visible. */
+    writeBatch(entries: readonly {
+        readonly path: string;
+        readonly data: Uint8Array;
+    }[]): Promise<void>;
+    /** Reads bytes from an offload path, optionally selecting a byte range.
+     * @param path - Workspace-relative path below `.harness/offload/`.
+     * @param range - Optional byte offset and length.
+     * @returns A copy of the requested bytes.
+     * @throws WorkspaceFileNotFoundError when the file does not exist; ranges beyond EOF return empty bytes.
+     */
+    read(path: string, range?: WorkspaceReadRange): Promise<Uint8Array>;
+}
+
+/** Runtime schema for the stable placeholder token format. */
+declare const Token: z.ZodString;
+/** A run-scoped placeholder for a sensitive value. */
+type Token = z.infer<typeof Token>;
+
+/** Context identifying the trust boundary for a detokenization. */
+declare const VaultResolveContextSchema: z.ZodObject<{
+    boundary: z.ZodEnum<{
+        model_input: "model_input";
+        tool_input: "tool_input";
+        ui: "ui";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred context required when resolving a token. */
+type VaultResolveContext = z.infer<typeof VaultResolveContextSchema>;
+/** Metadata emitted after a token resolution attempt. */
+declare const VaultAuditSchema: z.ZodObject<{
+    runId: z.ZodString;
+    boundary: z.ZodEnum<{
+        model_input: "model_input";
+        tool_input: "tool_input";
+        ui: "ui";
+    }>;
+    action: z.ZodEnum<{
+        blocked: "blocked";
+        detokenized: "detokenized";
+    }>;
+    toolId: z.ZodOptional<z.ZodString>;
+    entities: z.ZodArray<z.ZodObject<{
+        type: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+/** Inferred metadata-only vault audit record. */
+type VaultAudit = z.infer<typeof VaultAuditSchema>;
+/** Resolves a run-scoped token to its raw value. */
+interface VaultResolver {
+    /**
+     * Resolve a token at a named trust boundary.
+     * @param runId Run that owns the token.
+     * @param token Token to resolve.
+     * @param context Boundary and optional tool identity for the resolution.
+     * @returns The original trimmed value, or undefined when unknown.
+     */
+    resolve(runId: Id, token: Token, context: VaultResolveContext): Promise<string | undefined>;
+}
+
+/** Receives a metadata-only record for each detokenization action. */
+type VaultAuditHandler = (audit: VaultAudit) => Promise<void> | void;
+/** Resolves the root vault scope for a run, including scopes restored from durable run data. */
+type VaultScopeResolver = (runId: Id) => Id | Promise<Id>;
+/** Adds metadata-only audit records to a vault resolver. */
+declare class AuditingVaultResolver implements VaultResolver {
+    private readonly inner;
+    private readonly onAudit;
+    private readonly scopeOf;
+    /**
+     * Create a resolver that audits successful and unknown-token resolutions.
+     *
+     * @param inner Resolver used to look up token values.
+     * @param onAudit Handler that records metadata without receiving token values.
+     */
+    constructor(inner: VaultResolver, onAudit: VaultAuditHandler, scopeOf?: VaultScopeResolver);
+    /**
+     * Resolve and audit a single token.
+     *
+     * @param runId Run that owns the token.
+     * @param token Token to resolve.
+     * @param context Boundary and optional tool identity for the resolution.
+     * @returns The original value, or undefined when unknown.
+     */
+    resolve(runId: Id, token: Token, context: VaultResolveContext, onAudit?: VaultAuditHandler): Promise<string | undefined>;
+    /**
+     * Resolve tokens and aggregate audit counts by entity type and outcome.
+     *
+     * @param runId Run that owns the tokens.
+     * @param tokens Tokens to resolve.
+     * @param context Boundary and optional tool identity for the resolutions.
+     * @returns Values in the same order as the tokens, with undefined for unknown tokens.
+     */
+    resolveMany(runId: Id, tokens: readonly Token[], context: VaultResolveContext, onAudit?: VaultAuditHandler): Promise<(string | undefined)[]>;
+}
+
+/** Input for one bounded vault key-rotation batch. */
+declare const VaultReencryptBatchInputSchema: z.ZodObject<{
+    targetKeyId: z.ZodString;
+    limit: z.ZodDefault<z.ZodNumber>;
+    afterCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred vault key-rotation batch input. */
+type VaultReencryptBatchInput = z.input<typeof VaultReencryptBatchInputSchema>;
+/** Result of one vault key-rotation batch. */
+declare const ReencryptBatchResultSchema: z.ZodObject<{
+    processed: z.ZodNumber;
+    nextCursor: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred result of a key-rotation batch. */
+type ReencryptBatchResult = z.infer<typeof ReencryptBatchResultSchema>;
+/** Number of encrypted vault entries that reference each key. */
+declare const VaultKeyRowCountSchema: z.ZodObject<{
+    keyId: z.ZodString;
+    count: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred vault key-usage count. */
+type VaultKeyRowCount = z.infer<typeof VaultKeyRowCountSchema>;
+/** Administrative operations required for safe vault key retirement. */
+interface VaultKeyRotation {
+    /**
+     * Re-encrypt a stable batch and optionally return a cursor for resuming.
+     * @param input Target key, batch size, and an optional continuation cursor.
+     */
+    reencryptBatch(input: VaultReencryptBatchInput): Promise<ReencryptBatchResult>;
+    /** Count rows that still reference each encryption or lookup key. */
+    countRowsByKey(): Promise<readonly VaultKeyRowCount[]>;
+}
+
+/** A validated MRTR elicitation request with its server-assigned correlation key. */
+declare const ValidatedInputRequestSchema: z.ZodObject<{
+    inputKey: z.ZodString;
+    mode: z.ZodEnum<{
+        form: "form";
+        url: "url";
+    }>;
+    message: z.ZodString;
+    requestedSchema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
+                date: "date";
+                email: "email";
+                uri: "uri";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                integer: "integer";
+                number: "number";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    url: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Inferred validated MRTR request. */
+type ValidatedInputRequest = z.infer<typeof ValidatedInputRequestSchema>;
+
+/** Durable request data handed from the MCP boundary to the run loop. */
+interface ElicitationInputRequired {
+    readonly callId: Id;
+    readonly serverId: Code;
+    readonly source?: "mcp_legacy" | "mcp_mrtr";
+    readonly round: number;
+    readonly inputRequests: readonly ValidatedInputRequest[];
+    readonly sensitiveInputKeys: readonly string[];
+    readonly policyDeclinedInputKeys?: readonly string[];
+    readonly maxPerRun: number;
+    readonly signal?: AbortSignal;
+    readonly requestState?: string;
+}
+/** Outcome after core has durably recorded an MRTR input-required response. */
+type ElicitationInputOutcome = {
+    readonly kind: "suspend";
+} | {
+    readonly kind: "retry";
+    readonly inputResponses: Readonly<Record<string, InputResponse>>;
+} | {
+    readonly kind: "error";
+    readonly errorCode: "mcp_input_rate_limited" | "mcp_input_request_invalid";
+};
+/** Core-owned durable handler for MCP multi-round-trip input requests. */
+interface ElicitationPort {
+    handleInputRequired(input: ElicitationInputRequired): Promise<ElicitationInputOutcome>;
+    /** Records and presents one legacy live request, returning its durable human resolution. */
+    handleLegacyLive?(input: LegacyElicitationInput): Promise<InputResponse | undefined>;
+    /** Records a timeout resolution for a legacy request that received no channel answer. */
+    recordLegacyTimeout?(input: LegacyElicitationInput): Promise<void>;
+    /** Records a request and policy decline without presenting it to a human. */
+    recordLegacyPolicyDecline?(input: LegacyElicitationInput): Promise<void>;
+    /** Notifies the run loop that a known legacy URL elicitation completed server-side. */
+    onLegacyComplete?(input: Omit<LegacyElicitationInput, "maxPerRun" | "onRateLimited" | "request" | "signal" | "timeoutMs">): void;
+}
+/** Retry material supplied by the resume planner for the same MCP tool call. */
+interface ElicitationRetry {
+    readonly inputResponses: Readonly<Record<string, InputResponse>>;
+    readonly round: number;
+    readonly source?: "mcp_legacy" | "mcp_mrtr";
+    readonly requestState?: string;
+}
+/** Legacy live request presented while its originating server tool call is in flight. */
+interface LegacyElicitationInput {
+    readonly callId: Id;
+    readonly serverId: Code;
+    readonly elicitationId: string;
+    readonly request: ValidatedInputRequest;
+    readonly timeoutMs: number;
+    readonly maxPerRun: number;
+    /** Reports a cap rejection without exposing or recording the rejected request. */
+    readonly onRateLimited?: () => void;
+    readonly signal: AbortSignal;
+}
+
+/** OAuth state encrypted as one issuer-bound row in the MCP credential database. */
+declare const OAuthCredentialRecordSchema: z.ZodObject<{
+    issuer: z.ZodOptional<z.ZodString>;
+    clientInformation: z.ZodOptional<z.ZodObject<{
+        client_id: z.ZodString;
+        client_secret: z.ZodOptional<z.ZodString>;
+        client_id_issued_at: z.ZodOptional<z.ZodNumber>;
+        client_secret_expires_at: z.ZodOptional<z.ZodNumber>;
+        issuer: z.ZodOptional<z.ZodString>;
+        redirect_uris: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        token_endpoint_auth_method: z.ZodOptional<z.ZodString>;
+        grant_types: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        response_types: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        application_type: z.ZodOptional<z.ZodString>;
+        client_name: z.ZodOptional<z.ZodString>;
+        client_uri: z.ZodOptional<z.ZodString>;
+        logo_uri: z.ZodOptional<z.ZodString>;
+        scope: z.ZodOptional<z.ZodString>;
+        contacts: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        tos_uri: z.ZodOptional<z.ZodString>;
+        policy_uri: z.ZodOptional<z.ZodString>;
+        jwks_uri: z.ZodOptional<z.ZodString>;
+        jwks: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
+        software_id: z.ZodOptional<z.ZodString>;
+        software_version: z.ZodOptional<z.ZodString>;
+        software_statement: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
+    tokens: z.ZodOptional<z.ZodObject<{
+        access_token: z.ZodString;
+        id_token: z.ZodOptional<z.ZodString>;
+        token_type: z.ZodString;
+        expires_in: z.ZodOptional<z.ZodNumber>;
+        scope: z.ZodOptional<z.ZodString>;
+        refresh_token: z.ZodOptional<z.ZodString>;
+        issuer: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
+    codeVerifier: z.ZodOptional<z.ZodString>;
+    state: z.ZodOptional<z.ZodString>;
+    redirectUrl: z.ZodOptional<z.ZodURL>;
+}, z.core.$strict>;
+/** Inferred state persisted by {@link OAuthTokenStore}. */
+type OAuthCredentialRecord = z.infer<typeof OAuthCredentialRecordSchema>;
+/**
+ * Stores MCP OAuth credentials in a dedicated SQLite file, encrypted with AES-GCM and bound to
+ * the configured server id as associated data.
+ */
+declare class OAuthTokenStore {
+    #private;
+    private constructor();
+    /**
+     * Opens the credential database and restricts its directory and file permissions.
+     *
+     * @param path - Dedicated SQLite file path, or `:memory:` for tests.
+     * @param keys - Key provider used for encryption and decryption.
+     * @returns The open encrypted credential store.
+     */
+    static open(path: string, keys: KeyProvider): Promise<OAuthTokenStore>;
+    /** Returns decrypted credentials for one server, or `undefined` when none are stored. */
+    load(serverId: string): Promise<OAuthCredentialRecord | undefined>;
+    /** Encrypts and stores the validated OAuth credentials for one server. */
+    save(serverId: string, value: OAuthCredentialRecord): Promise<void>;
+    /** Deletes every stored credential for one server id. */
+    delete(serverId: string): void;
+    /** Closes the dedicated SQLite connection. */
+    close(): void;
+}
+
+/** Safe log events emitted by MCP transport and connection lifecycle operations. */
+type McpLogEvent = {
+    readonly code: "mcp_stderr";
+    readonly serverId: Code;
+    readonly bytes: number;
+} | {
+    readonly code: "mcp_tools_excluded";
+    readonly serverId: Code;
+    readonly count: number;
+} | {
+    readonly code: "mcp_connect_failed" | "mcp_connect_timeout" | "mcp_discovery_failed" | "mcp_pool_connect_failed" | "mcp_tools_refresh_failed";
+    readonly serverId: Code;
+};
+/** Receives only bounded MCP status codes and integer stderr byte counts. */
+interface McpLogger {
+    /** Emits one safe event without server-provided text. */
+    log(event: McpLogEvent): void;
+}
+
+/** Dependencies injected at the connection boundary. */
+interface McpConnectionDependencies {
+    /** Resolves validated server secret references when a transport is created. */
+    readonly resolveSecret: (ref: SecretRef, signal?: AbortSignal) => Promise<string>;
+    /** Optional logger that accepts only safe codes and stderr byte counts. */
+    readonly logger?: McpLogger;
+    /** Encrypted per-server credentials used by configured OAuth HTTP transports. */
+    readonly oauthTokenStore?: OAuthTokenStore;
+    /** Injectable reconnect delay used by tests and host runtimes. */
+    readonly sleep?: (milliseconds: number) => Promise<void>;
+    /** Process environment source for the stdio PATH allowlist. */
+    readonly env?: Readonly<Record<string, string | undefined>>;
+    /** Optional transport factory for in-memory tests and embedded transports. */
+    readonly createTransport?: (config: ServerConfig, signal?: AbortSignal) => Promise<Transport> | Transport;
+    /** Injectable clock returning current epoch milliseconds. */
+    readonly now?: () => number;
+}
+
+/** Binary payload retained outside the JSON-safe MCP result envelope. */
+interface McpResultArtifactPayload {
+    readonly partIndex: number;
+    readonly target: "data" | "resource.blob";
+    readonly mimeType: string;
+    readonly bytes: Uint8Array;
+    readonly sha256: string;
+}
+
+/** Safe tool result structurally compatible with the core tool port. */
+interface McpToolExecutionResult {
+    readonly artifacts?: readonly McpResultArtifactPayload[];
+    readonly resultLimitBytes?: number;
+    readonly suspend?: boolean;
+    readonly suspendReason?: "awaiting_input";
+    readonly outcome: "error" | "ok";
+    readonly result: JsonValue;
+    readonly errorCode?: string;
+}
+
+/** A tool-intent event that has not yet received a result. */
+type ToolIntentEvent = Extract<Event, {
+    type: "tool_intent";
+}>;
+/** An approval request that has not yet been resolved. */
+type ApprovalRequestedEvent = Extract<Event, {
+    type: "approval_requested";
+}>;
+/** An input request that has not yet been resolved. */
+type InputRequestedEvent = Extract<Event, {
+    type: "input_requested";
+}>;
+/** A durable resolution of a human input request. */
+type InputResolvedEvent = Extract<Event, {
+    type: "input_resolved";
+}>;
+type CheckpointWrittenEvent = Extract<Event, {
+    type: "checkpoint_written";
+}>;
+/** State derived from the append-only events for one run. */
+interface RunState {
+    readonly status: RunStatus;
+    readonly nextSeq: number;
+    readonly plan?: JsonValue;
+    readonly steps: number;
+    readonly usage: {
+        readonly inputTokens: number;
+        readonly outputTokens: number;
+        readonly costMicros: number;
+        readonly cost: CostTotal;
+    };
+    readonly pendingToolCalls: ReadonlyMap<ToolIntentEvent["callId"], ToolIntentEvent>;
+    readonly toolExecutionStarted?: ReadonlySet<ToolIntentEvent["callId"]>;
+    readonly toolExecutionAttempts: ReadonlyMap<ToolIntentEvent["callId"], number>;
+    readonly toolExecutionRounds?: ReadonlyMap<ToolIntentEvent["callId"], number>;
+    readonly pendingApprovals: ReadonlyMap<ApprovalRequestedEvent["approvalId"], ApprovalRequestedEvent>;
+    readonly approvalRequests: ReadonlyMap<ApprovalRequestedEvent["approvalId"], ApprovalRequestedEvent>;
+    readonly resolvedApprovals: ReadonlyMap<ApprovalRequestedEvent["approvalId"], Extract<Event, {
+        type: "approval_resolved";
+    }>>;
+    readonly inputRequests: ReadonlyMap<InputRequestedEvent["requestId"], InputRequestedEvent>;
+    readonly pendingInputs: ReadonlyMap<InputRequestedEvent["requestId"], InputRequestedEvent>;
+    readonly resolvedInputs: ReadonlyMap<InputResolvedEvent["requestId"], InputResolvedEvent>;
+    readonly lastCheckpoint?: {
+        readonly checkpointId: CheckpointWrittenEvent["checkpointId"];
+        readonly atSeq: number;
+    };
+    readonly segmentId: Event["segmentId"];
+    readonly startedAt: number;
+    readonly lastTs: number;
+    readonly suspendedTimeMs: number;
+    readonly suspendedAt?: number;
+}
+
+/** Optional completion metadata recorded before a recovered tool result. */
+interface ToolResumeCompletion {
+    readonly childRunId: Id;
+    readonly outcome: "cancelled" | "completed" | "failed";
+    readonly inputTokens: number;
+    readonly outputTokens: number;
+    readonly steps?: number;
+    readonly cost: CostTotal;
+}
+/** Result of reconciling a dangling intent with tool-specific durable state. */
+type ToolResumeDecision = {
+    readonly kind: "rerun";
+} | {
+    readonly kind: "shutdown";
+} | {
+    readonly kind: "result";
+    readonly execution: ToolExecutionResult;
+    readonly completion?: ToolResumeCompletion;
+} | {
+    readonly kind: "suspend";
+};
+/** State available to a tool-specific resume strategy. */
+interface ToolResumeContext {
+    readonly runId: Id;
+    readonly signal: AbortSignal;
+    readonly toolRegistry: ToolPort;
+}
+/** Resolves dangling intents using tool-specific durable recovery semantics. */
+interface ToolResumeStrategy {
+    onDanglingIntent(call: ModelToolCall, state: RunState, context: ToolResumeContext): Promise<ToolResumeDecision>;
+}
+
+/** Strict model input for the built-in `agent.ask_user` tool. */
+declare const AskUserInputSchema: z.ZodObject<{
+    question: z.ZodString;
+    schema: z.ZodOptional<z.ZodPreprocess<z.ZodObject<{
+        type: z.ZodLiteral<"object">;
+        title: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        properties: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodObject<{
+            type: z.ZodLiteral<"string">;
+            minLength: z.ZodOptional<z.ZodNumber>;
+            maxLength: z.ZodOptional<z.ZodNumber>;
+            format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
+                date: "date";
+                email: "email";
+                uri: "uri";
+            }>>;
+            default: z.ZodOptional<z.ZodString>;
+            enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            oneOf: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                const: z.ZodString;
+                title: z.ZodString;
+            }, z.core.$strict>>>;
+            pattern: z.ZodOptional<z.ZodString>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodEnum<{
+                integer: "integer";
+                number: "number";
+            }>;
+            minimum: z.ZodOptional<z.ZodNumber>;
+            maximum: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodNumber>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"boolean">;
+            default: z.ZodOptional<z.ZodBoolean>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"array">;
+            items: z.ZodUnion<readonly [z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                enum: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"string">;
+                anyOf: z.ZodArray<z.ZodObject<{
+                    const: z.ZodString;
+                    title: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>]>;
+            minItems: z.ZodOptional<z.ZodNumber>;
+            maxItems: z.ZodOptional<z.ZodNumber>;
+            default: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            title: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>]>>;
+        required: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    }, z.core.$strict>, unknown>>;
+    expiresInMs: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+/** Inferred model input for `agent.ask_user`. */
+type AskUserInput = z.infer<typeof AskUserInputSchema>;
+
+/** Provider-neutral request contract shared with the model gateway. */
+type ModelRequest = ModelRequest$1;
+/** Identifies the active run, cancellation signal, and optional wall-clock deadline. */
+interface RunContext {
+    readonly runId: Id;
+    readonly signal: AbortSignal;
+    /** Strict spend admission disables hidden retries and repair dispatches. */
+    readonly strictSpendReservations?: boolean;
+    /** Policy for model-call costs that cannot be fully calculated. */
+    readonly unknownCostPolicy?: RunConfig["budgets"]["unknownCostPolicy"];
+    /** Count-only output progress emitted by the active model request. */
+    readonly onProgress?: (progress: ModelProgress) => void;
+    /** Durable MRTR handler installed by the core tool step. */
+    readonly elicitation?: ElicitationPort;
+    /** Durable human-input handler installed for the built-in `agent.ask_user` tool. */
+    readonly askUser?: (request: AskUserInput) => Promise<ToolExecutionResult>;
+    /** Resolved MRTR responses for a retried MCP call. */
+    readonly inputRetry?: ElicitationRetry;
+    /** The active run's available tools, used to prevent children from widening access. */
+    readonly toolRegistry?: ToolPort;
+    /** Nesting depth of the run making a tool call. */
+    readonly depth?: number;
+    /** Durable callback for a subagent's parent-log announcement. */
+    readonly recordSubagentSpawned?: (event: {
+        readonly childRunId: Id;
+        readonly role: Code;
+        readonly parentCallId: Id;
+        readonly budgetLimits?: RunConfig["budgets"];
+        readonly budgetDeadlineTs?: number;
+    }) => Promise<void>;
+    /** Durable metadata-only completion summary for a terminal child run. */
+    readonly recordSubagentCompleted?: (event: {
+        readonly childRunId: Id;
+        readonly outcome: "cancelled" | "completed" | "failed";
+        readonly inputTokens: number;
+        readonly outputTokens: number;
+        readonly steps?: number;
+        readonly cost: CostTotal;
+    }) => Promise<void>;
+    /** Structured-output contract used only for the child's final result call. */
+    readonly outputSchema?: z.ZodType;
+    /** Validates tokenized structured output without exposing its resolved value. */
+    readonly valueTransform?: ValueTransform;
+    /** Epoch-millisecond wall-clock deadline computed from run budgets. */
+    readonly deadlineTs?: number;
+    /** Durable metadata-only PII summary sink supplied by the loop. */
+    readonly recordPiiAction?: (summary: PiiActionSummary) => Promise<void>;
+    /** Durable metadata-only sink for vault detokenization audits. */
+    readonly recordVaultAudit?: VaultAuditHandler;
+    /** Performs a recorded, schema-enforced auxiliary model call within the active run. */
+    readonly requestStructuredModel?: (input: {
+        readonly messages: Message[];
+        readonly outputSchema: z.ZodType;
+        readonly temperature: number;
+        readonly signal: AbortSignal;
+    }) => Promise<ModelCompletion>;
+}
+/** A tool invocation proposed by the model. */
+type ModelToolCall = Omit<Extract<Part, {
+    type: "tool_call";
+}>, "type">;
+/** Provider-agnostic completion returned by a model port. */
+interface ModelCompletion extends ModelResponse {
+    readonly providerBlobs: JsonValue;
+    readonly enforcement?: ModelGatewayResponse["enforcement"] | TokenizedModelGatewayResponse["enforcement"];
+}
+/** Provider interface used by the run loop. */
+interface ModelPort {
+    /**
+     * Completes a request using the configured provider.
+     *
+     * @param request - Request identifier and messages.
+     * @param context - Active run, cancellation signal, and optional wall-clock deadline.
+     * @returns Provider completion and usage metadata.
+     */
+    complete(request: ModelRequest, context: RunContext): Promise<ModelCompletion>;
+}
+/** Declares the retry and timeout behavior of a tool. */
+interface ToolDescription {
+    readonly idempotent: boolean;
+    readonly timeoutMs: number;
+    /** Runs to completion or cancellation without an independent timeout. */
+    readonly longRunning?: boolean;
+    /** External MCP JSON Schema used to validate approval edits when available. */
+    readonly inputSchema?: JsonValue;
+}
+/** Result returned after a tool execution. */
+interface ToolExecutionResult extends Pick<McpToolExecutionResult, "artifacts" | "resultLimitBytes"> {
+    /** True only for a ToolBinaryPayloadSchema byte array; outer offloading is required. */
+    readonly binary?: boolean;
+    /** Signals that the run must suspend without recording a tool result. */
+    readonly suspend?: boolean;
+    /** Reason when the tool has already recorded its durable suspension. */
+    readonly suspendReason?: "awaiting_input";
+    readonly outcome: "error" | "ok";
+    readonly result: JsonValue;
+    readonly errorCode?: Code;
+}
+/** Tool executor used by the run loop. */
+interface ToolPort {
+    /** Declares support for applying operator-configured MCP tool profiles during run pinning. */
+    readonly supportsToolProfiles?: true;
+    /** Stable fingerprint for the tool catalog currently exposed by this port. */
+    catalogVersion?(): Sha256Hex | undefined;
+    /** Per-tool fingerprints for validating execution against the exposed catalog. */
+    catalogFingerprints?(): Readonly<Record<string, Sha256Hex>>;
+    /** Creates an immutable view for one new or resumed run, when supported. */
+    pinForRun?(options?: {
+        readonly expectedVersion?: Sha256Hex;
+        readonly expectedToolFingerprints?: Readonly<Record<string, Sha256Hex>>;
+        readonly resumed?: boolean;
+        readonly toolProfile?: Code;
+    }): Promise<ToolPort>;
+    /** Returns custom durable recovery behavior for a tool's dangling intent. */
+    resumeStrategy?(toolId: Code): ToolResumeStrategy | undefined;
+    /** Sanitizes arguments before any durable model response or tool intent is recorded. */
+    prepare?(call: ModelToolCall, context: RunContext): Promise<ModelToolCall>;
+    /**
+     * Validates tokenized arguments against an external schema using an in-memory token resolver.
+     *
+     * @param args - Arguments that remain tokenized outside this call.
+     * @param schema - External tool input JSON Schema.
+     * @param context - Active run and tool boundary context.
+     * @returns Whether the resolved in-memory arguments match the schema.
+     */
+    validateInputSchema?(toolId: Code, args: JsonValue, schema: JsonValue, context: RunContext): Promise<boolean>;
+    /**
+     * Returns model-visible specifications for registered tools, when available.
+     *
+     * @returns Tool specifications advertised in model requests.
+     */
+    getToolSpecs?(): readonly ToolSpec[];
+    /**
+     * Returns execution metadata for a known tool.
+     *
+     * @param toolId - Tool identifier from the model response.
+     * @param args - Optional call arguments used for argument-dependent metadata.
+     * @returns Tool metadata, or undefined when the tool is unknown.
+     */
+    describe(toolId: Code, args?: JsonValue): ToolDescription | undefined;
+    /**
+     * Executes one model-proposed tool call.
+     *
+     * @param call - Call identifier, tool identifier, and validated arguments.
+     * @param context - Active run and cancellation signal; stop work when it aborts.
+     * @returns The tool outcome and JSON result.
+     */
+    execute(call: ModelToolCall, context: RunContext): Promise<ToolExecutionResult>;
+}
+/** Context that policy is allowed to use when matching a prepared tool call. */
+declare const PolicyContextSchema: z.ZodObject<{
+    subagent: z.ZodBoolean;
+    server: z.ZodOptional<z.ZodString>;
+    app: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Result returned by the policy engine for one prepared tool call. */
+declare const PolicyDecisionSchema: z.ZodObject<{
+    decision: z.ZodEnum<{
+        allow: "allow";
+        ask: "ask";
+        deny: "deny";
+    }>;
+    ruleId: z.ZodString;
+    reason: z.ZodString;
+    editable: z.ZodArray<z.ZodString>;
+    approvalTtlMs: z.ZodOptional<z.ZodNumber>;
+    escalateAfterMs: z.ZodOptional<z.ZodNumber>;
+    separationOfDuties: z.ZodOptional<z.ZodBoolean>;
+}, z.core.$strict>;
+/** Inferred context supplied to a policy evaluator. */
+type PolicyContext = z.infer<typeof PolicyContextSchema>;
+/** Inferred decision returned by a policy evaluator. */
+type PolicyDecision = z.infer<typeof PolicyDecisionSchema>;
+/** Deterministic policy evaluator consulted before every new tool intent. */
+interface PolicyPort {
+    /** Stable version of the immutable policy document loaded for this runtime. */
+    readonly version: Code;
+    /**
+     * Evaluates a prepared call whose arguments have already been tokenized.
+     *
+     * @param call - Tool identifier and prepared tokenized arguments.
+     * @param context - Bounded context used by policy matchers.
+     * @returns The decision, rule, and approval metadata.
+     */
+    decide(call: Pick<ModelToolCall, "args" | "toolId">, context: PolicyContext): PolicyDecision;
+}
+/** Strategy identity and estimates for one completed context build. */
+interface ContextBuildMetadata {
+    readonly strategyId: Code;
+    readonly strategyVersion: Code;
+    readonly estimatedTokens: number;
+    readonly messageCount: number;
+    readonly stablePrefixMessages: number;
+}
+/** Provider messages and metadata produced atomically by one context build. */
+interface ContextBuildResult {
+    readonly messages: Message[];
+    readonly metadata: ContextBuildMetadata;
+}
+/** Builds provider messages from the durable run history. */
+interface ContextPort {
+    /**
+     * Builds the messages to send from the ordered run events.
+     *
+     * @param events - Events recorded so far in the current run.
+     * @param previousEventLogs - Earlier continuation logs, oldest first.
+     * @returns Provider-independent messages and metadata from the same build.
+     */
+    build(events: readonly Event[], previousEventLogs?: readonly (readonly Event[])[]): Promise<ContextBuildResult>;
+    /**
+     * Estimates the exact messages about to be sent, when the port has a token counter.
+     *
+     * @param messages - Complete provider-neutral request messages.
+     * @returns The estimate used for the request, or undefined when unavailable.
+     */
+    estimate?(messages: readonly Message[]): number;
+    /**
+     * Observes provider usage for a model context, when supported.
+     *
+     * @param model - Provider and model that produced the usage.
+     * @param estimated - Estimate computed before the request was sent.
+     * @param actualInputTokens - Input-token count reported by the provider.
+     */
+    observeModelResponse?(model: ModelRef, estimated: number, actualInputTokens: number): void;
+    /**
+     * Returns a JSON-safe checkpoint of the context implementation's current state.
+     *
+     * @returns The serializable context snapshot.
+     */
+    snapshot(): Promise<JsonValue>;
+    /**
+     * Restores strategy state from a checkpoint and the later events.
+     *
+     * @param snapshot - Saved context state, or undefined when no checkpoint exists.
+     * @param eventsAfterSnapshot - Events after the checkpoint, or all events without one.
+     */
+    restore(snapshot: JsonValue | undefined, eventsAfterSnapshot: readonly Event[]): Promise<void>;
+}
+/** Generates run-scoped identifiers. */
+interface IdGenerator {
+    /** Returns the next identifier. */
+    next(): Id;
+}
+
+/** Clock used to timestamp recorded events. */
+interface Clock$1 {
+    /** Returns the current time as epoch milliseconds. */
+    now(): number;
+}
+
+/** Result of attempting to cancel a run. */
+type CancelRunResult = "already_terminal" | "cancelled";
+
+/**
+ * A shell-free command request scoped to a workspace.
+ *
+ * `limits.outputBytes` also sets the file-size resource limit on files written by the
+ * command until per-run workspace quotas are implemented.
+ */
+declare const ExecSpecSchema: z.ZodObject<{
+    argv: z.ZodArray<z.ZodString>;
+    cwd: z.ZodOptional<z.ZodString>;
+    env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    stdin: z.ZodOptional<z.ZodString>;
+    timeoutMs: z.ZodNumber;
+    limits: z.ZodObject<{
+        memoryMb: z.ZodNumber;
+        pids: z.ZodNumber;
+        outputBytes: z.ZodNumber;
+        cpuSeconds: z.ZodNumber;
+    }, z.core.$strict>;
+}, z.core.$strict>;
+/** Inferred input to a sandbox backend. */
+type ExecSpec = z.infer<typeof ExecSpecSchema>;
+/** The bounded process output and termination metadata returned by a backend. */
+declare const ExecResultSchema: z.ZodObject<{
+    exitCode: z.ZodNullable<z.ZodNumber>;
+    signal: z.ZodOptional<z.ZodString>;
+    stdout: z.ZodString;
+    stderr: z.ZodString;
+    stdoutBytes: z.ZodNumber;
+    stderrBytes: z.ZodNumber;
+    truncated: z.ZodBoolean;
+    timedOut: z.ZodBoolean;
+    durationMs: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred output of a sandbox backend execution. */
+type ExecResult = z.infer<typeof ExecResultSchema>;
+/** Port implemented by local and remote sandbox execution backends. */
+interface SandboxBackend {
+    /**
+     * Executes a validated argv request for one run.
+     *
+     * @param runId - Run owning the execution.
+     * @param spec - Validated command and resource limits.
+     * @param signal - Cancellation signal that terminates the execution.
+     * @returns Exit status, bounded output, and timing metadata.
+     */
+    exec(runId: Id, spec: ExecSpec, signal: AbortSignal): Promise<ExecResult>;
+    /** Acquires a runner-wide lease before a run starts, when the backend supports leases. */
+    acquireLease?(runId: Id, ttlMs?: number): Promise<void>;
+    /** Releases a runner-wide lease after a run suspends or reaches a terminal state. */
+    releaseLease?(runId: Id): Promise<void>;
+    /** Releases backend-owned resources when its runtime closes. */
+    close?(): Promise<void>;
+}
+
+/** Metadata describing who or what resolved an approval. */
+interface ApprovalResolutionMetadata {
+    readonly decidedBy: Extract<Event, {
+        type: "approval_resolved";
+    }>["decidedBy"];
+    readonly approverId?: Principal;
+    readonly reason?: Code;
+}
+
+/** A registered channel that can present a recorded input request to a human. */
+interface HumanInputChannel {
+    /** Stable code identifying this channel. */
+    readonly id: Code;
+    /** Whether this channel can present the given request. */
+    available(req: InputRequest): boolean;
+    /** Present a request and return the human's response and principal. */
+    present(req: InputRequest, signal: AbortSignal): Promise<InputResponse & {
+        principal: Code;
+    }>;
+}
+
+/** A human decision supported by an approval resolution. */
+type ApprovalDecision = Extract<Event, {
+    type: "approval_resolved";
+}>["decision"];
+
+/** Options supplied by a human channel when resolving an input. */
+interface InputResolution {
+    readonly action: InputResponse["action"];
+    readonly answer?: JsonValue | undefined;
+    readonly principal: Code;
+}
+
+/** Final state and ordered events produced by a run. */
+interface RunLoopResult {
+    readonly status: RunState["status"];
+    readonly approvalIds: readonly Id[];
+    readonly state: RunState;
+    readonly events: readonly Event[];
+}
+
+/** Resolves every run in a subagent tree to its root run's vault scope. */
+declare class RunScopeRegistry {
+    private readonly scopes;
+    /**
+     * Assign a run to a vault scope.
+     *
+     * @param runId - Run receiving the scope assignment.
+     * @param scopeId - Root run whose vault entries the run can access.
+     * @throws RunScopeConflictError when the run already has another scope.
+     */
+    register: (runId: Id, scopeId: Id) => void;
+    /**
+     * Return the assigned scope, defaulting to the run itself for root runs.
+     *
+     * @param runId - Run whose vault scope is requested.
+     * @returns The root run's vault scope identifier.
+     */
+    scopeOf: (runId: Id) => Id;
+    /** Return an explicitly registered scope without falling back to the run ID. */
+    registeredScopeOf(runId: Id): Id | undefined;
+}
+
+type ShutdownSignal = "SIGINT" | "SIGTERM";
+/** Minimal process interface used by the shutdown handler and injectable in tests. */
+interface ShutdownProcessLike {
+    on(signal: ShutdownSignal, listener: () => void): unknown;
+    removeListener(signal: ShutdownSignal, listener: () => void): unknown;
+    exitCode: number | undefined;
+    exit(code: number): never | void;
+}
+
+/** Runtime ports shared with the ordinary model tool and approval steps. */
+interface AppApprovalDependencies {
+    readonly tool: ToolPort;
+    readonly policy: PolicyPort;
+    readonly context: ContextPort;
+    readonly ids: IdGenerator;
+}
+interface AppApprovalOptions {
+    readonly store: EventStore;
+    readonly clock: Clock$1;
+    readonly approval?: AppApprovalDependencies;
+}
+interface AppExecutionContext {
+    readonly runId: Id;
+    readonly policyContext: {
+        readonly subagent: false;
+        readonly app: Code;
+    };
+}
+declare function appResult(text: string, isError?: boolean): {
+    content: {
+        type: "text";
+        text: string;
+    }[];
+    isError: boolean;
+};
+/** Host-compatible callback without a dependency from core back to the host. */
+type RuntimeAppApprovalHandler = (call: ModelToolCall, decision: PolicyDecision, context: AppExecutionContext) => Promise<ReturnType<typeof appResult>>;
+/** Creates a host callback that waits for the result produced by ordinary runtime resume. */
+declare function createAppApprovalHandler(options: AppApprovalOptions): RuntimeAppApprovalHandler;
+
+/** Tokenizer callback required to accept app content at the model-input boundary. */
+type AppContentTokenize = (runId: Id, content: JsonValue, context: {
+    readonly boundary: "model_input";
+}) => Promise<JsonValue>;
+/** Content fields accepted from the reference host for durable, labeled recording. */
+type RuntimeAppContent = Pick<Extract<Event, {
+    readonly type: "app_content";
+}>, "appId" | "content" | "kind" | "runId">;
+/** Runtime-owned app callbacks for approval-state checks and untrusted content. */
+interface RuntimeAppCallbacks {
+    readonly onAppCallApproval: ReturnType<typeof createAppApprovalHandler>;
+    readonly hasPendingApproval: (runId: Id) => Promise<boolean>;
+    readonly tokenizeAppContent: AppContentTokenize;
+    readonly onAppContent: (content: RuntimeAppContent) => Promise<void>;
+}
+
+/** Runtime dependencies that can be replaced by tests or embedding applications. */
+interface RuntimeOverrides {
+    readonly store?: EventStore;
+    /** Optional durable queue used for worker execution and automatic approval resumption. */
+    readonly queue?: RunQueue;
+    /** Shared request-rate backend override; caller-owned stores are not closed by the runtime. */
+    readonly rateLimitStore?: RateLimitStore;
+    readonly dataDir?: string;
+    /** Directory used to resolve role prompt and result-schema references. */
+    readonly roleConfigDirectory?: string;
+    /** Open existing storage without schema initialization or writes. */
+    readonly readOnlyStore?: boolean;
+    /** Use an in-memory vault explicitly, for tests that do not need persistence. */
+    readonly transientVault?: boolean;
+    readonly clock?: Clock$1;
+    readonly ids?: IdGenerator;
+    readonly model?: ModelPort;
+    /** Replay-only: recorded model and tool port responses are tokenized; storage sanitization stays enabled. */
+    readonly alreadyTokenized?: boolean;
+    /** Provider adapters and secret resolution can be supplied by tests or embedders. */
+    readonly providerAdapters?: readonly ProviderAdapter[];
+    readonly secretResolver?: {
+        resolve(ref: SecretRef, signal?: AbortSignal): Promise<{
+            reveal(): string;
+        }>;
+    };
+    /** Receives safe warnings raised during key-provider setup. */
+    readonly onKeysWarning?: (code: "keys_ephemeral") => void;
+    readonly tool?: ToolPort;
+    /** Runtime-owned backend override, including its optional shutdown hook. */
+    readonly sandboxBackend?: SandboxBackend;
+    /** Composes tool adapters with the shared backend; `tool` takes precedence. */
+    readonly createTool?: (backend: SandboxBackend) => ToolPort;
+    /** Optional MCP transport factory for embedded runtimes and in-memory tests. */
+    readonly mcpTransportFactory?: McpConnectionDependencies["createTransport"];
+    /** Workspace used to persist offloaded tool results, including MCP binary outputs. */
+    readonly workspace?: WorkspacePort;
+    /** Policy evaluator replacing the policy document configured for the runtime. */
+    readonly policy?: PolicyPort;
+    readonly context?: ContextPort;
+    /** Channels allowed to answer live MCP elicitation requests. */
+    readonly inputChannels?: readonly HumanInputChannel[];
+    /** Shared token-scope registry used by the runtime and its tool adapters. */
+    readonly scopeRegistry?: RunScopeRegistry;
+    readonly processLike?: ShutdownProcessLike;
+    /** Flush the embedding telemetry SDK before final run-trip drains and runtime shutdown. */
+    readonly flushTelemetry?: () => Promise<void>;
+}
+/** Optional cooperative cancellation and claim notification for a resumed run. */
+interface RuntimeResumeOptions {
+    /** Additional signal composed with the runtime's cancellation and shutdown signals. */
+    readonly signal?: AbortSignal;
+    /** Called after the resume claim has been written durably. */
+    readonly onClaimed?: () => void;
+}
+/** Run lifecycle handle returned once an execution has been scheduled. */
+interface RuntimeRunHandle {
+    readonly runId: Id;
+    readonly started: Promise<void>;
+    readonly completion: Promise<RunLoopResult>;
+}
+/** Safe identifiers attached only to root runs initiated by the eval runner. */
+declare const EvalRunMetadataSchema: z.ZodObject<{
+    suite: z.ZodString;
+    task: z.ZodString;
+    trial: z.ZodNumber;
+}, z.core.$strict>;
+/** Inferred identifiers attached only to root runs initiated by the eval runner. */
+type EvalRunMetadata = z.infer<typeof EvalRunMetadataSchema>;
+/** Composed run-loop operations and their shared dependencies. */
+interface Runtime {
+    readonly store: EventStore;
+    /** Queue used to schedule worker jobs when one was configured by the embedder. */
+    readonly queue?: RunQueue;
+    /** Read-only resolver for audited vault access by runtime consumers. */
+    readonly vault: AuditingVaultResolver;
+    /** Key provider shared by encryption consumers in the composed runtime. */
+    readonly keys: KeyProvider;
+    /** Shared backend for sandbox-backed tool adapters. */
+    readonly sandboxBackend: SandboxBackend;
+    readonly clock: Clock$1;
+    readonly ids: IdGenerator;
+    run(goal: JsonValue, options?: {
+        readonly role?: Code;
+        readonly toolProfile?: Code;
+        readonly promptSelections?: readonly McpPromptSelection[];
+        readonly requestedBy?: Principal;
+        readonly replayOf?: Id;
+        readonly parentRunId?: Id;
+        readonly rootSpanParent?: Context;
+        readonly evalMetadata?: EvalRunMetadata;
+        readonly signal?: AbortSignal;
+    }): Promise<RunLoopResult>;
+    /** Starts a run and exposes when its initial events are durable and when execution settles. */
+    start(goal: JsonValue, options?: {
+        readonly role?: Code;
+        readonly runId?: Id;
+        readonly replayOf?: Id;
+        readonly parentRunId?: Id;
+        readonly rootSpanParent?: Context;
+        readonly requestedBy?: Principal;
+        readonly toolProfile?: Code;
+        readonly promptSelections?: readonly McpPromptSelection[];
+        readonly onProgress?: NonNullable<RunContext["onProgress"]>;
+        readonly evalMetadata?: EvalRunMetadata;
+        readonly signal?: AbortSignal;
+    }): RuntimeRunHandle;
+    /** Starts a follow-up run and exposes durable startup and eventual completion. */
+    continueRun(runId: Id, input: RunInput, options?: {
+        readonly requestedBy?: Principal;
+        readonly signal?: AbortSignal;
+        readonly toolProfile?: Code;
+    }): RuntimeRunHandle;
+    resume(runId: Id, options?: RuntimeResumeOptions): Promise<RunLoopResult>;
+    /** Requests durable cancellation and reports if the run was already terminal. */
+    cancel(runId: Id): Promise<CancelRunResult>;
+    /** Resolves a pending approval using the runtime's PII-aware tool port. */
+    resolveApproval(runId: Id, approvalId: Id, decision: ApprovalDecision, options?: {
+        readonly edits?: JsonValue;
+        readonly metadata?: ApprovalResolutionMetadata;
+    }): Promise<Extract<Event, {
+        type: "approval_resolved";
+    }>>;
+    /** Resolves a pending human input with runtime-owned validation and tokenization. */
+    resolveInput(runId: Id, requestId: Id, resolution: InputResolution): Promise<Extract<Event, {
+        type: "input_resolved";
+    }>>;
+    /** Returns whether the folded state currently contains a pending approval. */
+    hasPendingApproval(runId: Id): Promise<boolean>;
+    /** Tokenizes app-originated JSON at the model-input boundary. */
+    tokenizeAppContent: AppContentTokenize;
+    /** Records tokenized app content with an explicit untrusted label. */
+    onAppContent(content: RuntimeAppContent): Promise<void>;
+    /** Suspends an app tool call using the run's durable approval and resume path. */
+    onAppCallApproval: RuntimeAppCallbacks["onAppCallApproval"];
+    close(): Promise<void>;
+}
+
+/** Opened rotation adapters and the key provider they share. */
+interface ConfiguredKeyRotation {
+    /** The configured current key id used for new writes. */
+    readonly currentKeyId: string;
+    /** Selected dedicated vault adapter, when requested. */
+    readonly vault?: VaultKeyRotation & {
+        close(): void | Promise<void>;
+    };
+    /** Selected event-store adapter, when requested. */
+    readonly store?: StoreKeyRotation & {
+        close(): Promise<void>;
+    };
+    /** Close opened databases and zero cached key material. */
+    close(): Promise<void>;
+}
+
+/** Output destinations used by the CLI; injectable for tests. */
+interface OutputWriters {
+    /** Writes text to the standard output destination. */
+    stdout(text: string): void;
+    /** Writes text to the standard error destination. */
+    stderr(text: string): void;
+}
+/** Output operations available to CLI commands. */
+interface Output {
+    /** Routes human-readable output according to the selected output mode. */
+    print(text: string): void;
+    /** Renders rows as tab-separated human-readable text. */
+    table(rows: readonly (readonly (string | number | boolean)[])[]): void;
+    /** Validates a command result and writes one JSON document to stdout. */
+    json(schema: z.ZodType, value: unknown): void;
+    /** Writes a safe error code and optional safe hint to stderr. */
+    error(code: string, hint?: string): void;
+    /** Sets the output mode before parsing or executing a command. */
+    setJsonMode(enabled: boolean): void;
+    /** Verifies that JSON mode produced exactly one document. */
+    finalize(): void;
+}
+/**
+ * Creates the only CLI writer for standard output and error.
+ *
+ * @param writers - Optional output sinks, primarily for deterministic tests.
+ * @returns Output operations whose JSON mode keeps human text off stdout.
+ */
+declare function createOutput(writers?: OutputWriters): Output;
+
+/** A clock interface injected into every CLI command. */
+interface Clock {
+    /** Returns the current time as epoch milliseconds. */
+    now(): number;
+}
+/** Terminal interaction used to confirm irreversible decisions. */
+interface Interactive {
+    /** True when standard input is an interactive terminal. */
+    isTTY: boolean;
+    /** Asks a yes/no question and resolves true only for an explicit yes. */
+    confirm(question: string): Promise<boolean>;
+    /** Prompts for one line of user input, or stops when the optional signal aborts. */
+    prompt?(question: string, signal?: AbortSignal): Promise<string>;
+}
+/** Audited vault resolver override used by CLI tests. */
+type CliVaultResolver = Pick<AuditingVaultResolver, "resolveMany"> & {
+    /** Releases resources owned by the resolver, when applicable. */
+    close?(): void;
+};
+/** Dependencies shared by every registered CLI command. */
+interface CliContext {
+    /** Loads the validated harness configuration. */
+    loadConfig(): Promise<HarnessConfig>;
+    /** Optional data-directory override shared by maintenance commands. */
+    readonly dataDir?: string;
+    /** Writes human, JSON, and safe error output. */
+    out: Output;
+    /** Shared secret resolver used for runtime and configured store operations. */
+    secretResolver?: RuntimeOverrides["secretResolver"];
+    /** Provides the current time without direct clock access in commands. */
+    clock: Clock;
+    /** Creates a composed run-loop runtime, optionally replacing its ports. */
+    createRuntime?(config: HarnessConfig, overrides?: RuntimeOverrides): Promise<Runtime> | Runtime;
+    /** Opens the configured durable queue when a command needs to schedule worker jobs. */
+    openRunQueue?(config: HarnessConfig): Promise<RunQueue>;
+    /** Terminal prompt used to confirm approval decisions; absent means non-interactive. */
+    interactive?: Interactive;
+    /** Test override for the runtime vault used by `harness approvals show --reveal`. */
+    createVaultResolver?(config: HarnessConfig): Promise<CliVaultResolver | undefined> | CliVaultResolver | undefined;
+    /** Supplies the PII-aware tool port used to validate approval edits. */
+    createToolPort?(config: HarnessConfig): Promise<ToolPort | undefined> | ToolPort | undefined;
+    /** Opens configured maintenance adapters for key rotation and retirement. */
+    openKeyRotation?(config: HarnessConfig, selection: {
+        readonly vault: boolean;
+        readonly store: boolean;
+    }): Promise<ConfiguredKeyRotation>;
+    /** Emits the registered metadata-only key-rotation completion record. */
+    keyRotationLogger?: (counts: {
+        readonly vault: number;
+        readonly store: number;
+    }) => void;
+}
+/** A lazily supplied command registration unit for the harness CLI. */
+interface CommandModule {
+    /** Command name as shown in help. */
+    name: string;
+    /** Registers the command and its options with the root program. */
+    register(program: Command, ctx: CliContext): void;
+}
+
+/** Stable process exit codes exposed by the harness CLI. */
+declare const ExitCode: {
+    readonly ok: 0;
+    readonly failure: 1;
+    readonly usage: 2;
+    readonly configInvalid: 3;
+    readonly policyDenied: 4;
+    readonly suspended: 5;
+    readonly budgetExceeded: 6;
+    readonly notFoundOrResolved: 7;
+    readonly replayFailed: 8;
+    readonly quotaExceeded: 9;
+};
+/** Numeric exit-code type returned by {@link ExitCode}. */
+type ExitCode = (typeof ExitCode)[keyof typeof ExitCode];
+
+/** Creates the CLI context with config loading, runtime composition, and output routing. */
+declare function createDefaultContext(program: Command, out: Output): CliContext;
+/**
+ * Parses arguments and runs the registered harness command framework.
+ *
+ * @param argv - Arguments excluding the Node executable and script path.
+ * @param context - Optional dependencies supplied by a caller or test.
+ * @param commands - Command modules to register; defaults to the static registry.
+ * @returns The stable process exit code for the command invocation.
+ */
+declare function main(argv?: readonly string[], context?: CliContext, commands?: readonly CommandModule[]): Promise<ExitCode>;
+
+/** One validated approval resolution request. */
+interface ResolveApprovalRequest {
+    readonly runId: Id;
+    readonly approvalId: Id;
+    readonly decision: ApprovalDecision;
+    readonly approverId: Principal;
+    readonly edits?: JsonValue;
+    readonly reason?: Code;
+}
+/** Executes one validated approval resolution. */
+type ResolveApprovalOperation = (request: ResolveApprovalRequest) => Promise<unknown>;
+
+/** Validated input for `start_run`; `goal` is content and is never returned. */
+declare const startRunInputSchema: z.ZodObject<{
+    goal: z.ZodString;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>>>;
+    role: z.ZodOptional<z.ZodString>;
+    idempotencyKey: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/** Validated input for `continue_run`; `goal` is content and is never returned. */
+declare const continueRunInputSchema: z.ZodObject<{
+    runId: z.ZodString;
+    goal: z.ZodString;
+    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>>>;
+}, z.core.$strict>;
+/** Inferred input for `start_run`. */
+type StartRunInput = z.infer<typeof startRunInputSchema>;
+/** Inferred input for `continue_run`. */
+type ContinueRunInput = z.infer<typeof continueRunInputSchema>;
+
+/** Human resolution operation supplied by the composed runtime. */
+type ResolveInputOperation = (input: {
+    readonly runId: Id;
+    readonly requestId: Id;
+    readonly action: "accept" | "cancel" | "decline";
+    readonly answer?: JsonValue;
+    readonly principal: string;
+}) => Promise<unknown>;
+
+/** Mutation operations supplied by the composed runtime. */
+interface ControlPlaneOperations {
+    readonly startRun?: (input: StartRunInput & {
+        readonly requestedBy: Principal;
+        readonly allowedExistingRunIds?: readonly Id[];
+        readonly onProgress?: (progress: ModelProgress) => void;
+    }) => Promise<{
+        readonly runId: Id;
+        readonly status: RunStatus;
+    }>;
+    readonly continueRun?: (runId: Id, input: Omit<ContinueRunInput, "runId"> & {
+        readonly requestedBy: Principal;
+    }) => Promise<{
+        readonly runId: Id;
+        readonly status: RunStatus;
+    }>;
+    readonly checkRunQuota?: (input: {
+        readonly requestedBy: Principal;
+        readonly role?: Code;
+    }) => Promise<void>;
+    readonly resumeRun?: (runId: Id, signal: AbortSignal, onClaimed: () => void) => Promise<unknown>;
+    readonly cancelRun?: (runId: Id) => Promise<unknown>;
+    readonly resolveApproval?: ResolveApprovalOperation;
+    readonly resolveInput?: ResolveInputOperation;
+}
+
+/** Creates control-plane mutation operations backed by a composed runtime. */
+declare function createControlPlaneOperations(runtime: Runtime): ControlPlaneOperations;
+
+export { ExitCode, createControlPlaneOperations, createDefaultContext, createOutput, main };
+export type { CliContext };

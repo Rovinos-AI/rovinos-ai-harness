@@ -109,6 +109,8 @@ export function checkApiCoverage(jsonPath: string): ApiCoverage {
   });
   const coverage = calculateApiCoverage(project, [
     "@rovinos/cli",
+    "@rovinos/extensions",
+    "@rovinos/extension-retrieval",
     "@rovinos/rate-limit-redis",
     "@rovinos/sdk",
     "@rovinos/store-postgres",

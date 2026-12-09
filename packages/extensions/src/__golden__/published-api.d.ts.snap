@@ -1,0 +1,8 @@
+import { ExtensionRegistration, ExtensionDefinition } from '@rovinos/sdk';
+
+/** Validate an extension definition with the SDK's canonical contract and preserve its config type. */
+declare function defineExtension<ConfigSchema extends ExtensionDefinition["configSchema"]>(definition: ExtensionDefinition<ConfigSchema>): ExtensionDefinition<ConfigSchema>;
+/** Combine registration groups without changing their operator-supplied grants. */
+declare function composeExtensions(...groups: readonly (readonly ExtensionRegistration[])[]): readonly ExtensionRegistration[];
+
+export { composeExtensions, defineExtension };
