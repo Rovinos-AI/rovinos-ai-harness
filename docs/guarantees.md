@@ -14,7 +14,10 @@ allowlists. The canary gate also checks captured telemetry and other observable
 sinks.
 
 - **Evidence:** [registry tests](../packages/telemetry/src/registry.test.ts),
+  [safe-event projection tests](../packages/telemetry/src/safe-event.test.ts),
   [SDK allowlist processor tests](../packages/telemetry/src/processors/allowlist-span-processor.test.ts),
+  [log processor tests](../packages/telemetry/src/processors/allowlist-log-processor.test.ts),
+  [metric tests](../packages/telemetry/src/metrics.test.ts),
   [Collector fixture test](../test/collector-allowlist.int.test.ts), and
   [canary release gate](../test/canary/pipeline.canary.test.ts). CI jobs: `unit`,
   `integration`, `gates`.
@@ -61,7 +64,7 @@ encryption are not readable and return `artifact_legacy_unsupported`.
 
 - **Evidence:** [MCP result validation tests](../packages/mcp/src/tool-port.test.ts)
   and [encrypted workspace artifact tests](../packages/context/src/offload.test.ts).
-  CI jobs: `unit`, `gates`.
+  CI job: `unit`.
 - **Assumptions:** operators explicitly allow binary results only for servers
   whose output and workspace access they trust, protect workspace storage and
   backups, and retain every key needed by stored artifacts. Key rotation is
@@ -173,7 +176,8 @@ unavailable, cannot be replayed from its trace id.
   long values; percent encoding; base64 and base64url at three byte alignments;
   hexadecimal; and HTML numeric entities. Variants shorter than the configured
   minimum and patterns excluded by size limits are not scanned. See the
-  [variant tests](../packages/telemetry/src/sentinel/variants.test.ts) and the
+  [variant tests](../packages/telemetry/src/sentinel/variants.test.ts),
+  [sentinel gate tests](../packages/telemetry/src/sentinel/gate.test.ts), and the
   [telemetry-specific known gaps](telemetry/guarantees.md#known-gaps).
 - **Prompt injection:** untrusted model and tool content can attempt to
   influence behavior. Policy checks and human approvals constrain authority in
@@ -197,6 +201,11 @@ unavailable, cannot be replayed from its trace id.
 - A human may retain or disclose information after an audited reveal.
 - A compromised host, operator account, or trusted dependency can use its
   granted authority.
+- Control-plane run quotas depend on a quota service supplied by the embedding
+  runtime; the server does not independently enforce cross-run quotas. See
+  [control-plane security](control-plane-security.md#scopes-runs-and-audit).
+- Dependency and image scans have accepted, time-limited exceptions and do not
+  block unfixable image findings. See the [supply-chain inventory](security/supply-chain.md#active-exceptions).
 
 ## Operator responsibilities
 
@@ -209,6 +218,7 @@ unavailable, cannot be replayed from its trace id.
 - Review model-provider trust and configure network policy for the deployment.
   Restrict access to the control plane and its tokens; see
   [control-plane security](control-plane-security.md).
+- Review the active supply-chain exceptions and scanner reports before release.
 - Back up event stores, vault data, encryption keys, and other persistent
   state under one recovery policy. Test restores and preserve required keys for
   the full backup retention period.

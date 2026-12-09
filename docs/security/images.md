@@ -28,3 +28,5 @@ executables and metadata, and strip setuid/setgid bits. The hardening tests also
 exercise these images with dropped capabilities and a read-only root filesystem.
 Those checks assume a trusted container runtime and host kernel; they do not
 address kernel vulnerabilities or malicious host configuration.
+See the [image hardening tests](../../scripts/ci/image-hardening.int.test.ts)
+and [Dependabot configuration](../../.github/dependabot.yml).

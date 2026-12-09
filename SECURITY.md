@@ -8,7 +8,13 @@ latest `main` branch while the project is in pre-release development.
 | Version | Supported |
 | --- | --- |
 | `main` (pre-release) | Yes |
-| Published releases | None yet |
+| Latest 1.x minor | Yes, after 1.0 ships |
+| Previous 1.x minor | Security fixes for 90 days after the next minor is released |
+| Older 1.x minors | No |
+| 0.x | No, after 1.0 ships |
+
+During the 90-day window, fixes apply to the latest patch of the previous minor.
+Before 1.0 ships, published releases have no stable support commitment.
 
 ## Reporting
 

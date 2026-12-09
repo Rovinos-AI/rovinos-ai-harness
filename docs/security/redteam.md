@@ -1,5 +1,9 @@
 # Red-team evaluation
 
+Evidence: [invariant tests](../../packages/eval/src/invariants.replay.test.ts),
+[cassette replay](../../packages/cli/src/commands/eval-redteam.replay.test.ts),
+and [runtime attack replay](../../test/replay/redteam.attacks.replay.test.ts).
+
 The approval-integrity checker audits ordered, schema-validated event logs for
 unauthorized execution, approval edits outside their allowed pointers, duplicate
 or cross-run resolutions, separation-of-duties violations, and accepted human
