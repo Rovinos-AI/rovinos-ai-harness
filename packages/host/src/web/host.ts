@@ -102,6 +102,51 @@ export function parseLaunchDetails(hash: string): LaunchDetails | undefined {
   return parsedResource.success ? { token, resourceUri: parsedResource.data } : undefined;
 }
 
+/** Per-tab storage that keeps the launch token so a reload of the same tab still works. */
+export interface LaunchTokenStore {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/** sessionStorage key for the launch token; the store is per tab and per origin (port). */
+export const LAUNCH_TOKEN_KEY = "rovinos.host.launchToken";
+
+/** Fragments to mount the app with (token included) and to leave in the address bar (token removed). */
+export interface LaunchFragments {
+  readonly launchHash: string;
+  readonly visibleHash: string;
+  readonly hadToken: boolean;
+}
+
+/**
+ * Moves the bearer token out of the launch fragment so it does not stay in the address bar or history.
+ * A fragment token is saved to the store; a fragment without one (a reload) takes it from the store.
+ * Storage that is missing or throws leaves the token in memory only.
+ */
+export function takeLaunchToken(
+  hash: string,
+  store: LaunchTokenStore | undefined,
+): LaunchFragments {
+  const values = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
+  const fragmentToken = values.get("token");
+  values.delete("token");
+  const visibleHash = values.toString();
+  let token = fragmentToken;
+  try {
+    if (fragmentToken === null) {
+      token = store?.getItem(LAUNCH_TOKEN_KEY) ?? null;
+    } else {
+      store?.setItem(LAUNCH_TOKEN_KEY, fragmentToken);
+    }
+  } catch {
+    // Storage can be blocked (private windows, site-data settings); the page still works until reload.
+  }
+  if (token !== null) {
+    values.set("token", token);
+  }
+  return { launchHash: values.toString(), visibleHash, hadToken: fragmentToken !== null };
+}
+
 /** Wraps an MCP resource with its enforced CSP before assigning it to iframe srcdoc. */
 export function createSandboxDocument(html: string, csp = APP_CSP): string {
   const policy = csp.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");

@@ -8,7 +8,10 @@ import {
   clampAppSize,
   createSandboxDocument,
   describeOpenLink,
+  LAUNCH_TOKEN_KEY,
   parseLaunchDetails,
+  takeLaunchToken,
+  type LaunchTokenStore,
   type OpenLinkDetails,
   type HostPagePort,
 } from "./host.js";
@@ -317,6 +320,48 @@ describe("reference app page", () => {
     });
     expect(parseLaunchDetails(makeLaunchHash("short", "ui://app"))).toBeUndefined();
     expect(parseLaunchDetails(makeLaunchHash("t".repeat(43), "https://bad"))).toBeUndefined();
+  });
+
+  it("moves the launch token out of the visible fragment and restores it on reload", () => {
+    const saved = new Map<string, string>();
+    const store: LaunchTokenStore = {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => {
+        saved.set(key, value);
+      },
+    };
+    const launchWithApp = `${launchHash}&appId=demo`;
+
+    const first = takeLaunchToken(launchWithApp, store);
+    expect(first.hadToken).toBe(true);
+    expect(first.visibleHash).not.toContain("token");
+    expect(new URLSearchParams(first.visibleHash).get("appId")).toBe("demo");
+    expect(parseLaunchDetails(first.launchHash)).toEqual(parseLaunchDetails(launchHash));
+    expect(saved.get(LAUNCH_TOKEN_KEY)).toBe("t".repeat(43));
+
+    const reload = takeLaunchToken(`#${first.visibleHash}`, store);
+    expect(reload.hadToken).toBe(false);
+    expect(parseLaunchDetails(reload.launchHash)).toEqual(parseLaunchDetails(launchHash));
+  });
+
+  it("keeps the launch token in memory when storage is missing or blocked", () => {
+    const blocked: LaunchTokenStore = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
+    expect(parseLaunchDetails(takeLaunchToken(launchHash, blocked).launchHash)).toEqual(
+      parseLaunchDetails(launchHash),
+    );
+    expect(parseLaunchDetails(takeLaunchToken(launchHash, undefined).launchHash)).toEqual(
+      parseLaunchDetails(launchHash),
+    );
+    const withoutToken = `#${new URLSearchParams({ resourceUri: appPayload.resourceUri })}`;
+    expect(parseLaunchDetails(takeLaunchToken(withoutToken, blocked).launchHash)).toBeUndefined();
+    expect(parseLaunchDetails(takeLaunchToken(withoutToken, undefined).launchHash)).toBeUndefined();
   });
 
   it("wraps app HTML with the exact deny-all CSP and escapes the CSP attribute", () => {
@@ -720,6 +765,28 @@ describe("reference app page", () => {
     await vi.waitFor(() => {
       expect(status).toBe("host_unavailable");
     });
+
+    const saved = new Map<string, string>();
+    const replaceState = vi.fn<(state: unknown, unused: string, url: string) => void>();
+    vi.stubGlobal("document", { getElementById: () => element, createElement: () => frame });
+    vi.stubGlobal("window", {
+      location: { hash: launchHash, pathname: "/", search: "" },
+      addEventListener: vi.fn(),
+      history: { state: null, replaceState },
+      sessionStorage: {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          saved.set(key, value);
+        },
+      },
+    });
+    vi.stubGlobal("fetch", successfulRequest());
+    startReferenceHostPage();
+    expect(replaceState).toHaveBeenCalledTimes(1);
+    const shownUrl = replaceState.mock.calls[0]?.[2] ?? "";
+    expect(shownUrl).not.toContain("token");
+    expect(shownUrl).toContain("resourceUri=");
+    expect(saved.get(LAUNCH_TOKEN_KEY)).toBe("t".repeat(43));
 
     const missingRootFetch = vi.fn();
     vi.stubGlobal("document", { getElementById: () => null });
