@@ -259,7 +259,11 @@ export class InMemoryEventStore implements EventStore {
     const stored = this.runs.get(runId) ?? [];
     const fromSeq = range?.fromSeq ?? 0;
     const toSeq = range?.toSeq ?? Number.POSITIVE_INFINITY;
-    const selected = stored.filter((event) => event.seq >= fromSeq && event.seq <= toSeq);
+    // Appends assign contiguous sequences starting at zero, so sequence numbers are array indexes.
+    const selected =
+      Number.isNaN(fromSeq) || Number.isNaN(toSeq)
+        ? []
+        : stored.slice(Math.max(0, Math.ceil(fromSeq)), Math.max(0, Math.floor(toSeq) + 1));
     return {
       [Symbol.asyncIterator]() {
         let index = 0;
