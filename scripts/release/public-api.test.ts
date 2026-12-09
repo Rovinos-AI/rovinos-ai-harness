@@ -5,6 +5,7 @@ import { parseJson } from "@rovinos/schemas";
 import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { normalizeDeclarationText } from "./declaration-normalization.ts";
 
 const root = new URL("../../", import.meta.url);
 const manifestSchema = z.looseObject({
@@ -85,7 +86,7 @@ describe("published declaration snapshots", () => {
   it.each(entryPoints)(
     "$name matches its committed declarations and stability inventory",
     async (entry) => {
-      const actual = await readFile(entry.declarationUrl, "utf8");
+      const actual = normalizeDeclarationText(await readFile(entry.declarationUrl, "utf8"));
       if (process.env.UPDATE_GOLDEN === "1") {
         await mkdir(entry.directoryUrl, { recursive: true });
         await writeFile(entry.snapshotUrl, actual);

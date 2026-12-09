@@ -196,6 +196,8 @@ The SDK retains its source-emitted declaration golden. The unit job also compare
 entry point's bundled declarations with committed goldens, including the supporting types shipped
 inside each bundle. The export maps drive this check, so a new subpath requires a snapshot too.
 The inventory check rejects missing, stale, or duplicate classifications.
+Both guards normalize only string-literal union and Zod enum member ordering; signatures,
+memberships, and ordinary object property order remain exact.
 
 After reviewing an intentional API change and its Changeset, regenerate with:
 

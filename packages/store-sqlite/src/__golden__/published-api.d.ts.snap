@@ -15,12 +15,12 @@ type TraceId = z.infer<typeof TraceId>;
 
 /** Supported run lifecycle states. */
 declare const RunStatus: z.ZodEnum<{
+    cancelled: "cancelled";
+    completed: "completed";
+    failed: "failed";
     pending: "pending";
     running: "running";
     suspended: "suspended";
-    completed: "completed";
-    failed: "failed";
-    cancelled: "cancelled";
 }>;
 /** Inferred run lifecycle status. */
 type RunStatus = z.infer<typeof RunStatus>;
@@ -50,8 +50,8 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"run_input">;
     input: z.ZodJSONSchema;
     inputKind: z.ZodEnum<{
-        initial: "initial";
         follow_up: "follow_up";
+        initial: "initial";
     }>;
     runId: z.ZodString;
     seq: z.ZodNumber;
@@ -63,20 +63,20 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"run_status_changed">;
     from: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
         pending: "pending";
         running: "running";
         suspended: "suspended";
-        completed: "completed";
-        failed: "failed";
-        cancelled: "cancelled";
     }>;
     to: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
         pending: "pending";
         running: "running";
         suspended: "suspended";
-        completed: "completed";
-        failed: "failed";
-        cancelled: "cancelled";
     }>;
     reason: z.ZodString;
     runId: z.ZodString;
@@ -97,10 +97,10 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     schemaHash: z.ZodOptional<z.ZodString>;
     messages: z.ZodArray<z.ZodObject<{
         role: z.ZodEnum<{
-            system: "system";
-            user: "user";
             assistant: "assistant";
+            system: "system";
             tool: "tool";
+            user: "user";
         }>;
         parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
             type: z.ZodLiteral<"text">;
@@ -194,9 +194,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     toolId: z.ZodString;
     idempotent: z.ZodBoolean;
     policyDecision: z.ZodEnum<{
-        deny: "deny";
         allow: "allow";
         ask: "ask";
+        deny: "deny";
     }>;
     ruleId: z.ZodOptional<z.ZodString>;
     policyReason: z.ZodOptional<z.ZodString>;
@@ -229,9 +229,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     callId: z.ZodString;
     toolId: z.ZodString;
     outcome: z.ZodEnum<{
+        denied: "denied";
         error: "error";
         ok: "ok";
-        denied: "denied";
         timeout: "timeout";
     }>;
     errorCode: z.ZodOptional<z.ZodString>;
@@ -278,9 +278,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         edit: "edit";
     }>;
     decidedBy: z.ZodDefault<z.ZodEnum<{
+        expiry: "expiry";
         human: "human";
         policy: "policy";
-        expiry: "expiry";
     }>>;
     approverId: z.ZodOptional<z.ZodString>;
     reason: z.ZodOptional<z.ZodString>;
@@ -297,9 +297,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"input_requested">;
     requestId: z.ZodString;
     source: z.ZodEnum<{
-        mcp_mrtr: "mcp_mrtr";
-        mcp_legacy: "mcp_legacy";
         agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
     }>;
     serverId: z.ZodOptional<z.ZodString>;
     callId: z.ZodOptional<z.ZodString>;
@@ -320,10 +320,10 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
             minLength: z.ZodOptional<z.ZodNumber>;
             maxLength: z.ZodOptional<z.ZodNumber>;
             format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
                 date: "date";
                 email: "email";
                 uri: "uri";
-                "date-time": "date-time";
             }>>;
             default: z.ZodOptional<z.ZodString>;
             enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
@@ -336,8 +336,8 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
             description: z.ZodOptional<z.ZodString>;
         }, z.core.$strict>, z.ZodObject<{
             type: z.ZodEnum<{
-                number: "number";
                 integer: "integer";
+                number: "number";
             }>;
             minimum: z.ZodOptional<z.ZodNumber>;
             maximum: z.ZodOptional<z.ZodNumber>;
@@ -382,9 +382,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"input_resolved">;
     requestId: z.ZodString;
     source: z.ZodEnum<{
-        mcp_mrtr: "mcp_mrtr";
-        mcp_legacy: "mcp_legacy";
         agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
     }>;
     mode: z.ZodEnum<{
         form: "form";
@@ -393,15 +393,15 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     round: z.ZodNumber;
     action: z.ZodEnum<{
         accept: "accept";
-        decline: "decline";
         cancel: "cancel";
+        decline: "decline";
     }>;
     decidedBy: z.ZodEnum<{
-        timeout: "timeout";
+        expiry: "expiry";
         human: "human";
         policy: "policy";
-        expiry: "expiry";
         simulated: "simulated";
+        timeout: "timeout";
     }>;
     approverId: z.ZodOptional<z.ZodString>;
     waitMs: z.ZodNumber;
@@ -479,19 +479,19 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"pii_action">;
     boundary: z.ZodEnum<{
-        ui: "ui";
         model_input: "model_input";
-        tool_input: "tool_input";
-        tool_output: "tool_output";
         storage: "storage";
         telemetry_export: "telemetry_export";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        ui: "ui";
     }>;
     action: z.ZodEnum<{
-        tokenized: "tokenized";
-        redacted: "redacted";
-        blocked: "blocked";
         allowed: "allowed";
+        blocked: "blocked";
         detokenized: "detokenized";
+        redacted: "redacted";
+        tokenized: "tokenized";
     }>;
     toolId: z.ZodOptional<z.ZodString>;
     entities: z.ZodArray<z.ZodObject<{
@@ -509,9 +509,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"budget_exceeded">;
     budget: z.ZodEnum<{
         cost: "cost";
+        quota: "quota";
         steps: "steps";
         wall_clock: "wall_clock";
-        quota: "quota";
     }>;
     limit: z.ZodNumber;
     observed: z.ZodNumber;
@@ -544,14 +544,14 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
         maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
-            fail: "fail";
             allow: "allow";
+            fail: "fail";
         }>>;
         maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
         countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
-            true: "true";
             false: "false";
-        }>, z.ZodTransform<boolean, "true" | "false">>]>>;
+            true: "true";
+        }>, z.ZodTransform<boolean, "false" | "true">>]>>;
     }, z.core.$strict>>>;
     budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
     runId: z.ZodString;
@@ -565,9 +565,9 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"subagent_completed">;
     childRunId: z.ZodString;
     outcome: z.ZodEnum<{
+        cancelled: "cancelled";
         completed: "completed";
         failed: "failed";
-        cancelled: "cancelled";
     }>;
     inputTokens: z.ZodNumber;
     outputTokens: z.ZodNumber;
@@ -575,10 +575,10 @@ declare const EventSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     cost: z.ZodObject<{
         version: z.ZodLiteral<1>;
         state: z.ZodEnum<{
-            unknown: "unknown";
-            known: "known";
             estimated: "estimated";
+            known: "known";
             partial: "partial";
+            unknown: "unknown";
         }>;
         knownMicros: z.ZodNumber;
         estimatedMicros: z.ZodNumber;
@@ -622,8 +622,8 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"run_input">;
     input: z.ZodJSONSchema;
     inputKind: z.ZodEnum<{
-        initial: "initial";
         follow_up: "follow_up";
+        initial: "initial";
     }>;
     runId: z.ZodString;
     seq: z.ZodNumber;
@@ -635,20 +635,20 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"run_status_changed">;
     from: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
         pending: "pending";
         running: "running";
         suspended: "suspended";
-        completed: "completed";
-        failed: "failed";
-        cancelled: "cancelled";
     }>;
     to: z.ZodEnum<{
+        cancelled: "cancelled";
+        completed: "completed";
+        failed: "failed";
         pending: "pending";
         running: "running";
         suspended: "suspended";
-        completed: "completed";
-        failed: "failed";
-        cancelled: "cancelled";
     }>;
     reason: z.ZodString;
     runId: z.ZodString;
@@ -669,10 +669,10 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     schemaHash: z.ZodOptional<z.ZodString>;
     messages: z.ZodArray<z.ZodObject<{
         role: z.ZodEnum<{
-            system: "system";
-            user: "user";
             assistant: "assistant";
+            system: "system";
             tool: "tool";
+            user: "user";
         }>;
         parts: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
             type: z.ZodLiteral<"text">;
@@ -766,9 +766,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     toolId: z.ZodString;
     idempotent: z.ZodBoolean;
     policyDecision: z.ZodEnum<{
-        deny: "deny";
         allow: "allow";
         ask: "ask";
+        deny: "deny";
     }>;
     ruleId: z.ZodOptional<z.ZodString>;
     policyReason: z.ZodOptional<z.ZodString>;
@@ -801,9 +801,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     callId: z.ZodString;
     toolId: z.ZodString;
     outcome: z.ZodEnum<{
+        denied: "denied";
         error: "error";
         ok: "ok";
-        denied: "denied";
         timeout: "timeout";
     }>;
     errorCode: z.ZodOptional<z.ZodString>;
@@ -850,9 +850,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
         edit: "edit";
     }>;
     decidedBy: z.ZodDefault<z.ZodEnum<{
+        expiry: "expiry";
         human: "human";
         policy: "policy";
-        expiry: "expiry";
     }>>;
     approverId: z.ZodOptional<z.ZodString>;
     reason: z.ZodOptional<z.ZodString>;
@@ -869,9 +869,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"input_requested">;
     requestId: z.ZodString;
     source: z.ZodEnum<{
-        mcp_mrtr: "mcp_mrtr";
-        mcp_legacy: "mcp_legacy";
         agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
     }>;
     serverId: z.ZodOptional<z.ZodString>;
     callId: z.ZodOptional<z.ZodString>;
@@ -892,10 +892,10 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
             minLength: z.ZodOptional<z.ZodNumber>;
             maxLength: z.ZodOptional<z.ZodNumber>;
             format: z.ZodOptional<z.ZodEnum<{
+                "date-time": "date-time";
                 date: "date";
                 email: "email";
                 uri: "uri";
-                "date-time": "date-time";
             }>>;
             default: z.ZodOptional<z.ZodString>;
             enum: z.ZodOptional<z.ZodArray<z.ZodString>>;
@@ -908,8 +908,8 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
             description: z.ZodOptional<z.ZodString>;
         }, z.core.$strict>, z.ZodObject<{
             type: z.ZodEnum<{
-                number: "number";
                 integer: "integer";
+                number: "number";
             }>;
             minimum: z.ZodOptional<z.ZodNumber>;
             maximum: z.ZodOptional<z.ZodNumber>;
@@ -954,9 +954,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"input_resolved">;
     requestId: z.ZodString;
     source: z.ZodEnum<{
-        mcp_mrtr: "mcp_mrtr";
-        mcp_legacy: "mcp_legacy";
         agent: "agent";
+        mcp_legacy: "mcp_legacy";
+        mcp_mrtr: "mcp_mrtr";
     }>;
     mode: z.ZodEnum<{
         form: "form";
@@ -965,15 +965,15 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     round: z.ZodNumber;
     action: z.ZodEnum<{
         accept: "accept";
-        decline: "decline";
         cancel: "cancel";
+        decline: "decline";
     }>;
     decidedBy: z.ZodEnum<{
-        timeout: "timeout";
+        expiry: "expiry";
         human: "human";
         policy: "policy";
-        expiry: "expiry";
         simulated: "simulated";
+        timeout: "timeout";
     }>;
     approverId: z.ZodOptional<z.ZodString>;
     waitMs: z.ZodNumber;
@@ -1051,19 +1051,19 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"pii_action">;
     boundary: z.ZodEnum<{
-        ui: "ui";
         model_input: "model_input";
-        tool_input: "tool_input";
-        tool_output: "tool_output";
         storage: "storage";
         telemetry_export: "telemetry_export";
+        tool_input: "tool_input";
+        tool_output: "tool_output";
+        ui: "ui";
     }>;
     action: z.ZodEnum<{
-        tokenized: "tokenized";
-        redacted: "redacted";
-        blocked: "blocked";
         allowed: "allowed";
+        blocked: "blocked";
         detokenized: "detokenized";
+        redacted: "redacted";
+        tokenized: "tokenized";
     }>;
     toolId: z.ZodOptional<z.ZodString>;
     entities: z.ZodArray<z.ZodObject<{
@@ -1081,9 +1081,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"budget_exceeded">;
     budget: z.ZodEnum<{
         cost: "cost";
+        quota: "quota";
         steps: "steps";
         wall_clock: "wall_clock";
-        quota: "quota";
     }>;
     limit: z.ZodNumber;
     observed: z.ZodNumber;
@@ -1116,14 +1116,14 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
         maxSteps: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
         maxCostUsd: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
         unknownCostPolicy: z.ZodDefault<z.ZodEnum<{
-            fail: "fail";
             allow: "allow";
+            fail: "fail";
         }>>;
         maxWallClockMs: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
         countSuspendedTime: z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodPipe<z.ZodEnum<{
-            true: "true";
             false: "false";
-        }>, z.ZodTransform<boolean, "true" | "false">>]>>;
+            true: "true";
+        }>, z.ZodTransform<boolean, "false" | "true">>]>>;
     }, z.core.$strict>>>;
     budgetDeadlineTs: z.ZodOptional<z.ZodNumber>;
     runId: z.ZodString;
@@ -1137,9 +1137,9 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"subagent_completed">;
     childRunId: z.ZodString;
     outcome: z.ZodEnum<{
+        cancelled: "cancelled";
         completed: "completed";
         failed: "failed";
-        cancelled: "cancelled";
     }>;
     inputTokens: z.ZodNumber;
     outputTokens: z.ZodNumber;
@@ -1147,10 +1147,10 @@ declare const Event: z.ZodDiscriminatedUnion<[z.ZodObject<{
     cost: z.ZodObject<{
         version: z.ZodLiteral<1>;
         state: z.ZodEnum<{
-            unknown: "unknown";
-            known: "known";
             estimated: "estimated";
+            known: "known";
             partial: "partial";
+            unknown: "unknown";
         }>;
         knownMicros: z.ZodNumber;
         estimatedMicros: z.ZodNumber;
@@ -1192,17 +1192,17 @@ type Snapshot = z.infer<typeof SnapshotSchema>;
 
 /** Closed failures returned by spend-reservation transactions. */
 declare const SpendReservationErrorCodeSchema: z.ZodEnum<{
-    spend_reservation_invalid: "spend_reservation_invalid";
     spend_reservation_conflict: "spend_reservation_conflict";
-    spend_reservation_not_found: "spend_reservation_not_found";
-    spend_reservation_transition_invalid: "spend_reservation_transition_invalid";
-    spend_reservation_quota_exceeded: "spend_reservation_quota_exceeded";
-    spend_reservation_pricing_missing: "spend_reservation_pricing_missing";
     spend_reservation_estimate_missing: "spend_reservation_estimate_missing";
-    spend_reservation_usage_incomplete: "spend_reservation_usage_incomplete";
-    spend_reservation_uncertain: "spend_reservation_uncertain";
-    spend_reservation_worker_lease_expired: "spend_reservation_worker_lease_expired";
+    spend_reservation_invalid: "spend_reservation_invalid";
+    spend_reservation_not_found: "spend_reservation_not_found";
+    spend_reservation_pricing_missing: "spend_reservation_pricing_missing";
+    spend_reservation_quota_exceeded: "spend_reservation_quota_exceeded";
     spend_reservation_storage_unavailable: "spend_reservation_storage_unavailable";
+    spend_reservation_transition_invalid: "spend_reservation_transition_invalid";
+    spend_reservation_uncertain: "spend_reservation_uncertain";
+    spend_reservation_usage_incomplete: "spend_reservation_usage_incomplete";
+    spend_reservation_worker_lease_expired: "spend_reservation_worker_lease_expired";
 }>;
 /** Input used to reserve one model-call estimate across every matching quota. */
 declare const SpendReservationInputSchema: z.ZodObject<{
@@ -1262,9 +1262,9 @@ declare const SpendReservationSchema: z.ZodObject<{
     estimatedMicros: z.ZodNumber;
     pricingRevision: z.ZodString;
     state: z.ZodEnum<{
-        reserved: "reserved";
         dispatching: "dispatching";
         released: "released";
+        reserved: "reserved";
         settled: "settled";
         uncertain: "uncertain";
     }>;
@@ -1301,8 +1301,8 @@ type SpendReservation = z.infer<typeof SpendReservationSchema>;
 
 /** Period boundaries used by cross-run quota accounting. */
 declare const UsageLedgerPeriodSchema: z.ZodEnum<{
-    hour: "hour";
     day: "day";
+    hour: "hour";
     month: "month";
 }>;
 /** Window type associated with a ledger period. */
@@ -1311,8 +1311,8 @@ type UsageLedgerPeriod = z.infer<typeof UsageLedgerPeriodSchema>;
 declare const UsageLedgerDeltaSchema: z.ZodObject<{
     quotaId: z.ZodString;
     period: z.ZodEnum<{
-        hour: "hour";
         day: "day";
+        hour: "hour";
         month: "month";
     }>;
     periodStart: z.ZodNumber;
@@ -1327,8 +1327,8 @@ type UsageLedgerDelta = z.infer<typeof UsageLedgerDeltaSchema>;
 declare const UsageLedgerRowSchema: z.ZodObject<{
     quotaId: z.ZodString;
     period: z.ZodEnum<{
-        hour: "hour";
         day: "day";
+        hour: "hour";
         month: "month";
     }>;
     periodStart: z.ZodNumber;
@@ -1673,9 +1673,9 @@ interface StoreKeyRotation {
 /** Validated enqueue request. Idempotency values are hashed before persistence. */
 declare const EnqueueRunJobSchema: z.ZodObject<{
     kind: z.ZodEnum<{
-        start: "start";
-        resume: "resume";
         continue: "continue";
+        resume: "resume";
+        start: "start";
     }>;
     runId: z.ZodString;
     priority: z.ZodDefault<z.ZodNumber>;
@@ -1689,9 +1689,9 @@ type EnqueueRunJob = z.input<typeof EnqueueRunJobSchema>;
 declare const RunQueueJobSchema: z.ZodObject<{
     jobId: z.ZodString;
     kind: z.ZodEnum<{
-        start: "start";
-        resume: "resume";
         continue: "continue";
+        resume: "resume";
+        start: "start";
     }>;
     runId: z.ZodString;
     priority: z.ZodNumber;
@@ -1724,9 +1724,9 @@ interface RunQueueClaimOptions {
 }
 /** Result of failing a leased job. */
 declare const RunQueueFailResultSchema: z.ZodEnum<{
-    retry: "retry";
     dead: "dead";
     lease_lost: "lease_lost";
+    retry: "retry";
 }>;
 /** Inferred queue failure outcome. */
 type RunQueueFailResult = z.infer<typeof RunQueueFailResultSchema>;
@@ -1734,9 +1734,9 @@ type RunQueueFailResult = z.infer<typeof RunQueueFailResultSchema>;
 declare const RunQueueDeadLetterSchema: z.ZodObject<{
     jobId: z.ZodString;
     kind: z.ZodEnum<{
-        start: "start";
-        resume: "resume";
         continue: "continue";
+        resume: "resume";
+        start: "start";
     }>;
     runId: z.ZodString;
     attempts: z.ZodNumber;
