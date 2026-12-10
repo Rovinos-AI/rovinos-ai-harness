@@ -8,6 +8,9 @@ not satisfy the control-plane trust assumption.
 The optional `ControlPlaneServerOptions.consoleUrl` is included in those fallback instructions
 when a hosted console is configured.
 
+Evidence: [decision tool tests](../packages/control-plane/src/server.test.ts)
+and [transport tests](../packages/control-plane/src/server-transports.test.ts).
+
 Decision tools assume a human-facing MCP client. Form elicitation is a user-interface request, not
 proof of a human decision: an automated client that advertises `elicitation.form` and submits an
 accepted answer can bypass the intended human review. Only connect trusted human-facing clients to
@@ -32,9 +35,13 @@ allowlist or a mismatched Origin are rejected before MCP handling. An absent Ori
 non-browser MCP clients; browser requests with an Origin must match the request host and listener
 scheme.
 
-`controlPlane.rateLimitPerMinute` configures in-memory token buckets (default 120 requests/minute).
-Authenticated requests are limited per token, and failed authentication attempts are limited per
-remote address. Limits are local to one server process.
+`controlPlane.rateLimitPerMinute` configures token buckets (default 120 requests/minute).
+Authenticated requests are limited per token using an injectable store, which defaults to an
+in-memory store local to the server process. Failed authentication attempts are limited per remote
+address using an in-memory limiter local to the server process.
+
+Evidence: [authentication tests](../packages/control-plane/src/auth.test.ts) and
+[HTTP transport tests](../packages/control-plane/src/server-transports.test.ts).
 
 ## Scopes, runs, and audit
 
@@ -63,6 +70,7 @@ HTTP token-bucket limits are checked before MCP dispatch. The quota preflight ru
 creation operation when supplied by the embedding runtime. The cross-run quota service described
 is not yet implemented here, so this control-plane version does not enforce configured
 run quotas by itself.
+See the [quota preflight tests](../packages/control-plane/src/run-creation-tools.test.ts).
 
 Authenticated tool calls emit metadata-only audit records with `tokenId`, `tool`, and `outcome`
 codes. Rejected HTTP requests are also audited with a fixed `unauthenticated` token id when no
@@ -85,5 +93,8 @@ a restart; multi-instance serving is not supported by `harness serve`. The SDK's
 preserves the same decision gate for 2025-era connections. Approval decisions are recorded
 separately from resumption; use `resume_run` to continue a run.
 
-(verify) MCP SDK 2.3.1 does not expose trusted app-origin provenance to tool handlers. App bypass
+Evidence: [control-plane tests](../packages/control-plane/src/server.test.ts) and
+[run creation tests](../packages/control-plane/src/run-creation-tools.test.ts).
+
+(verify) MCP SDK 2.4.0 does not expose trusted app-origin provenance to tool handlers. App bypass
 therefore remains gated on an explicit assertion from the embedding host.
