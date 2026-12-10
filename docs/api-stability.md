@@ -131,6 +131,7 @@ executable is not a programmatic API; use the following subpath instead.
 | `SqliteStoreOptions` | stable |
 | `migrateSqliteFile` | stable |
 | `StoreFileMigrationOptions` | stable |
+
 `SqliteStoreOptions` remains stable despite its private workspace implementation path.
 
 ## @rovinos/store-postgres
