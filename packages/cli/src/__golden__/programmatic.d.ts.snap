@@ -1838,6 +1838,7 @@ type McpPromptSelection = z.infer<typeof McpPromptSelectionSchema>;
 
 /** The complete, strictly validated harness configuration. */
 declare const HarnessConfigSchema: z.ZodObject<{
+    schemaVersion: z.ZodOptional<z.ZodLiteral<1>>;
     run: z.ZodPrefault<z.ZodObject<{
         strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
         checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;

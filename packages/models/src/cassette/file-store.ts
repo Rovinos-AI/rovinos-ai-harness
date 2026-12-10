@@ -17,6 +17,7 @@ import {
 /** Strict, privacy-declared file format for a cassette scenario. */
 export const CassetteFileSchema = z
   .object({
+    schemaVersion: z.literal(1).optional(),
     containsRealData: z.literal(false),
     entries: z.array(CassetteEntrySchema),
   })
@@ -39,7 +40,11 @@ function stableFile(entries: ReadonlyMap<string, CassetteEntry>): string {
     }
     return 0;
   });
-  const cassetteFile: CassetteFile = { containsRealData: false, entries: sortedEntries };
+  const cassetteFile: CassetteFile = {
+    schemaVersion: 1,
+    containsRealData: false,
+    entries: sortedEntries,
+  };
   return `${JSON.stringify(cassetteFile, null, 2)}\n`;
 }
 

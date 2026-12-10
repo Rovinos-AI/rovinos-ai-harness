@@ -3563,6 +3563,7 @@ type ContentAuthorizer = (request: ContentAccessRequest) => boolean | Promise<bo
 /** Configuration object or path and optional injectable runtime adapters. */
 declare const CreateHarnessOptionsSchema: z.ZodUnion<readonly [z.ZodObject<{
     config: z.ZodObject<{
+        schemaVersion: z.ZodOptional<z.ZodLiteral<1>>;
         run: z.ZodPrefault<z.ZodObject<{
             strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
             checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -4985,6 +4986,7 @@ declare function createHarness<const Registrations extends readonly ExtensionReg
 
 /** The complete, strictly validated harness configuration. */
 declare const HarnessConfigSchema: z.ZodObject<{
+    schemaVersion: z.ZodOptional<z.ZodLiteral<1>>;
     run: z.ZodPrefault<z.ZodObject<{
         strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
         checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;

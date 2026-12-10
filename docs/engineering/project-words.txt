@@ -183,3 +183,5 @@ RUBYOPT
 embedder
 embedders
 inheritdoc
+FEXTRA
+setval

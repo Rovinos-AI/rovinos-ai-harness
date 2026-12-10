@@ -103,6 +103,10 @@ Type-only exports are classified just like runtime exports. No exports are remov
 | `SafeEvent` | stable |
 | `defineTool` | stable |
 
+`HarnessConfigSchema` accepts an optional `schemaVersion` of `1`. Configurations
+without this field retain their existing interpretation as version 1; other
+versions are rejected.
+
 ## @rovinos/cli
 
 There is no JavaScript root export in the package export map. The root package installs the

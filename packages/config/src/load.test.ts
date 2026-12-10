@@ -84,6 +84,26 @@ describe("loadConfig", () => {
     expect(config.run.budgets.maxSteps).toBe(17);
   });
 
+  it("accepts schema version 1 while preserving legacy configs without a version", async () => {
+    const legacy = await loadConfig({ env: {}, readFile: reader(validYaml) });
+    const versioned = await loadConfig({
+      env: {},
+      readFile: reader(`schemaVersion: 1\n${validYaml}`),
+    });
+
+    expect(legacy.schemaVersion).toBeUndefined();
+    expect(versioned.schemaVersion).toBe(1);
+  });
+
+  it("rejects unknown future schema versions with a typed config error", async () => {
+    const error = await expectConfigError(
+      loadConfig({ env: {}, readFile: reader(`schemaVersion: 2\n${validYaml}`) }),
+    );
+
+    expect(error.code).toBe("config_invalid");
+    expect(error.issues).toContain("schemaVersion: an allowed value (invalid_value)");
+  });
+
   it("loads key versions as secret references", async () => {
     const contents = `${validYaml}keys:
   currentKeyId: primary
@@ -453,6 +473,7 @@ store: {}`,
       }),
     );
 
+    expect(error.code).toBe("config_invalid");
     expect(error.message).toContain("valid YAML or JSON (invalid_yaml)");
     expect(error.message).not.toContain("private-value");
   });

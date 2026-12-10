@@ -24,6 +24,7 @@ import {
 /** The complete, strictly validated harness configuration. */
 export const HarnessConfigSchema = z
   .object({
+    schemaVersion: z.literal(1).optional(),
     run: RunConfigSchema,
     toolProfiles: ToolProfilesConfigSchema.default({}),
     roles: RolesConfigSchema,

@@ -1,0 +1,143 @@
+{
+  "schema_migrations": [
+    {
+      "version": "0001",
+      "checksum": "bd5dd315081576fe083cfe27b1c4a6392bd4803ecb4fb57b6908c26775dd64fe",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0002",
+      "checksum": "c867ec6b1fa392fedb5453aea3f513654a33b50924b52ea8f3f2d1dc2eef27b5",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0003",
+      "checksum": "ef198ff9546965d6b0b10bc4dd74417a3fb952378fcbdc776e3554f824fbaad7",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0004",
+      "checksum": "7807a2d2e14d2ee542e2a59b49326e43a86472a52e3d81716f6682d4c095c1bf",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0005",
+      "checksum": "548fbdab9f38e3596760db810482207374ec32299d33792e9153988d4c80dfca",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0006",
+      "checksum": "633b886da2a072d0ab5166dad391fb9a9f64c9f6244d0f60f34f06fb53011492",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0007",
+      "checksum": "913825118af99a326f9a615279125f1df85cdf3295dd0659fff4065318cdc0b4",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0008",
+      "checksum": "5d6fb2c5654617cd9f7bd18fb2d47e0d8f7f93f951ab3fca1a5b8bab448a498a",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0010",
+      "checksum": "353481d4de23d20acd0e352882ccfa8e999c605bbefc95629eeb4a751c2247c0",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0011",
+      "checksum": "834e513c20cd51a4c3af7197766a0b28136999f7812876d54553c04b8a76c005",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0012",
+      "checksum": "08faee9906f42c5412f2de1b8d4a6cd1f166f828a4bf393c3901b3229b171ce6",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0013",
+      "checksum": "f443d40019393165a69eacf3c54d66b0f31403740948b670af060b6b68f9f511",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0014",
+      "checksum": "4548873493080627fcf47e323bfa53e0f69a95ddf4f64c2b6f3d7a743819335a",
+      "applied_at": "1796921579694"
+    },
+    {
+      "version": "0015",
+      "checksum": "c84d70c3418f2c5eabbdc9e1a55d60707dde13684eba7022c854e89e245e9c7c",
+      "applied_at": "1796921579694"
+    }
+  ],
+  "store_metadata": [
+    {
+      "metadata_key": "encrypted",
+      "metadata_value": "false"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "00000000000000000000000001",
+      "created_at": "2",
+      "status": "pending",
+      "next_seq": "2",
+      "last_ts": "3"
+    }
+  ],
+  "events": [
+    {
+      "global_seq": "1",
+      "run_id": "00000000000000000000000001",
+      "seq": "0",
+      "ts": "2",
+      "type": "run_created",
+      "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "span_id": "bbbbbbbbbbbbbbbb",
+      "segment_id": "00000000000000000000000001",
+      "meta": {
+        "v": 3,
+        "depth": 0,
+        "configHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "policyVersion": "policy.v1"
+      },
+      "content_blob": "{}",
+      "key_id": null,
+      "tx_id": "760"
+    },
+    {
+      "global_seq": "2",
+      "run_id": "00000000000000000000000001",
+      "seq": "1",
+      "ts": "3",
+      "type": "checkpoint_written",
+      "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "span_id": "bbbbbbbbbbbbbbbb",
+      "segment_id": "00000000000000000000000001",
+      "meta": {
+        "v": 1,
+        "atSeq": 1,
+        "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+        "checkpointId": "00000000000000000000000002"
+      },
+      "content_blob": "{}",
+      "key_id": null,
+      "tx_id": "760"
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshot_id": "00000000000000000000000002",
+      "run_id": "00000000000000000000000001",
+      "at_seq": "1",
+      "created_at": "1",
+      "meta_json": {
+        "v": 1,
+        "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01"
+      },
+      "content_blob": "{\"context\":{\"messages\":[\"synthetic context\"]},\"plan\":[\"synthetic plan\"]}",
+      "key_id": null
+    }
+  ]
+}
