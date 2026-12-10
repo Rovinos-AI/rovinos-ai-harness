@@ -4,14 +4,6 @@ export type { PostgresEventStoreOptions } from "./postgres/adapter.js";
 export { PostgresRunQueue } from "./queue/postgres.js";
 export { PostgresRateLimitStore, PostgresRateLimitStoreError } from "./rate-limit.js";
 /**
- * Opens a Postgres event store from worker-thread arguments.
- *
- * @param args - Connection string and optional pool, snapshot, and schema settings.
- * @returns The initialized Postgres event store.
- * @internal
- */
-export { openPostgresEventStore } from "./postgres/open.js";
-/**
  * Applies or lists migrations for a Postgres connection.
  *
  * @param connectionString - Secret-resolved Postgres connection URL.
