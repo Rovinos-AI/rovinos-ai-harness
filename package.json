@@ -21,6 +21,7 @@
     }
   },
   "resolutions": {
+    "azure-kusto-data/@azure/identity": "4.14.1",
     "node-releases": "2.0.57",
     "re2js": "2.8.7",
     "zod": "4.6.7",
