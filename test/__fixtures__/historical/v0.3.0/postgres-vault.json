@@ -7,9 +7,9 @@
   "vault_scope_keys": [
     {
       "scope_id": "00000000000000000000000001",
-      "wrapped_dek": "325b23550768cd2cb31bd3324e6b9845743dd17fdece506cc3ce4386d1860ccf156c2c132772d7f30631124e44add4d734cb1b591074720817a9afdb",
+      "wrapped_dek": "e49a5ce9a34b26564d28582ab4da7c638f89fd97d473485a3820768803823a1474f9e9f176ebcc0fd599bcf9d96315211e47e3a094545a43e1897576",
       "key_id": "fixture-only",
-      "created_at": "1796921578754"
+      "created_at": "2026-12-10T23:17:31.643Z"
     }
   ],
   "vault_entries": [
@@ -17,11 +17,11 @@
       "run_id": "00000000000000000000000001",
       "token": "<EMAIL_1>",
       "entity_type": "email",
-      "lookup": "e800250d60c4797568c4940133f16df3e9ad8ba3343ed0d4a41f848df89f3d90",
-      "value_enc": "lQCs5/vkRiobkKSGmy2HnKR1Uj4S+YOlJhKqF4rTJjpULHv4EbViLLX4P/FawZG49eU=",
+      "lookup": "bc7ace2933112e7b26c00eff91dc5081d1ce3ebcfd3f5a2e3b90b2c888f1be3f",
+      "value_enc": "rvmuU8dtFsmu78hej+VILVNa9X6JwVCwEAJp8iYRDav+E786iTBqtvPfdAJTo5LC0Vg=",
       "key_id": "fixture-only",
       "lookup_key_id": "fixture-only",
-      "created_at": "1796921578756"
+      "created_at": "2026-12-10T23:17:31.646Z"
     }
   ],
   "vault_counters": [

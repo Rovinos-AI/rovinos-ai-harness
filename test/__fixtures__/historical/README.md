@@ -8,7 +8,9 @@ commit, resolves workspace imports against that archive, and calls its actual
 SQLite, Postgres store, Postgres vault, snapshot and vault writers. It copies
 that revision's Postgres migrations and exports the resulting rows and
 migration history. Postgres transaction IDs are recorded for provenance but
-are not restored, because they are local to the generating database.
+are not restored, because they are local to the generating database. Postgres
+millisecond timestamps are encoded as ISO-8601 strings and restored to their
+original integer values by the integration tests.
 
 Each `fixture-key.hex` and `postgres-vault-key.hex` is a randomly generated,
 **fixture-only** vault key. They are public and must never be used outside

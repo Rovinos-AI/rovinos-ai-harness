@@ -114,7 +114,7 @@ async function withRestoredFixture(
     for (const row of fixture.vault_scope_keys) {
       await pool.query(
         "INSERT INTO vault_scope_keys (scope_id, wrapped_dek, key_id, created_at) VALUES ($1, $2, $3, $4)",
-        [row.scope_id, Buffer.from(row.wrapped_dek, "hex"), row.key_id, row.created_at],
+        [row.scope_id, Buffer.from(row.wrapped_dek, "hex"), row.key_id, Date.parse(row.created_at)],
       );
     }
     for (const row of fixture.vault_entries) {
@@ -128,7 +128,7 @@ async function withRestoredFixture(
           row.value_enc,
           row.key_id,
           row.lookup_key_id,
-          row.created_at,
+          Date.parse(row.created_at),
         ],
       );
     }
@@ -147,7 +147,7 @@ async function withRestoredFixture(
     for (const row of fixture.run_meta) {
       await pool.query("INSERT INTO run_meta (run_id, terminal_at) VALUES ($1, $2)", [
         row.run_id,
-        row.terminal_at,
+        Date.parse(row.terminal_at),
       ]);
     }
 

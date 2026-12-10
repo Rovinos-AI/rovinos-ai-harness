@@ -7,9 +7,9 @@
   "vault_scope_keys": [
     {
       "scope_id": "00000000000000000000000001",
-      "wrapped_dek": "ec78f91fb263c200f05cbfae958e56653252e270e94ba0bb9d2c7fc193d4aecfa2365f8c0b7726f388da7c9c3d8011fe2974da4a19a76e849cd50f73",
+      "wrapped_dek": "d300a887aa0fc7d2e80b408c2eb3429d819e235a7cb3554d4cca0bcbd9c8020d4a8b30d50d2cf6b860ddfcfd63f7c5b07f7ea387c39a5f051ffbaf23",
       "key_id": "fixture-only",
-      "created_at": "1796921579676"
+      "created_at": "2026-12-10T23:17:32.787Z"
     }
   ],
   "vault_entries": [
@@ -17,11 +17,11 @@
       "run_id": "00000000000000000000000001",
       "token": "<EMAIL_1>",
       "entity_type": "email",
-      "lookup": "52160b93338d380ca3137f74e663e06fb16b3df14e83347f99a33543dd0ce488",
-      "value_enc": "2mBvq2IG6kdFA/ANTFvIE3NNBGk6zE6WdkXW/vrWfstFPscUlKVEDfSo8vhX/M2RiE4=",
+      "lookup": "c2007e99a6a7cebea9c3747d751fb3c629223655f8aca465601cda240118ed0f",
+      "value_enc": "x1aFZmP/7F4WcLFpF//BTC+appSYd4EYuXywvm0KKL86xns3b/GNZ34gUi3JTFyuavA=",
       "key_id": "fixture-only",
       "lookup_key_id": "fixture-only",
-      "created_at": "1796921579678"
+      "created_at": "2026-12-10T23:17:32.789Z"
     }
   ],
   "vault_counters": [

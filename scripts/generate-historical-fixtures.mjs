@@ -25,6 +25,16 @@ import { PostgresEventStore } from "@rovinos/store-postgres";
 import { PostgresVault, SqliteVault } from "@rovinos/vault";
 import { Pool } from "pg";
 
+function encodeTimestamps(rows, columns) {
+  for (const row of rows) {
+    for (const column of columns) {
+      if (row[column] != null) {
+        row[column] = new Date(Number(row[column])).toISOString();
+      }
+    }
+  }
+}
+
 export async function generate(output, postgresUrl) {
   const builders = createEventBuilders();
   const runId = Id.parse("00000000000000000000000001");
@@ -89,6 +99,9 @@ export async function generate(output, postgresUrl) {
         await vaultPool.query("SELECT * FROM vault_purge_epochs ORDER BY 1")
       ).rows;
       data.run_meta = (await vaultPool.query("SELECT * FROM run_meta ORDER BY 1")).rows;
+      encodeTimestamps(data.vault_scope_keys, ["created_at"]);
+      encodeTimestamps(data.vault_entries, ["created_at"]);
+      encodeTimestamps(data.run_meta, ["terminal_at"]);
       await writeFile(
         join(output, "postgres-vault.json"),
         JSON.stringify(data, null, 2) + "\\n",
@@ -118,6 +131,10 @@ export async function generate(output, postgresUrl) {
       for (const table of ["schema_migrations", "store_metadata", "runs", "events", "snapshots"]) {
         data[table] = (await pool.query('SELECT * FROM "' + table + '" ORDER BY 1')).rows;
       }
+      encodeTimestamps(data.schema_migrations, ["applied_at"]);
+      encodeTimestamps(data.runs, ["created_at", "last_ts"]);
+      encodeTimestamps(data.events, ["ts"]);
+      encodeTimestamps(data.snapshots, ["created_at"]);
       await writeFile(join(output, "postgres.json"), JSON.stringify(data, null, 2) + "\\n");
     } finally {
       await pool.end();

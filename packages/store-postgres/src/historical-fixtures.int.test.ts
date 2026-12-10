@@ -48,6 +48,11 @@ const columns = {
     "key_id",
   ],
 } as const;
+const timestampColumns: Readonly<Record<string, readonly string[]>> = {
+  runs: ["created_at", "last_ts"],
+  events: ["ts"],
+  snapshots: ["created_at"],
+};
 
 describe.each(["v0.3.0", "baseline"])("%s Postgres fixture", (revision) => {
   it("replays the recorded migration chain and reads historical events and snapshots", async () => {
@@ -78,7 +83,7 @@ describe.each(["v0.3.0", "baseline"])("%s Postgres fixture", (revision) => {
         await pool.query("INSERT INTO schema_migrations VALUES ($1, $2, $3)", [
           migration.version,
           migration.checksum,
-          migration.applied_at,
+          Date.parse(migration.applied_at),
         ]);
       }
       for (const table of ["store_metadata", "runs", "events", "snapshots"] as const) {
@@ -86,7 +91,11 @@ describe.each(["v0.3.0", "baseline"])("%s Postgres fixture", (revision) => {
         for (const row of fixture[table]) {
           await pool.query(
             `INSERT INTO "${table}" (${names.map((name) => `"${name}"`).join(", ")}) VALUES (${names.map((_, index) => `$${String(index + 1)}`).join(", ")})`,
-            names.map((name) => row[name]),
+            names.map((name) =>
+              (timestampColumns[table]?.includes(name) ?? false) && typeof row[name] === "string"
+                ? Date.parse(row[name])
+                : row[name],
+            ),
           );
         }
       }
