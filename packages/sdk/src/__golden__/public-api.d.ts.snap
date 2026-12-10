@@ -200,6 +200,7 @@ export type ContentAuthorizer = (request: ContentAccessRequest) => boolean | Pro
 /** Configuration object or path and optional injectable runtime adapters. */
 export declare const CreateHarnessOptionsSchema: z.ZodUnion<readonly [z.ZodObject<{
     config: z.ZodObject<{
+        schemaVersion: z.ZodOptional<z.ZodLiteral<1>>;
         run: z.ZodPrefault<z.ZodObject<{
             strictSpendReservations: z.ZodOptional<z.ZodBoolean>;
             checkpointEveryEvents: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
