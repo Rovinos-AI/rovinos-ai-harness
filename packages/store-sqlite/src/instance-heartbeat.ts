@@ -32,7 +32,10 @@ interface SharedHeartbeat {
 const activeInstances = new Map<string, SharedHeartbeat>();
 const openingInstances = new Map<string, Promise<SharedHeartbeat | undefined>>();
 
-/** A runtime's reference to the process-wide SQLite instance heartbeat. */
+/**
+ * A runtime's reference to the process-wide SQLite instance heartbeat.
+ * @internal
+ */
 export interface SqliteInstanceHeartbeat {
   /** Aborted when this process can no longer prove ownership of the SQLite file. */
   readonly signal: AbortSignal;
@@ -194,6 +197,7 @@ function createSharedHeartbeat(options: InstanceOptions): SharedHeartbeat | unde
  *
  * @param options - Database path, process instance identity, and injected time source.
  * @returns A heartbeat handle, or undefined when another live instance owns the file.
+ * @internal
  */
 export async function openSqliteInstanceHeartbeat(
   options: z.input<typeof instanceOptionsSchema>,

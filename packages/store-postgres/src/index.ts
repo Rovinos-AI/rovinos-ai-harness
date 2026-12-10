@@ -8,6 +8,7 @@ export { PostgresRateLimitStore, PostgresRateLimitStoreError } from "./rate-limi
  *
  * @param args - Connection string and optional pool, snapshot, and schema settings.
  * @returns The initialized Postgres event store.
+ * @internal
  */
 export { openPostgresEventStore } from "./postgres/open.js";
 /**

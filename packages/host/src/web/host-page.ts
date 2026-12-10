@@ -10,7 +10,9 @@ import {
   clampAppSize,
   MAX_FRAME_HEIGHT,
   MAX_FRAME_WIDTH,
+  takeLaunchToken,
   type HostPagePort,
+  type LaunchTokenStore,
   type OpenLinkDetails,
 } from "./host.js";
 
@@ -278,6 +280,27 @@ function createHostPagePort(element: HTMLElement): {
   return { root, notifyContextChange };
 }
 
+function sessionTokenStore(): LaunchTokenStore | undefined {
+  try {
+    // Reading sessionStorage throws when site data is blocked; test and embedded windows may lack it.
+    return "sessionStorage" in window ? window.sessionStorage : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function hideLaunchToken(visibleHash: string): void {
+  if (!("history" in window)) {
+    return;
+  }
+  const { pathname, search } = window.location;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${pathname}${search}${visibleHash === "" ? "" : `#${visibleHash}`}`,
+  );
+}
+
 /** Starts the browser entry point when the trusted static host page has loaded. */
 export function startReferenceHostPage(): void {
   const element = document.getElementById("host");
@@ -297,7 +320,14 @@ export function startReferenceHostPage(): void {
     const observer = new ResizeObserver(notifyContextChange);
     observer.observe(element);
   }
-  void mountReferenceApp(root, window.location.hash).catch(() => {
+  const { launchHash, visibleHash, hadToken } = takeLaunchToken(
+    window.location.hash,
+    sessionTokenStore(),
+  );
+  if (hadToken) {
+    hideLaunchToken(visibleHash);
+  }
+  void mountReferenceApp(root, launchHash).catch(() => {
     root.setStatus("host_unavailable");
   });
 }

@@ -1,0 +1,58 @@
+import { z } from 'zod';
+
+/** Validates a bounded lowercase code. */
+declare const Code: z.ZodString;
+/** Inferred code type. */
+type Code = z.infer<typeof Code>;
+
+/** Refill and burst limits for one token bucket. */
+interface RateLimit {
+    readonly capacity: number;
+    readonly refillPerSecond: number;
+}
+/** Result of atomically attempting to consume tokens from a bucket. */
+interface RateLimitResult {
+    readonly allowed: boolean;
+    readonly retryAfterMs: number;
+    readonly remaining: number;
+}
+/** Shared atomic token-bucket port. */
+interface RateLimitStore {
+    /** Attempts to consume cost tokens, returning a wait hint without consuming on denial. */
+    take(key: Code, limit: RateLimit, cost?: number): Promise<RateLimitResult>;
+    /** Releases backend resources when this store owns any. */
+    close?(): Promise<void>;
+}
+
+/** Options for a Redis/Valkey-backed token bucket store. */
+interface RedisRateLimitStoreOptions {
+    /** Prefix isolating the store's keys from other applications sharing this server. */
+    readonly keyPrefix?: string;
+    /** Enables TLS for a `redis:` URL; `rediss:` URLs always use TLS. */
+    readonly tls?: boolean;
+}
+/** Atomic shared token buckets using Redis server time and Lua. */
+declare class RedisRateLimitStore implements RateLimitStore {
+    private readonly client;
+    private readonly keyPrefix;
+    private connection;
+    private scriptSha;
+    private scriptLoad;
+    private useEvalFallback;
+    /**
+     * Creates a lazily connected Redis or Valkey rate-limit store.
+     * @param url - Secret-resolved Redis connection URL.
+     * @param options - Key prefix and optional TLS setting.
+     */
+    constructor(url: string, options?: RedisRateLimitStoreOptions);
+    /** Atomically consumes tokens from a shared bucket. */
+    take(key: Code, limit: RateLimit, cost?: number): Promise<RateLimitResult>;
+    /** Closes the Redis connection. */
+    close(): Promise<void>;
+    private connect;
+    private loadScript;
+    private evaluateSha;
+}
+
+export { RedisRateLimitStore };
+export type { RedisRateLimitStoreOptions };

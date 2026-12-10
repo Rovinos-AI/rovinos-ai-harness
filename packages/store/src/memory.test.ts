@@ -145,6 +145,47 @@ describe("InMemoryEventStore", () => {
     await expect(store.head(otherRunId)).resolves.toBe(0);
   });
 
+  it("selects inclusive sequence ranges, including empty and fractional ranges", async () => {
+    const store = new InMemoryEventStore();
+    await store.append(
+      runId,
+      [runCreated(runId, 10), modelRequest(runId, 11), modelRequest(runId, 12)],
+      0,
+    );
+    const ranges = [
+      { range: { fromSeq: 1, toSeq: 1 }, expected: [1] },
+      { range: { fromSeq: -2, toSeq: 1.5 }, expected: [0, 1] },
+      { range: { fromSeq: 0.5, toSeq: 2 }, expected: [1, 2] },
+      { range: { fromSeq: 2, toSeq: 1 }, expected: [] },
+      { range: { fromSeq: 4 }, expected: [] },
+      { range: { toSeq: -1 }, expected: [] },
+      { range: { fromSeq: Number.NaN }, expected: [] },
+      { range: { toSeq: Number.NaN }, expected: [] },
+      {
+        range: { fromSeq: Number.NEGATIVE_INFINITY, toSeq: Number.POSITIVE_INFINITY },
+        expected: [0, 1, 2],
+      },
+    ];
+    for (const { range, expected } of ranges) {
+      expect((await collect(store.read(runId, range))).map(({ seq }) => seq)).toEqual(expected);
+    }
+    await store.close();
+  });
+
+  it("keeps a reusable read snapshot when later events are appended", async () => {
+    const store = new InMemoryEventStore();
+    await store.append(runId, [runCreated(runId, 10), modelRequest(runId, 11)], 0);
+    const read = store.read(runId, { fromSeq: 1 });
+    await store.append(runId, [modelRequest(runId, 12)], 2);
+
+    expect((await collect(read)).map(({ seq }) => seq)).toEqual([1]);
+    expect((await collect(read)).map(({ seq }) => seq)).toEqual([1]);
+    expect((await collect(store.read(runId, { fromSeq: 1 }))).map(({ seq }) => seq)).toEqual([
+      1, 2,
+    ]);
+    await store.close();
+  });
+
   it("writes upcast events with the current schema version", async () => {
     const store = new InMemoryEventStore();
     await store.append(runId, [runCreated(runId, 10)], 0);
