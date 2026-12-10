@@ -183,3 +183,4 @@ RUBYOPT
 embedder
 embedders
 inheritdoc
+subpaths
