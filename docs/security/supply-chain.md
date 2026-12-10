@@ -1,5 +1,7 @@
 # Software supply chain
 
+<!-- cspell:words lightningcss spawndamnit -->
+
 ## Pull requests
 
 For pull requests and release tags, the independent `image-scan` job builds the harness and sandbox
@@ -26,6 +28,61 @@ Unfixable OS findings are reported but do not fail the gate. Download the
 `harness.os.policy.json` and `harness-sandbox.os.policy.json`.
 SBOMs and scanner/evaluation reports are uploaded as the
 `image-sbom-and-vulnerability-reports` artifact.
+See the [image-scan workflow](../../.github/workflows/ci.yml),
+[policy evaluator tests](../../scripts/security/check-vulns.test.ts), and
+[image scan tests](../../scripts/security/scan-image.test.ts).
+
+## Active exceptions
+
+This inventory reflects the policy files as of 2026-12-09; consult those files
+and scanner reports for current status. Expiry is not extended by this list.
+
+The [dependency vulnerability policy](../../config/vuln-policy.json) contains:
+
+| Advisory | Expires | Tracking |
+| --- | --- | --- |
+| GHSA-xcx6-jx8p-x3h5 | 2027-01-31 | [#614](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/614) |
+| GHSA-fc5q-39xc-vjpf | 2026-12-31 | [#812](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/812) |
+| GHSA-25mm-r35j-6hgm, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-6wwr-g865-f46r, GHSA-72fp-85cc-g945, GHSA-7c32-79xj-j3jp, GHSA-98v3-7xjr-fg83, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-9hmx-4f52-v64x, GHSA-xm6h-2993-3ch9, GHSA-9239-v992-p74f, GHSA-343g-5v7x-x325, GHSA-5qxq-cgm8-6j7r | 2026-12-31 | [#856](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/856) |
+
+Issue #614 is closed; its comments report that the direct dependency was
+upgraded. The lockfile still includes an older `@azure/msal-node` through the
+root development dependency `azure-kusto-data`. The exception remains in the
+policy and requires maintainer review and current tracking.
+
+The [image vulnerability policy](../../config/image-vuln-policy.json) contains
+the following entries, all expiring 2026-12-31 and tracked by
+[#856](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/856):
+
+- CVE-2026-140234, CVE-2026-140235, CVE-2026-140236, CVE-2026-140238,
+  CVE-2026-140239, CVE-2026-140240, CVE-2026-140241, CVE-2026-140242,
+  CVE-2026-140244, CVE-2026-140245, CVE-2026-140246, CVE-2026-140247,
+  CVE-2026-140248, CVE-2026-140249, CVE-2026-140250, CVE-2026-140251,
+  CVE-2026-140252, CVE-2026-140231, CVE-2026-140230, CVE-2026-140229,
+  CVE-2026-140118, CVE-2026-140119.
+
+The [license policy](../../config/license-policy.json) contains the following
+exceptions. A version of `*` means the policy does not constrain the version.
+The policy does not record a tracking issue for these entries; maintainers
+must establish tracking and review them before expiry.
+
+| Package | Version | Expires | Tracking |
+| --- | --- | --- | --- |
+| `axe-core` | 4.14.0, 4.14.1 | 2027-10-14 | Not recorded |
+| `@csstools/color-helpers` | 6.1.2 | 2027-10-14 | Not recorded |
+| `@csstools/css-syntax-patches-for-csstree` | 1.1.15 | 2027-10-14 | Not recorded |
+| `caniuse-lite` | * | 2027-10-08 | Not recorded |
+| `spdx-exceptions` | * | 2027-10-08 | Not recorded |
+| `@cspell/dict-django` | * | 2027-10-08 | Not recorded |
+| `@cspell/dict-en-common-misspellings` | * | 2027-10-08 | Not recorded |
+| `@modelcontextprotocol/inspector` | 2.10.1 | 2027-10-14 | Not recorded |
+| `lightningcss` | 1.33.0 | 2027-10-14 | Not recorded |
+| `lightningcss-linux-x64-gnu` | 1.33.0 | 2027-10-14 | Not recorded |
+| `lightningcss-linux-arm64-gnu` | 1.33.0 | 2027-10-14 | Not recorded |
+| `lightningcss-darwin-arm64` | 1.33.0 | 2027-10-14 | Not recorded |
+| `lightningcss-darwin-x64` | 1.33.0 | 2027-10-14 | Not recorded |
+| `@modelcontextprotocol/inspector` | 2.13.0, 2.14.0, 2.15.0, 2.16.0, 2.17.0 | 2027-01-19 | Not recorded |
+| `spawndamnit` | 3.0.1 | 2027-10-24 | Not recorded |
 
 ## Releases
 

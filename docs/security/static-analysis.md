@@ -4,6 +4,8 @@ The `static` job runs Semgrep OSS `1.182.0`, pinned by image tag and digest, and
 uploads the JSON result as the `semgrep-report` artifact. The scanner runs in a
 separate Docker process. A temporary unsafe fixture is also scanned in CI; the
 check fails unless Semgrep reports the expected rule finding.
+See the [CI workflow](../../.github/workflows/ci.yml) and
+[scanner script](../../scripts/security/semgrep.sh).
 
 ## Rules
 
