@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join, resolve } from "node:path";
-import { openSqliteInstanceHeartbeat } from "@rovinos/store-sqlite";
-import type { SqliteInstanceHeartbeat } from "@rovinos/store-sqlite";
+import {
+  openSqliteInstanceHeartbeat,
+  type SqliteInstanceHeartbeat,
+} from "@rovinos/store-sqlite/internal";
 import { DeploymentStartupError } from "./runtime-deployment.js";
 import type { RuntimeComposition, RuntimeConfig, RuntimeOverrides } from "./runtime-config.js";
 import { resolveVaultDataDir } from "./runtime-data-dir.js";

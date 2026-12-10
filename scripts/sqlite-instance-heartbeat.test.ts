@@ -7,7 +7,7 @@ import type { ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { expect, it } from "vitest";
 import { Id } from "@rovinos/schemas";
-import { openSqliteInstanceHeartbeat } from "@rovinos/store-sqlite";
+import { openSqliteInstanceHeartbeat } from "@rovinos/store-sqlite/internal";
 
 const instanceId = Id.parse("00000000000000000000000001");
 const lockHolderSource = `

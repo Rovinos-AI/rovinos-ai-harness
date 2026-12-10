@@ -19,10 +19,15 @@
       "source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./internal": {
+      "source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
     }
   },
   "scripts": {
-    "build": "tsup"
+    "build": "tsup && tsup --config tsup.internal.config.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",
