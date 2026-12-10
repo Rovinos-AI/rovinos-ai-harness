@@ -22,6 +22,8 @@ even when their implementation lives in a private workspace package.
 
 - Declarations tagged `@internal` are implementation details, even if an export remains accessible
   for runtime composition. Do not depend on them.
+- Adapter `/internal` subpaths are implementation plumbing and are outside semver, even when
+  exported for workspace runtime composition.
 - Declarations tagged `@experimental` may change or disappear without a major release. Each must
   have an explicit experimental entry in the stability inventory.
 - Telemetry attribute values beyond the [registry contract](telemetry/attribute-catalog.md), such

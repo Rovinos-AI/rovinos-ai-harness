@@ -2035,17 +2035,6 @@ declare class PostgresRateLimitStore implements RateLimitStore {
     private ensureInitialized;
 }
 
-/**
- * Open a Postgres event store from the JSON arguments supplied to a worker thread.
- * @internal
- */
-declare function openPostgresEventStore(args: {
-    readonly connectionString: string;
-    readonly poolSize?: number;
-    readonly snapshotKeep?: number;
-    readonly schema?: string;
-}): PostgresEventStore;
-
 declare const migrationOptionsSchema: z.ZodObject<{
     dryRun: z.ZodDefault<z.ZodBoolean>;
     appliedAt: z.ZodOptional<z.ZodNumber>;
@@ -2061,5 +2050,5 @@ type StoreFileMigrationOptions = z.input<typeof migrationOptionsSchema>;
  */
 declare function migratePostgresConnection(connectionString: string, options?: StoreFileMigrationOptions): Promise<string[]>;
 
-export { PostgresEventStore, PostgresRateLimitStore, PostgresRateLimitStoreError, PostgresRunQueue, migratePostgresConnection, openPostgresEventStore };
+export { PostgresEventStore, PostgresRateLimitStore, PostgresRateLimitStoreError, PostgresRunQueue, migratePostgresConnection };
 export type { PostgresEventStoreOptions, StoreFileMigrationOptions };

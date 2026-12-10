@@ -83,12 +83,11 @@ power-loss-proof durability guarantee. The append transaction and connection set
 [`src/sqlite/append-writer.ts`](src/sqlite/append-writer.ts) and
 [`src/sqlite/connection.ts`](src/sqlite/connection.ts).
 
-For single-instance deployments, `openSqliteInstanceHeartbeat` acquires an exclusive lock for the
-database path and maintains a heartbeat in an adjacent SQLite file. The helper returns `undefined`
-when another live owner holds the lock; if ownership can no longer be proved, the returned signal
-aborts so the runtime can stop writes.
-This is local file coordination, not a distributed lock. The implementation is in
-[`src/instance-heartbeat.ts`](src/instance-heartbeat.ts); the SDK owns when to use it.
+For single-instance deployments, the runtime acquires an exclusive lock for the database path and
+maintains a heartbeat in an adjacent SQLite file. If another live owner holds the lock, startup
+fails; if ownership can no longer be proved, the runtime stops writes. This is local file
+coordination, not a distributed lock. The implementation is internal runtime composition plumbing
+in [`src/instance-heartbeat.ts`](src/instance-heartbeat.ts).
 
 Writable opens apply ordered, checksummed SQL migrations transactionally. Read-only opens do not
 modify the database and fail if migrations are pending. `migrateSqliteFile` can apply migrations
@@ -98,9 +97,8 @@ explicitly or list pending versions in dry-run mode. The migration runner is in
 ## Public API
 
 The published entry point in [`src/index.ts`](src/index.ts) exports `SqliteEventStore`,
-`SqliteRunQueue`, `migrateSqliteFile`, `openSqliteInstanceHeartbeat`, and the related option and
-handle types. Callers import `ContentCodec` implementations such as `JsonContentCodec` and
-`AesGcmContentCodec` from `@rovinos/store`.
+`SqliteRunQueue`, `migrateSqliteFile`, and their stable option types. Callers import `ContentCodec`
+implementations such as `JsonContentCodec` and `AesGcmContentCodec` from `@rovinos/store`.
 
 Open an event store and inspect a synthetic run:
 
@@ -154,8 +152,7 @@ made through another adapter instance. No environment variables are read by this
 
 `SqliteRunQueue(path, options?, clock?, ids?)` accepts `maxAttempts` (default `5`) and `readOnly`
 (default `false`). `migrateSqliteFile(path, options?)` accepts `dryRun` (default `false`) and
-`appliedAt`. `openSqliteInstanceHeartbeat` accepts `databasePath`, `instanceId`, an injected `now`
-function, and `heartbeatIntervalMs` (default `10000`).
+`appliedAt`.
 
 This package defines no telemetry spans or metrics. It persists event trace identifiers for callers
 and downstream telemetry, but does not emit telemetry itself.
