@@ -76,8 +76,8 @@ sequenceDiagram
 ## Public API
 
 The package is published as `@rovinos/store-postgres`. Its root entry point exports
-`PostgresEventStore` and `PostgresEventStoreOptions`, `openPostgresEventStore`,
-`migratePostgresConnection` and `StoreFileMigrationOptions`, `PostgresRunQueue`,
+`PostgresEventStore` and `PostgresEventStoreOptions`, `migratePostgresConnection` and
+`StoreFileMigrationOptions`, `PostgresRunQueue`,
 `PostgresRateLimitStore`, and `PostgresRateLimitStoreError`.
 
 The examples use a synthetic local database URL and run identifier. In production, pass a
@@ -125,9 +125,8 @@ from tokenization.
 
 `PostgresEventStore` accepts a PostgreSQL connection URL and these options: `poolSize` (1–100,
 default 10), `schema` (default `public`), `snapshotKeep` (default 5), and `skipMigrations`
-(default `false`; validates that migrations are current and rejects writes). The worker helper
-`openPostgresEventStore` accepts the connection URL, pool size, snapshot retention, and schema.
-`PostgresRunQueue` accepts `poolSize` (1–100, default 10), `schema` (`public`), `maxAttempts`
+(default `false`; validates that migrations are current and rejects writes). `PostgresRunQueue`
+accepts `poolSize` (1–100, default 10), `schema` (`public`), `maxAttempts`
 (default 5), and `readOnly` (default `false`; skips automatic migrations). The rate-limit store
 accepts pool size and schema. The migration helper accepts `dryRun` and optional `appliedAt`.
 

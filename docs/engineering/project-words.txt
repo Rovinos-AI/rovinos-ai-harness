@@ -185,3 +185,4 @@ embedders
 inheritdoc
 FEXTRA
 setval
+subpaths
