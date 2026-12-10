@@ -57,7 +57,8 @@ access controls.
 Each case in [`/test/sandbox/cases.json`](../../test/sandbox/cases.json)
 declares the test file and named test that covers it. The coverage gate checks
 every case and requires its `// threat: T-xx` marker in that test; coverage does
-not depend on task completion markers.
+not depend on task completion markers. The [coverage check](../../scripts/check-threat-cases.ts)
+verifies the mapping and markers, not deployment of each mitigation.
 
 | ID | Threat | Mitigation task | Required test |
 | --- | --- | --- | --- |
