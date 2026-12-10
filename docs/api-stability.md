@@ -5,6 +5,8 @@ This is the 1.0 public-surface freeze. Classifications take effect at 1.0.0 unde
 exports require `@experimental` and may change outside that contract; **internal** exports require
 `@internal` and are unsupported implementation details. No exports are currently experimental.
 Type-only exports are classified just like runtime exports. No exports are removed or renamed here.
+Internal adapter subpaths are intentionally excluded from this inventory; see the [versioning
+policy](versioning.md) for their semver status.
 
 ## @rovinos/sdk
 
@@ -129,11 +131,8 @@ executable is not a programmatic API; use the following subpath instead.
 | `SqliteStoreOptions` | stable |
 | `migrateSqliteFile` | stable |
 | `StoreFileMigrationOptions` | stable |
-| `openSqliteInstanceHeartbeat` | internal |
-| `SqliteInstanceHeartbeat` | internal |
 
-The heartbeat exports coordinate the harness's single-instance runtime lifecycle, not application
-store access. `SqliteStoreOptions` remains stable despite its private workspace implementation path.
+`SqliteStoreOptions` remains stable despite its private workspace implementation path.
 
 ## @rovinos/store-postgres
 
@@ -144,12 +143,10 @@ store access. `SqliteStoreOptions` remains stable despite its private workspace 
 | `PostgresRunQueue` | stable |
 | `PostgresRateLimitStore` | stable |
 | `PostgresRateLimitStoreError` | stable |
-| `openPostgresEventStore` | internal |
 | `migratePostgresConnection` | stable |
 | `StoreFileMigrationOptions` | stable |
 
-`openPostgresEventStore` is worker-thread composition plumbing; applications can construct
-`PostgresEventStore` directly. Migration functions and their options remain supported.
+Migration functions and their options remain supported.
 
 ## @rovinos/rate-limit-redis
 

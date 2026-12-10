@@ -24,6 +24,7 @@ const entryPoints: {
   readonly snapshotUrl: URL;
   readonly directoryUrl: URL;
 }[] = [];
+const internalEntryPoints: { readonly name: string; readonly source: string }[] = [];
 
 for (const directory of await readdir(new URL("packages/", root))) {
   const packageUrl = new URL(`packages/${directory}/`, root);
@@ -36,6 +37,10 @@ for (const directory of await readdir(new URL("packages/", root))) {
   }
   for (const [subpath, entry] of Object.entries(exportsSchema.parse(manifest.exports))) {
     const name = `${manifest.name}${subpath === "." ? "" : subpath.slice(1)}`;
+    if (subpath === "./internal") {
+      internalEntryPoints.push({ name, source: entry.source });
+      continue;
+    }
     entryPoints.push({
       name,
       declarationUrl: new URL(entry.types, packageUrl),
@@ -81,6 +86,22 @@ describe("published declaration snapshots", () => {
       .map((match) => match[1])
       .filter((name) => name !== "@rovinos/cli");
     expect(entryPoints.map((entry) => entry.name).sort()).toEqual(inventoried.sort());
+  });
+
+  describe("internal adapter entry points", () => {
+    it.each(internalEntryPoints)("$name resolves outside the API inventory", (entry) => {
+      expect(inventory).not.toContain(`## ${entry.name}`);
+      expect(entry.source).toBe("./src/internal.ts");
+    });
+
+    it("resolves the runtime-only adapter helpers", async () => {
+      const [postgres, sqlite] = await Promise.all([
+        import("@rovinos/store-postgres/internal"),
+        import("@rovinos/store-sqlite/internal"),
+      ]);
+      expect(postgres.openPostgresEventStore).toBeTypeOf("function");
+      expect(sqlite.openSqliteInstanceHeartbeat).toBeTypeOf("function");
+    });
   });
 
   it.each(entryPoints)(

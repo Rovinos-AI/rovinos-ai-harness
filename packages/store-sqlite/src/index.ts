@@ -11,13 +11,3 @@ export type { SqliteStoreOptions } from "@rovinos/store/adapter-internal";
  */
 export { migrateSqliteFile } from "./migrate-file.js";
 export type { StoreFileMigrationOptions } from "./migrate-file.js";
-/**
- * Opens the heartbeat used to reject a second live single-mode SQLite runtime.
- *
- * @param options - Database path, process identity, and injected time source.
- * @returns A heartbeat handle, or undefined when another live instance owns the file.
- * @internal
- */
-export { openSqliteInstanceHeartbeat } from "./instance-heartbeat.js";
-/** @internal */
-export type { SqliteInstanceHeartbeat } from "./instance-heartbeat.js";
