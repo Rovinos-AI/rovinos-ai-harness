@@ -1,5 +1,8 @@
 # Releasing
 
+See [upgrading to 1.0](upgrading-to-1.0.md) and the
+[data compatibility inventory](data-compatibility.md) when planning an upgrade.
+
 ## npm publish surface
 
 The npm scope is `@rovinos`. The SDK, optional extensions authoring package, optional bounded reference retrieval extension, CLI, two store adapters, and optional Redis rate-limit adapter are publishable:

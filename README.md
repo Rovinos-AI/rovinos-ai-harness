@@ -10,6 +10,9 @@ for the assumptions and known gaps.
 
 > **Status:** APIs may change before 1.0. See the [release changelogs](https://github.com/Rovinos-AI/rovinos-ai-harness/releases)
 > and [release instructions](docs/releasing.md). The [versioning policy](docs/versioning.md) and
+
+For persisted data, see [upgrading to 1.0](docs/upgrading-to-1.0.md) and the
+[data compatibility inventory](docs/data-compatibility.md). The [versioning policy](docs/versioning.md) and
 > [API stability inventory](docs/api-stability.md) define the stable contract starting with 1.0.
 
 ## Try it in five minutes

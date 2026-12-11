@@ -9,6 +9,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import * as tar from "tar";
 import type { ReadEntry } from "tar";
+import { validateArchiveVersion, versionArchive } from "./snapshot-archive-version.js";
 
 const WORKSPACE_REF_PATTERN = /^ws:([0-9A-HJKMNP-TV-Z]{26}):([a-f0-9]{16})$/u;
 
@@ -162,22 +163,25 @@ export async function assertWorkspaceArchiveLimits(
 /** Compresses the workspace while excluding ephemeral per-run scratch files. */
 export function createWorkspaceArchive(runRoot: string): Readable {
   try {
-    return Readable.from(
-      tar.c(
-        {
-          cwd: runRoot,
-          gzip: true,
-          portable: true,
-          filter: (path) => {
-            const segments = path
-              .replaceAll("\\", "/")
-              .split("/")
-              .filter((segment) => segment !== "" && segment !== ".");
-            return !(segments[0] === ".harness" && segments[1] === "tmp");
+    return versionArchive(
+      Readable.from(
+        tar.c(
+          {
+            cwd: runRoot,
+            gzip: true,
+            portable: true,
+            filter: (path) => {
+              const segments = path
+                .replaceAll("\\", "/")
+                .split("/")
+                .filter((segment) => segment !== "" && segment !== ".");
+              return !(segments[0] === ".harness" && segments[1] === "tmp");
+            },
           },
-        },
-        ["."],
+          ["."],
+        ),
       ),
+      () => new WorkspaceSnapshotError(),
     );
   } catch {
     throw new WorkspaceSnapshotError();
@@ -380,6 +384,7 @@ export async function extractWorkspaceArchive(
       Buffer.isBuffer(archive) ? Readable.from([archive]) : archive,
       createWriteStream(archivePath, { flags: "wx", mode: 0o600 }),
     );
+    await validateArchiveVersion(archivePath, () => new WorkspaceSnapshotError());
     await validateArchiveLinkTargets(archivePath);
     await tar.x({
       file: archivePath,

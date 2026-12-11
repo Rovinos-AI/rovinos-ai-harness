@@ -1,0 +1,36 @@
+{
+  "vault_schema_migrations": [
+    {
+      "version": "0001_init"
+    }
+  ],
+  "vault_scope_keys": [
+    {
+      "scope_id": "00000000000000000000000001",
+      "wrapped_dek": "e49a5ce9a34b26564d28582ab4da7c638f89fd97d473485a3820768803823a1474f9e9f176ebcc0fd599bcf9d96315211e47e3a094545a43e1897576",
+      "key_id": "fixture-only",
+      "created_at": "2026-12-10T23:17:31.643Z"
+    }
+  ],
+  "vault_entries": [
+    {
+      "run_id": "00000000000000000000000001",
+      "token": "<EMAIL_1>",
+      "entity_type": "email",
+      "lookup": "bc7ace2933112e7b26c00eff91dc5081d1ce3ebcfd3f5a2e3b90b2c888f1be3f",
+      "value_enc": "rvmuU8dtFsmu78hej+VILVNa9X6JwVCwEAJp8iYRDav+E786iTBqtvPfdAJTo5LC0Vg=",
+      "key_id": "fixture-only",
+      "lookup_key_id": "fixture-only",
+      "created_at": "2026-12-10T23:17:31.646Z"
+    }
+  ],
+  "vault_counters": [
+    {
+      "run_id": "00000000000000000000000001",
+      "entity_type": "EMAIL",
+      "next_n": "2"
+    }
+  ],
+  "vault_purge_epochs": [],
+  "run_meta": []
+}

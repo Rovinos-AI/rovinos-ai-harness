@@ -20,6 +20,7 @@
     "../src/workspace-file-search.ts",
     "../src/workspace-files.ts",
     "../src/snapshot-archive.ts",
+    "../src/snapshot-archive-version.ts",
     "../src/snapshot-restore.ts",
     "../src/web-fetch-contracts.ts"
   ],
