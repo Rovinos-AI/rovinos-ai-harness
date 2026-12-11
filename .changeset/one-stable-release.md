@@ -27,7 +27,7 @@ disclosure and response details.
 
 Accepted residual risks include the active dependency and image vulnerability exceptions expiring
 2026-12-31, tracked in issues [#812](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/812)
-and [#856](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/856), and the license exceptions
-whose tracking is not yet recorded. The
+and [#856](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/856), and license exceptions
+expiring in October 2027 that are still awaiting tracking issues. The
 [exceptions inventory](https://github.com/Rovinos-AI/rovinos-ai-harness/blob/main/docs/security/supply-chain.md#active-exceptions)
 lists the affected advisories and packages, expiry dates, and follow-up requirements.
