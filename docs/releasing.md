@@ -63,8 +63,12 @@ includes approval and web assets, and that each store adapter includes its own m
 container build uses the repository root as its context and copies `packages/cli/dist` into the
 runtime image.
 
-To publish, create and push a `vX.Y.Z` tag for the matching package versions, with no unapplied
-Changesets. The tag-triggered workflow runs the full CI workflow on the tagged tree, then verifies
+For the first stable release, a maintainer applies the Changesets, reviews and merges the resulting
+1.0.0 version changes, and verifies that no Changesets remain unapplied. The maintainer then creates
+and pushes the `v1.0.0` tag by hand. This tag push is the manual decision to release; nothing in the
+repository creates tags. Later releases use the same process with a matching `vX.Y.Z` tag.
+
+The tag-triggered workflow runs the full CI workflow on the tagged tree, then verifies
 release metadata and community files. It publishes the seven packages from packed tarballs with npm
 provenance through trusted publishing, builds and pushes
 `ghcr.io/rovinos-ai/harness` and `ghcr.io/rovinos-ai/harness-sandbox` with version tags, signs each
