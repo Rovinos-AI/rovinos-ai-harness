@@ -2,7 +2,7 @@
 
 Starting with 1.0.0, stable interfaces follow [Semantic Versioning](https://semver.org/).
 The [API stability inventory](api-stability.md) records the classification of every published
-entry-point export. Before 1.0, APIs may still change in minor releases.
+entry-point export.
 
 ## What semver covers
 
