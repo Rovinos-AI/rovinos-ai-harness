@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/node": "2.1.2",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@rovinos/approval-app": "workspace:^",
     "@rovinos/core": "workspace:^",
     "@rovinos/models": "workspace:^",
@@ -31,8 +31,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
-    "@types/node": "26.6.11",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "26.6.12",
     "fast-check": "4.11.0",
     "vitest": "4.1.12"
   }
