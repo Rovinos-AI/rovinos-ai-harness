@@ -38,7 +38,7 @@ RUN if [ "$WITH_REDIS_RATE_LIMIT" = "1" ]; then \
        done \
     && cp -a packages/cli/dist /out/
 
-FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime-os-audit
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime-os-audit
 
 # CVE-2026-76844 and CVE-2026-85091: the pinned node:26-slim digest still ships zlib1g 1.3.1-1+b1.
 # CVE-2026-124851: it also ships libzstd1 1.5.7+dfsg-1.
