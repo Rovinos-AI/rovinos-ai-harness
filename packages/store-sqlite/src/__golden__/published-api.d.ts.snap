@@ -1886,19 +1886,19 @@ declare class SqliteEventStore implements EventStore, SpendReservationStore, Sto
     renewRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
     /** {@inheritDoc @rovinos/store!types.EventStore.releaseRunExecution} */
     releaseRunExecution(runId: Id, owner: Id): Promise<void>;
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.reserveSpend} */
+    /** Atomically reserve every quota period and persist the matching model request. */
     reserveSpend: SpendReservationStore["reserveSpend"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.markSpendDispatching} */
+    /** Persist the point after which the provider may have been charged. */
     markSpendDispatching: SpendReservationStore["markSpendDispatching"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.releaseSpend} */
+    /** Release a reservation only when dispatch is proven not to have begun. */
     releaseSpend: SpendReservationStore["releaseSpend"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.settleSpend} */
+    /** Atomically append the response and usage ledger update while settling an attempt. */
     settleSpend: SpendReservationStore["settleSpend"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.markSpendUncertain} */
+    /** Keep a dispatched attempt's quota exposure unresolved until authoritative settlement. */
     markSpendUncertain: SpendReservationStore["markSpendUncertain"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.recoverSpendReservations} */
+    /** Recover reservations after this run's expired execution lease has been reclaimed. */
     recoverSpendReservations: SpendReservationStore["recoverSpendReservations"];
-    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.resolveUncertainSpend} */
+    /** Atomically record an operator's waiver in the run log and reservation. */
     resolveUncertainSpend: SpendReservationStore["resolveUncertainSpend"];
     private writeAppend;
     /** {@inheritDoc @rovinos/store!types.EventStore.read} */
