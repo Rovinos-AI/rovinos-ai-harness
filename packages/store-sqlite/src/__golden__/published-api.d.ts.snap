@@ -1886,12 +1886,19 @@ declare class SqliteEventStore implements EventStore, SpendReservationStore, Sto
     renewRunExecution(runId: Id, owner: Id, now: number, leaseMs: number): Promise<boolean>;
     /** {@inheritDoc @rovinos/store!types.EventStore.releaseRunExecution} */
     releaseRunExecution(runId: Id, owner: Id): Promise<void>;
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.reserveSpend} */
     reserveSpend: SpendReservationStore["reserveSpend"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.markSpendDispatching} */
     markSpendDispatching: SpendReservationStore["markSpendDispatching"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.releaseSpend} */
     releaseSpend: SpendReservationStore["releaseSpend"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.settleSpend} */
     settleSpend: SpendReservationStore["settleSpend"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.markSpendUncertain} */
     markSpendUncertain: SpendReservationStore["markSpendUncertain"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.recoverSpendReservations} */
     recoverSpendReservations: SpendReservationStore["recoverSpendReservations"];
+    /** {@inheritDoc @rovinos/store!types.SpendReservationStore.resolveUncertainSpend} */
     resolveUncertainSpend: SpendReservationStore["resolveUncertainSpend"];
     private writeAppend;
     /** {@inheritDoc @rovinos/store!types.EventStore.read} */
@@ -1923,9 +1930,13 @@ declare class SqliteEventStore implements EventStore, SpendReservationStore, Sto
     fetchOutbox: EventStore["fetchOutbox"];
     /** {@inheritDoc @rovinos/store!types.EventStore.ackOutbox} */
     ackOutbox: EventStore["ackOutbox"];
+    /** {@inheritDoc @rovinos/store!types.EventStore.claimApprovalNotification} */
     claimApprovalNotification: EventStore["claimApprovalNotification"];
+    /** {@inheritDoc @rovinos/store!types.EventStore.markApprovalNotificationSent} */
     markApprovalNotificationSent: EventStore["markApprovalNotificationSent"];
+    /** {@inheritDoc @rovinos/store!types.EventStore.releaseApprovalNotification} */
     releaseApprovalNotification: EventStore["releaseApprovalNotification"];
+    /** {@inheritDoc @rovinos/store!types.EventStore.consumeConfirmationState} */
     consumeConfirmationState: EventStore["consumeConfirmationState"];
     /** {@inheritDoc @rovinos/store!types.EventStore.close} */
     close(): Promise<void>;
