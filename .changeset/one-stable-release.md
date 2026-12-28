@@ -25,9 +25,7 @@ the next minor is released. Older 1.x minors and 0.x are unsupported after 1.0 s
 [security policy](https://github.com/Rovinos-AI/rovinos-ai-harness/blob/main/SECURITY.md) for
 disclosure and response details.
 
-Accepted residual risks include the active dependency and image vulnerability exceptions expiring
-2026-12-31, tracked in issues [#812](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/812)
-and [#856](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/856), and license exceptions
-expiring in October 2027 that are still awaiting tracking issues. The
+There are no active dependency or image vulnerability exceptions. Accepted residual risks are the
+license exceptions expiring in October 2027 that are still awaiting tracking issues. The
 [exceptions inventory](https://github.com/Rovinos-AI/rovinos-ai-harness/blob/main/docs/security/supply-chain.md#active-exceptions)
-lists the affected advisories and packages, expiry dates, and follow-up requirements.
+lists the affected packages, expiry dates, and follow-up requirements.
