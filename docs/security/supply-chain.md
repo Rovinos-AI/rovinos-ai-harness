@@ -34,17 +34,11 @@ See the [image-scan workflow](../../.github/workflows/ci.yml),
 
 ## Active exceptions
 
-This inventory reflects the policy files as of 2026-12-12; consult those files
+This inventory reflects the policy files as of 2026-12-28; consult those files
 and scanner reports for current status. Expiry is not extended by this list.
 
-The [dependency vulnerability policy](../../config/vuln-policy.json) contains:
-
-| Advisory | Expires | Tracking |
-| --- | --- | --- |
-| GHSA-fc5q-39xc-vjpf | 2026-12-31 | [#812](https://github.com/Rovinos-AI/rovinos-ai-harness/issues/812) |
-
-The [image vulnerability policy](../../config/image-vuln-policy.json) contains no
-exceptions.
+The [dependency vulnerability policy](../../config/vuln-policy.json) and the
+[image vulnerability policy](../../config/image-vuln-policy.json) contain no exceptions.
 
 The [license policy](../../config/license-policy.json) contains the following
 exceptions. A version of `*` means the policy does not constrain the version.
