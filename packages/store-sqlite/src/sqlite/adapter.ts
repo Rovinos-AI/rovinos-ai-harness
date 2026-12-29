@@ -248,18 +248,25 @@ export class SqliteEventStore implements EventStore, SpendReservationStore, Stor
     return releaseSqliteExecutionLease({ db: this.db, runId, owner });
   }
 
+  /** Atomically reserve every quota period and persist the matching model request. */
   reserveSpend: SpendReservationStore["reserveSpend"] = (...args) =>
     this.spendReservationOperations.reserveSpend(...args);
+  /** Persist the point after which the provider may have been charged. */
   markSpendDispatching: SpendReservationStore["markSpendDispatching"] = (...args) =>
     this.spendReservationOperations.markSpendDispatching(...args);
+  /** Release a reservation only when dispatch is proven not to have begun. */
   releaseSpend: SpendReservationStore["releaseSpend"] = (...args) =>
     this.spendReservationOperations.releaseSpend(...args);
+  /** Atomically append the response and usage ledger update while settling an attempt. */
   settleSpend: SpendReservationStore["settleSpend"] = (...args) =>
     this.spendReservationOperations.settleSpend(...args);
+  /** Keep a dispatched attempt's quota exposure unresolved until authoritative settlement. */
   markSpendUncertain: SpendReservationStore["markSpendUncertain"] = (...args) =>
     this.spendReservationOperations.markSpendUncertain(...args);
+  /** Recover reservations after this run's expired execution lease has been reclaimed. */
   recoverSpendReservations: SpendReservationStore["recoverSpendReservations"] = (...args) =>
     this.spendReservationOperations.recoverSpendReservations(...args);
+  /** Atomically record an operator's waiver in the run log and reservation. */
   resolveUncertainSpend: SpendReservationStore["resolveUncertainSpend"] = (...args) =>
     this.spendReservationOperations.resolveUncertainSpend(...args);
 
@@ -381,12 +388,16 @@ export class SqliteEventStore implements EventStore, SpendReservationStore, Stor
   /** {@inheritDoc @rovinos/store!types.EventStore.ackOutbox} */
   ackOutbox: EventStore["ackOutbox"] = (sinkId, cursor) => this.outbox.ack(sinkId, cursor);
 
+  /** {@inheritDoc @rovinos/store!types.EventStore.claimApprovalNotification} */
   claimApprovalNotification: EventStore["claimApprovalNotification"] = (...args) =>
     this.approvalNotifications.claim(...args);
+  /** {@inheritDoc @rovinos/store!types.EventStore.markApprovalNotificationSent} */
   markApprovalNotificationSent: EventStore["markApprovalNotificationSent"] = (...args) =>
     this.approvalNotifications.markSent(...args);
+  /** {@inheritDoc @rovinos/store!types.EventStore.releaseApprovalNotification} */
   releaseApprovalNotification: EventStore["releaseApprovalNotification"] = (...args) =>
     this.approvalNotifications.release(...args);
+  /** {@inheritDoc @rovinos/store!types.EventStore.consumeConfirmationState} */
   consumeConfirmationState: EventStore["consumeConfirmationState"] = (...args) =>
     this.confirmationStates.consume(...args);
 
