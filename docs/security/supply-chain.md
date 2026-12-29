@@ -60,7 +60,7 @@ must establish tracking and review them before expiry.
 | `lightningcss-linux-arm64-gnu` | 1.33.0 | 2027-10-14 | Not recorded |
 | `lightningcss-darwin-arm64` | 1.33.0 | 2027-10-14 | Not recorded |
 | `lightningcss-darwin-x64` | 1.33.0 | 2027-10-14 | Not recorded |
-| `@modelcontextprotocol/inspector` | 2.13.0, 2.14.0, 2.15.0, 2.16.0, 2.17.0, 2.20.0 | 2027-01-19 | Not recorded |
+| `@modelcontextprotocol/inspector` | 2.13.0, 2.14.0, 2.15.0, 2.16.0, 2.17.0 | 2027-01-19 | Not recorded |
 | `spawndamnit` | 3.0.1 | 2027-10-24 | Not recorded |
 
 ## Releases
